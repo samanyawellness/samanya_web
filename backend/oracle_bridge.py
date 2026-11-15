@@ -151,7 +151,8 @@ def main():
                     "telefono": user_dict.get("telefono"),
                     "avatarUrl": resolved_avatar,
                     "rol": codigo_rol,
-                    "nombreRol": nombre_rol
+                    "nombreRol": nombre_rol,
+                    "idOrganizacion": user_dict.get("id_organizacion")
                 }
 
                 token = f"samanya-token-{user_dict.get('id')}-{int(datetime.datetime.now().timestamp())}"

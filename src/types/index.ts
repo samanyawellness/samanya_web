@@ -340,6 +340,7 @@ export type AuthUser = {
   avatarUrl?: string;
   rol: 'ADMIN';
   nombreRol: string;
+  idOrganizacion?: number | null;
 };
 
 export type EstadoCivil = {

@@ -66,6 +66,7 @@ export const adminApi = {
           avatarUrl?: string;
           rol: string;
           nombreRol: string;
+          idOrganizacion?: number | null;
         };
       }>('/pkgln_auth/pr_autenticar', payload);
     },
@@ -354,6 +355,13 @@ export const adminApi = {
 
   // 7. Configuración de Sedes (SMY_CENTROS)
   sedes: {
+    async listarCentros(idOrganizacion?: number | null) {
+      return postToPackage<{ success: boolean; data: any[] }>(
+        '/pkgcn_superadmin/fn_listar_centros_json',
+        idOrganizacion ? { idOrganizacion } : {}
+      );
+    },
+
     async actualizarSede(payload: {
       idCentro: number;
       capacidadTotal?: number;

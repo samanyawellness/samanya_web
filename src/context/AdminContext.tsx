@@ -34,7 +34,6 @@ import {
   RegistroAlimentacion
 } from '../types';
 import {
-  SEED_SEDES,
   SEED_RESIDENTES,
   SEED_FAMILIARES,
   SEED_TRABAJADORES,
@@ -329,49 +328,25 @@ interface AdminContextType {
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // 1. Sedes
+  // 1. Sedes (cargadas dinámicamente desde Oracle según organización del usuario)
   const [sedes, setSedes] = useState<SedeCentro[]>(() => {
     const saved = localStorage.getItem('samanya_admin_sedes');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Migrar en caliente nombres antiguos y banderas de inventario guardadas en caché local
-          const migrado = parsed.map((s: SedeCentro) => {
-            const seedMatch = SEED_SEDES.find((seed) => seed.id === s.id);
-            const manejaInv = s.manejaInventario !== undefined ? s.manejaInventario : (seedMatch?.manejaInventario ?? true);
-            const manejaCostos = s.manejaCostosInventario !== undefined ? s.manejaCostosInventario : (seedMatch?.manejaCostosInventario ?? true);
-            const manejaAlim = s.manejaAlimentacion !== undefined ? s.manejaAlimentacion : (seedMatch?.manejaAlimentacion ?? true);
-            let updated: SedeCentro = { ...s, manejaInventario: manejaInv, manejaCostosInventario: manejaCostos, manejaAlimentacion: manejaAlim };
-
-            if (s.id === 1 && (s.nombre.includes('Santa Bárbara') || s.nombre.includes('Santa Barbara'))) {
-              updated = { ...updated, nombre: 'Sede Central Bogotá', codigo: 'SEDE-CENTRAL' };
-            }
-            if (s.id === 2 && (s.nombre.includes('El Nogal') || s.nombre.includes('Nogal'))) {
-              updated = {
-                ...updated,
-                nombre: 'Sede Campestre La Calera',
-                codigo: 'SEDE-NORTE',
-                ciudad: 'La Calera, Cundinamarca',
-                direccion: 'Km 4 Vía La Calera',
-                capacidadTotal: 45
-              };
-            }
-            return updated;
-          });
-          localStorage.setItem('samanya_admin_sedes', JSON.stringify(migrado));
-          return migrado;
+          return parsed;
         }
       } catch (e) {
-        // En caso de error de parseo, usar SEED_SEDES
+        // Ignorar error de parseo
       }
     }
-    return SEED_SEDES;
+    return [];
   });
 
   const [activeSedeId, setActiveSedeIdState] = useState<number>(() => {
     const saved = localStorage.getItem('samanya_active_sede_id');
-    return saved ? Number(saved) : 1;
+    return saved ? Number(saved) : 0;
   });
 
   const setActiveSedeId = (id: number) => {
@@ -379,7 +354,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem('samanya_active_sede_id', String(id));
   };
 
-  const activeSede = sedes.find((s) => s.id === activeSedeId) || sedes[0];
+  const activeSede: SedeCentro = sedes.find((s) => s.id === activeSedeId) || sedes[0] || {
+    id: 0,
+    nombre: 'Cargando sede...',
+    codigo: '',
+    ciudad: '',
+    direccion: '',
+    telefono: '',
+    capacidadTotal: 0
+  };
 
   // 2. Tab activo
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
@@ -912,8 +895,43 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  // Sincronizar sedes desde Oracle filtradas por organización del usuario
+  const sincronizarSedes = async (idOrganizacion?: number | null) => {
+    try {
+      const resp = await adminApi.sedes.listarCentros(idOrganizacion);
+      if (resp?.success && Array.isArray(resp.data)) {
+        const mapped: SedeCentro[] = resp.data.map((c: any) => ({
+          id: Number(c.id),
+          nombre: c.nombreCentro || c.nombre || '',
+          codigo: c.codigoCentro || c.codigo || '',
+          ciudad: c.ciudad || '',
+          direccion: c.direccion || '',
+          telefono: c.telefono || '',
+          capacidadTotal: Number(c.capacidadResidentes ?? c.capacidadTotal) || 0,
+          idOrganizacion: c.idOrganizacion !== undefined ? Number(c.idOrganizacion) : undefined,
+          manejaInventario: (c.manejaInventario ?? 'S') === 'S' || c.manejaInventario === true,
+          manejaCostosInventario: (c.manejaCostosInventario ?? 'S') === 'S' || c.manejaCostosInventario === true,
+          manejaAlimentacion: (c.manejaAlimentacion ?? 'S') === 'S' || c.manejaAlimentacion === true,
+        }));
+        setSedes(mapped);
+        localStorage.setItem('samanya_admin_sedes', JSON.stringify(mapped));
+        if (mapped.length > 0) {
+          setActiveSedeIdState((prevId) => {
+            const exists = mapped.some((s) => s.id === prevId);
+            const nextId = exists ? prevId : mapped[0].id;
+            localStorage.setItem('samanya_active_sede_id', String(nextId));
+            return nextId;
+          });
+        }
+      }
+    } catch (err) {
+      console.error('[AdminContext] Error al sincronizar sedes con Oracle:', err);
+    }
+  };
+
   // Sincronizar todo en vivo contra Oracle
   const sincronizarTodoConOracle = async (silencioso = false) => {
+    if (!activeSede?.id) return;
     setIsSyncingGlobal(true);
     try {
       await Promise.all([
@@ -949,7 +967,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.removeItem('samanya_admin_dotaciones');
     localStorage.removeItem('samanya_admin_catalogo_dotacion');
 
-    setSedes(SEED_SEDES);
+    setSedes([]);
     setResidentes([]);
     setFamiliares([]);
     setTrabajadores([]);
@@ -960,13 +978,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setCatalogoDotacion([]);
     setOracleMetrics(null);
 
+    await sincronizarSedes(currentUser?.idOrganizacion);
     await sincronizarTodoConOracle(false);
     showToast('🧹 Caché local depurada y datos restablecidos en vivo desde Oracle', 'info');
   };
 
   // Sincronizar automáticamente con Oracle al cargar o cambiar sede
   useEffect(() => {
-    sincronizarTodoConOracle(true);
+    if (activeSede.id) {
+      sincronizarTodoConOracle(true);
+    }
   }, [activeSede.id]);
 
   // Búsqueda
@@ -1182,13 +1203,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           telefono: resp.user.telefono,
           avatarUrl: resp.user.avatarUrl,
           rol: 'ADMIN',
-          nombreRol: resp.user.nombreRol
+          nombreRol: resp.user.nombreRol,
+          idOrganizacion: resp.user.idOrganizacion ?? null
         };
         setCurrentUser(userObj);
         localStorage.setItem('samanya_auth_user', JSON.stringify(userObj));
         if (resp.token) {
           localStorage.setItem('samanya_admin_token', resp.token);
         }
+        await sincronizarSedes(userObj.idOrganizacion);
         showToast(`Bienvenido de nuevo, ${userObj.nombreCompleto}`, 'success');
         return { success: true };
       } else {
@@ -1203,10 +1226,20 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  useEffect(() => {
+    if (currentUser) {
+      sincronizarSedes(currentUser.idOrganizacion);
+    }
+  }, [currentUser?.id, currentUser?.idOrganizacion]);
+
   const logout = () => {
     setCurrentUser(null);
+    setSedes([]);
+    setActiveSedeIdState(0);
     localStorage.removeItem('samanya_auth_user');
     localStorage.removeItem('samanya_admin_token');
+    localStorage.removeItem('samanya_admin_sedes');
+    localStorage.removeItem('samanya_active_sede_id');
     showToast('Sesión finalizada correctamente', 'info');
   };
 
