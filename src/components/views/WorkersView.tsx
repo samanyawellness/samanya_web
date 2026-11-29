@@ -15,9 +15,52 @@ import {
   X,
   Filter
 } from 'lucide-react';
-import { resolverAvatarUrl, DEFAULT_AVATAR } from '../../utils/avatarUtils';
+import { resolverAvatarUrl, obtenerIniciales } from '../../utils/avatarUtils';
 import { ViewModeSelector, ViewMode } from '../common/ViewModeSelector';
 import { PaginadorTabla } from '../common/PaginadorTabla';
+
+const WorkerAvatar: React.FC<{
+  avatarUrl?: string;
+  iniciales: string;
+  nombre: string;
+  esAdmin: boolean;
+  sizeClass?: string;
+}> = ({ avatarUrl, iniciales, nombre, esAdmin, sizeClass = 'w-12 h-12 text-base' }) => {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [avatarUrl]);
+
+  const resolved = avatarUrl?.trim() ? resolverAvatarUrl(avatarUrl, iniciales) : '';
+  const showImage = Boolean(resolved) && !resolved.startsWith('data:image/svg+xml') && !failed;
+
+  if (showImage) {
+    return (
+      <img
+        src={resolved}
+        alt={nombre}
+        onError={() => setFailed(true)}
+        className={`${sizeClass} rounded-xl object-cover shrink-0 border ${
+          esAdmin ? 'border-[#B3803F] ring-2 ring-[#DCB87F]/40' : 'border-[#274A3F]/20'
+        }`}
+      />
+    );
+  }
+
+  return (
+    <div
+      aria-label={nombre}
+      className={`${sizeClass} rounded-xl shrink-0 flex items-center justify-center font-serif font-bold border ${
+        esAdmin
+          ? 'bg-[#182F28] text-[#DCB87F] border-[#B3803F] ring-2 ring-[#DCB87F]/40'
+          : 'bg-[#274A3F] text-white border-[#274A3F]/20'
+      }`}
+    >
+      {iniciales}
+    </div>
+  );
+};
 
 export const WorkersView: React.FC = () => {
   const {
@@ -174,11 +217,14 @@ export const WorkersView: React.FC = () => {
       {viewMode === 'grid' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {paginados.map((worker) => {
+            const esUsuarioActual = Boolean(currentUser && (worker.id === currentUser.id || worker.email === currentUser.email));
             const esAdmin =
               worker.id === 1 ||
               worker.area === 'Administrativo' ||
-              (currentUser && (worker.id === currentUser.id || worker.email === currentUser.email));
-            const workerAvatar = esAdmin && currentUser?.avatarUrl ? currentUser.avatarUrl : worker.avatarUrl;
+              esUsuarioActual;
+            const workerAvatar = esUsuarioActual ? currentUser?.avatarUrl : worker.avatarUrl;
+            const iniciales = obtenerIniciales(worker.nombres, worker.apellidos, worker.nombreCompleto);
+            const cargoMostrado = esAdmin ? 'Administrador' : worker.cargo;
 
             return (
               <div
@@ -193,16 +239,11 @@ export const WorkersView: React.FC = () => {
                   {/* Cabecera */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={resolverAvatarUrl(workerAvatar)}
-                        alt={worker.nombreCompleto}
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = DEFAULT_AVATAR;
-                        }}
-                        className={`w-12 h-12 rounded-xl object-cover shrink-0 border ${
-                          esAdmin ? 'border-[#B3803F] ring-2 ring-[#DCB87F]/40' : 'border-[#274A3F]/20'
-                        }`}
+                      <WorkerAvatar
+                        avatarUrl={workerAvatar}
+                        iniciales={iniciales}
+                        nombre={worker.nombreCompleto}
+                        esAdmin={Boolean(esAdmin)}
                       />
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -217,7 +258,7 @@ export const WorkersView: React.FC = () => {
                           )}
                         </div>
                         <div className="text-xs text-[#B3803F] font-semibold">
-                          {worker.cargo}
+                          {cargoMostrado}
                         </div>
                       </div>
                     </div>
@@ -336,11 +377,14 @@ export const WorkersView: React.FC = () => {
       {viewMode === 'list' && (
         <div className="space-y-3">
           {paginados.map((worker) => {
+            const esUsuarioActual = Boolean(currentUser && (worker.id === currentUser.id || worker.email === currentUser.email));
             const esAdmin =
               worker.id === 1 ||
               worker.area === 'Administrativo' ||
-              (currentUser && (worker.id === currentUser.id || worker.email === currentUser.email));
-            const workerAvatar = esAdmin && currentUser?.avatarUrl ? currentUser.avatarUrl : worker.avatarUrl;
+              esUsuarioActual;
+            const workerAvatar = esUsuarioActual ? currentUser?.avatarUrl : worker.avatarUrl;
+            const iniciales = obtenerIniciales(worker.nombres, worker.apellidos, worker.nombreCompleto);
+            const cargoMostrado = esAdmin ? 'Administrador' : worker.cargo;
 
             return (
               <div
@@ -352,16 +396,11 @@ export const WorkersView: React.FC = () => {
                 }`}
               >
                 <div className="flex items-start gap-4 flex-1">
-                  <img
-                    src={resolverAvatarUrl(workerAvatar)}
-                    alt={worker.nombreCompleto}
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = DEFAULT_AVATAR;
-                    }}
-                    className={`w-12 h-12 rounded-xl object-cover shrink-0 border ${
-                      esAdmin ? 'border-[#B3803F] ring-2 ring-[#DCB87F]/40' : 'border-[#274A3F]/20'
-                    }`}
+                  <WorkerAvatar
+                    avatarUrl={workerAvatar}
+                    iniciales={iniciales}
+                    nombre={worker.nombreCompleto}
+                    esAdmin={Boolean(esAdmin)}
                   />
 
                   <div className="space-y-1 flex-1 min-w-[200px]">
@@ -376,7 +415,7 @@ export const WorkersView: React.FC = () => {
                         </span>
                       )}
                       <span className="text-xs text-[#B3803F] font-semibold">
-                        • {worker.cargo}
+                        • {cargoMostrado}
                       </span>
                       <span className="font-bold text-[#182F28] bg-[#F7F6F2] px-2 py-0.5 rounded-md border border-[#DEDBD1] text-[11px]">
                         {worker.area}
@@ -502,11 +541,14 @@ export const WorkersView: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-[#DEDBD1]/60">
                 {paginados.map((worker) => {
+                  const esUsuarioActual = Boolean(currentUser && (worker.id === currentUser.id || worker.email === currentUser.email));
                   const esAdmin =
                     worker.id === 1 ||
                     worker.area === 'Administrativo' ||
-                    (currentUser && (worker.id === currentUser.id || worker.email === currentUser.email));
-                  const workerAvatar = esAdmin && currentUser?.avatarUrl ? currentUser.avatarUrl : worker.avatarUrl;
+                    esUsuarioActual;
+                  const workerAvatar = esUsuarioActual ? currentUser?.avatarUrl : worker.avatarUrl;
+                  const iniciales = obtenerIniciales(worker.nombres, worker.apellidos, worker.nombreCompleto);
+                  const cargoMostrado = esAdmin ? 'Administrador' : worker.cargo;
 
                   return (
                     <tr
@@ -518,16 +560,12 @@ export const WorkersView: React.FC = () => {
                       {/* Colaborador */}
                       <td className="py-3 px-4 font-semibold text-[#182F28]">
                         <div className="flex items-center gap-2.5">
-                          <img
-                            src={resolverAvatarUrl(workerAvatar)}
-                            alt={worker.nombreCompleto}
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = DEFAULT_AVATAR;
-                            }}
-                            className={`w-9 h-9 rounded-xl object-cover shrink-0 border ${
-                              esAdmin ? 'border-[#B3803F]' : 'border-[#274A3F]/20'
-                            }`}
+                          <WorkerAvatar
+                            avatarUrl={workerAvatar}
+                            iniciales={iniciales}
+                            nombre={worker.nombreCompleto}
+                            esAdmin={Boolean(esAdmin)}
+                            sizeClass="w-9 h-9 text-xs"
                           />
                           <div>
                             <div className="font-bold text-[#182F28] flex items-center gap-1.5">
@@ -550,7 +588,7 @@ export const WorkersView: React.FC = () => {
 
                       {/* Cargo & Área */}
                       <td className="py-3 px-4">
-                        <div className="font-bold text-[#182F28]">{worker.cargo}</div>
+                        <div className="font-bold text-[#182F28]">{cargoMostrado}</div>
                         <div className="text-[11px] text-[#7A745F]">{worker.area}</div>
                       </td>
 
