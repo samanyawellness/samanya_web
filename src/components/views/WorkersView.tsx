@@ -42,7 +42,7 @@ const WorkerAvatar: React.FC<{
         alt={nombre}
         onError={() => setFailed(true)}
         className={`${sizeClass} rounded-xl object-cover shrink-0 border ${
-          esAdmin ? 'border-[#B3803F] ring-2 ring-[#DCB87F]/40' : 'border-[#274A3F]/20'
+          esAdmin ? 'border-[#C68A3D] ring-2 ring-[#DCB87F]/40' : 'border-[#068591]/20'
         }`}
       />
     );
@@ -53,8 +53,8 @@ const WorkerAvatar: React.FC<{
       aria-label={nombre}
       className={`${sizeClass} rounded-xl shrink-0 flex items-center justify-center font-serif font-bold border ${
         esAdmin
-          ? 'bg-[#182F28] text-[#DCB87F] border-[#B3803F] ring-2 ring-[#DCB87F]/40'
-          : 'bg-[#274A3F] text-white border-[#274A3F]/20'
+          ? 'bg-[#075158] text-[#DCB87F] border-[#C68A3D] ring-2 ring-[#DCB87F]/40'
+          : 'bg-[#068591] text-white border-[#068591]/20'
       }`}
     >
       {iniciales}
@@ -128,7 +128,7 @@ export const WorkersView: React.FC = () => {
       {/* Header Sección */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-bold text-[#182F28]">
+          <h2 className="font-serif text-2xl font-bold text-[#075158]">
             Talento Humano & Personal del Centro
           </h2>
           <p className="text-xs text-[#5C6058] mt-0.5">
@@ -139,7 +139,7 @@ export const WorkersView: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsRegisterWorkerOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#274A3F] hover:bg-[#182F28] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2.5 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer"
         >
           <UserCheck className="w-4 h-4" />
           <span>Registrar Colaborador</span>
@@ -157,7 +157,7 @@ export const WorkersView: React.FC = () => {
               placeholder="Buscar por nombre, cargo, documento, área o contacto..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#274A3F]"
+              className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
             />
             {searchTerm && (
               <button
@@ -173,11 +173,11 @@ export const WorkersView: React.FC = () => {
 
           {/* Filtro Área */}
           <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-[#274A3F]" />
+            <Filter className="w-3.5 h-3.5 text-[#068591]" />
             <select
               value={filterArea}
               onChange={(e) => setFilterArea(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#26241F] focus:outline-none focus:border-[#274A3F]"
+              className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#292A24] focus:outline-none focus:border-[#068591]"
             >
               <option value="TODAS">Todas las Áreas</option>
               <option value="Enfermería">Enfermería</option>
@@ -193,7 +193,7 @@ export const WorkersView: React.FC = () => {
           <select
             value={filterEstado}
             onChange={(e) => setFilterEstado(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#26241F] focus:outline-none focus:border-[#274A3F]"
+            className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#292A24] focus:outline-none focus:border-[#068591]"
           >
             <option value="TODOS">Todos los Estados</option>
             <option value="Activo">Activos</option>
@@ -229,9 +229,9 @@ export const WorkersView: React.FC = () => {
             return (
               <div
                 key={worker.id}
-                className={`admin-card p-5 space-y-4 hover:border-[#274A3F] transition-all flex flex-col justify-between ${
+                className={`admin-card p-5 space-y-4 hover:border-[#068591] transition-all flex flex-col justify-between ${
                   esAdmin
-                    ? 'border-[#B3803F]/60 bg-linear-to-b from-[#FAF7F0] via-white to-white shadow-xs ring-1 ring-[#DCB87F]/30'
+                    ? 'border-[#C68A3D]/60 bg-linear-to-b from-[#FAF7F0] via-white to-white shadow-xs ring-1 ring-[#DCB87F]/30'
                     : ''
                 }`}
               >
@@ -247,17 +247,17 @@ export const WorkersView: React.FC = () => {
                       />
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h4 className="font-serif font-bold text-base text-[#182F28] leading-snug">
+                          <h4 className="font-serif font-bold text-base text-[#075158] leading-snug">
                             {worker.nombreCompleto}
                           </h4>
                           {esAdmin && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#7A531A] bg-[#FEF7EE] border border-[#DCB87F] px-1.5 py-0.2 rounded-full">
-                              <Shield className="w-2.5 h-2.5 text-[#B3803F]" />
+                              <Shield className="w-2.5 h-2.5 text-[#C68A3D]" />
                               Admin
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-[#B3803F] font-semibold">
+                        <div className="text-xs text-[#C68A3D] font-semibold">
                           {cargoMostrado}
                         </div>
                       </div>
@@ -280,14 +280,14 @@ export const WorkersView: React.FC = () => {
                   <div className="mt-4 pt-3 border-t border-[#DEDBD1]/60 space-y-2 text-xs text-[#4B4636]">
                     <div className="flex items-center justify-between">
                       <span className="text-[#7A745F]">Área:</span>
-                      <span className="font-bold text-[#182F28] bg-[#F7F6F2] px-2 py-0.5 rounded-md border border-[#DEDBD1]">
+                      <span className="font-bold text-[#075158] bg-[#F7F7F8] px-2 py-0.5 rounded-md border border-[#DEDBD1]">
                         {worker.area}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <span className="text-[#7A745F]">Contrato:</span>
-                      <span className="font-semibold text-[#182F28]">{worker.tipoContrato}</span>
+                      <span className="font-semibold text-[#075158]">{worker.tipoContrato}</span>
                     </div>
 
                     <div className="flex items-center justify-between">
@@ -306,7 +306,7 @@ export const WorkersView: React.FC = () => {
                   {/* Contacto */}
                   <div className="mt-3 pt-2 border-t border-[#DEDBD1]/40 space-y-1 text-xs text-[#5C6058]">
                     <div className="flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-[#274A3F]" />
+                      <Phone className="w-3.5 h-3.5 text-[#068591]" />
                       <span>{worker.telefono}</span>
                     </div>
                     {worker.email && (
@@ -328,12 +328,12 @@ export const WorkersView: React.FC = () => {
                     }}
                     className={`py-1.5 px-3 font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer border ${
                       esAdmin
-                        ? 'bg-[#182F28] hover:bg-[#274A3F] text-white border-[#182F28] shadow-xs'
-                        : 'bg-[#F7F6F2] hover:bg-[#ECE7DB] text-[#182F28] border-[#DEDBD1]'
+                        ? 'bg-[#075158] hover:bg-[#068591] text-white border-[#075158] shadow-xs'
+                        : 'bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] border-[#DEDBD1]'
                     }`}
                     title="Editar colaborador"
                   >
-                    <Edit3 className={`w-3.5 h-3.5 ${esAdmin ? 'text-[#DCB87F]' : 'text-[#274A3F]'}`} />
+                    <Edit3 className={`w-3.5 h-3.5 ${esAdmin ? 'text-[#DCB87F]' : 'text-[#068591]'}`} />
                     <span>Editar</span>
                   </button>
 
@@ -343,7 +343,7 @@ export const WorkersView: React.FC = () => {
                     </span>
 
                     {esAdmin && worker.id === 1 ? (
-                      <span className="text-[11px] font-bold text-[#7A745F] bg-[#F7F6F2] px-2 py-0.5 rounded-md border border-[#DEDBD1]">
+                      <span className="text-[11px] font-bold text-[#7A745F] bg-[#F7F7F8] px-2 py-0.5 rounded-md border border-[#DEDBD1]">
                         Cuenta Principal
                       </span>
                     ) : worker.estado === 'Activo' ? (
@@ -389,9 +389,9 @@ export const WorkersView: React.FC = () => {
             return (
               <div
                 key={worker.id}
-                className={`bg-white rounded-2xl border p-4 hover:border-[#274A3F] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs ${
+                className={`bg-white rounded-2xl border p-4 hover:border-[#068591] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs ${
                   esAdmin
-                    ? 'border-[#B3803F]/60 bg-linear-to-r from-[#FAF7F0] via-white to-white ring-1 ring-[#DCB87F]/30'
+                    ? 'border-[#C68A3D]/60 bg-linear-to-r from-[#FAF7F0] via-white to-white ring-1 ring-[#DCB87F]/30'
                     : 'border-[#DEDBD1]'
                 }`}
               >
@@ -405,19 +405,19 @@ export const WorkersView: React.FC = () => {
 
                   <div className="space-y-1 flex-1 min-w-[200px]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-serif font-bold text-base text-[#182F28]">
+                      <h4 className="font-serif font-bold text-base text-[#075158]">
                         {worker.nombreCompleto}
                       </h4>
                       {esAdmin && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#7A531A] bg-[#FEF7EE] border border-[#DCB87F] px-1.5 py-0.2 rounded-full">
-                          <Shield className="w-2.5 h-2.5 text-[#B3803F]" />
+                          <Shield className="w-2.5 h-2.5 text-[#C68A3D]" />
                           Admin
                         </span>
                       )}
-                      <span className="text-xs text-[#B3803F] font-semibold">
+                      <span className="text-xs text-[#C68A3D] font-semibold">
                         • {cargoMostrado}
                       </span>
-                      <span className="font-bold text-[#182F28] bg-[#F7F6F2] px-2 py-0.5 rounded-md border border-[#DEDBD1] text-[11px]">
+                      <span className="font-bold text-[#075158] bg-[#F7F7F8] px-2 py-0.5 rounded-md border border-[#DEDBD1] text-[11px]">
                         {worker.area}
                       </span>
                       <span
@@ -437,8 +437,8 @@ export const WorkersView: React.FC = () => {
                       <span className="font-mono text-[#7A745F]">
                         {worker.tipoIdentificacion} {worker.identificacion}
                       </span>
-                      <span className="flex items-center gap-1 text-[#182F28] font-medium">
-                        <Phone className="w-3 h-3 text-[#274A3F]" />
+                      <span className="flex items-center gap-1 text-[#075158] font-medium">
+                        <Phone className="w-3 h-3 text-[#068591]" />
                         {worker.telefono}
                       </span>
                       {worker.email && (
@@ -467,17 +467,17 @@ export const WorkersView: React.FC = () => {
                     }}
                     className={`p-2 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer border ${
                       esAdmin
-                        ? 'bg-[#182F28] hover:bg-[#274A3F] text-white border-[#182F28] shadow-xs'
-                        : 'bg-[#F7F6F2] hover:bg-[#ECE7DB] text-[#182F28] border-[#DEDBD1]'
+                        ? 'bg-[#075158] hover:bg-[#068591] text-white border-[#075158] shadow-xs'
+                        : 'bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] border-[#DEDBD1]'
                     }`}
                     title="Editar colaborador"
                   >
-                    <Edit3 className={`w-4 h-4 ${esAdmin ? 'text-[#DCB87F]' : 'text-[#274A3F]'}`} />
+                    <Edit3 className={`w-4 h-4 ${esAdmin ? 'text-[#DCB87F]' : 'text-[#068591]'}`} />
                     <span className="hidden sm:inline">Editar</span>
                   </button>
 
                   {esAdmin && worker.id === 1 ? (
-                    <span className="text-[11px] font-bold text-[#7A745F] bg-[#F7F6F2] px-2.5 py-2 rounded-xl border border-[#DEDBD1]">
+                    <span className="text-[11px] font-bold text-[#7A745F] bg-[#F7F7F8] px-2.5 py-2 rounded-xl border border-[#DEDBD1]">
                       Cuenta Principal
                     </span>
                   ) : worker.estado === 'Activo' ? (
@@ -512,7 +512,7 @@ export const WorkersView: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#182F28] text-white border-b border-[#274A3F]">
+                <tr className="bg-[#075158] text-white border-b border-[#068591]">
                   <th className="py-3 px-4 font-semibold uppercase tracking-wider text-[11px]">
                     Colaborador
                   </th>
@@ -553,12 +553,12 @@ export const WorkersView: React.FC = () => {
                   return (
                     <tr
                       key={worker.id}
-                      className={`hover:bg-[#F7F6F2]/70 transition-colors ${
+                      className={`hover:bg-[#F7F7F8]/70 transition-colors ${
                         esAdmin ? 'bg-[#FAF7F0]/40' : ''
                       }`}
                     >
                       {/* Colaborador */}
-                      <td className="py-3 px-4 font-semibold text-[#182F28]">
+                      <td className="py-3 px-4 font-semibold text-[#075158]">
                         <div className="flex items-center gap-2.5">
                           <WorkerAvatar
                             avatarUrl={workerAvatar}
@@ -568,11 +568,11 @@ export const WorkersView: React.FC = () => {
                             sizeClass="w-9 h-9 text-xs"
                           />
                           <div>
-                            <div className="font-bold text-[#182F28] flex items-center gap-1.5">
+                            <div className="font-bold text-[#075158] flex items-center gap-1.5">
                               <span>{worker.nombreCompleto}</span>
                               {esAdmin && (
                                 <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-[#7A531A] bg-[#FEF7EE] border border-[#DCB87F] px-1.5 py-0.2 rounded-full">
-                                  <Shield className="w-2.5 h-2.5 text-[#B3803F]" />
+                                  <Shield className="w-2.5 h-2.5 text-[#C68A3D]" />
                                   Admin
                                 </span>
                               )}
@@ -588,15 +588,15 @@ export const WorkersView: React.FC = () => {
 
                       {/* Cargo & Área */}
                       <td className="py-3 px-4">
-                        <div className="font-bold text-[#182F28]">{cargoMostrado}</div>
+                        <div className="font-bold text-[#075158]">{cargoMostrado}</div>
                         <div className="text-[11px] text-[#7A745F]">{worker.area}</div>
                       </td>
 
                       {/* Contacto */}
                       <td className="py-3 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          <Phone className="w-3 h-3 text-[#274A3F]" />
-                          <span className="font-bold text-[#182F28]">{worker.telefono}</span>
+                          <Phone className="w-3 h-3 text-[#068591]" />
+                          <span className="font-bold text-[#075158]">{worker.telefono}</span>
                         </div>
                         {worker.email && (
                           <div className="text-[10px] text-[#7A745F] truncate max-w-[150px]">
@@ -645,16 +645,16 @@ export const WorkersView: React.FC = () => {
                             }}
                             className={`p-1.5 rounded-lg border transition-colors ${
                               esAdmin
-                                ? 'bg-[#182F28] hover:bg-[#274A3F] text-white border-[#182F28]'
-                                : 'bg-[#F7F6F2] hover:bg-[#ECE7DB] text-[#182F28] border-[#DEDBD1]'
+                                ? 'bg-[#075158] hover:bg-[#068591] text-white border-[#075158]'
+                                : 'bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] border-[#DEDBD1]'
                             }`}
                             title="Editar colaborador"
                           >
-                            <Edit3 className={`w-3.5 h-3.5 ${esAdmin ? 'text-[#DCB87F]' : 'text-[#274A3F]'}`} />
+                            <Edit3 className={`w-3.5 h-3.5 ${esAdmin ? 'text-[#DCB87F]' : 'text-[#068591]'}`} />
                           </button>
 
                           {esAdmin && worker.id === 1 ? (
-                            <span className="text-[9px] font-bold text-[#7A745F] bg-[#F7F6F2] px-1.5 py-1 rounded border border-[#DEDBD1]">
+                            <span className="text-[9px] font-bold text-[#7A745F] bg-[#F7F7F8] px-1.5 py-1 rounded border border-[#DEDBD1]">
                               Principal
                             </span>
                           ) : worker.estado === 'Activo' ? (
@@ -703,14 +703,14 @@ export const WorkersView: React.FC = () => {
             <UserCheck className="w-7 h-7" />
           </div>
           <div className="space-y-1">
-            <h4 className="font-serif font-bold text-lg text-[#182F28]">
+            <h4 className="font-serif font-bold text-lg text-[#075158]">
               {trabajadores.length === 0
-                ? 'Base de Datos Oracle Conectada (Sin Colaboradores)'
+                ? 'Sin Colaboradores Registrados'
                 : 'No se encontraron colaboradores con los filtros aplicados'}
             </h4>
             <p className="text-xs text-[#7A745F] max-w-md mx-auto leading-relaxed">
               {trabajadores.length === 0
-                ? 'Actualmente no hay colaboradores registrados en la base de datos de esta sede. Puedes vincular el primer colaborador ahora.'
+                ? 'Actualmente no hay colaboradores registrados en esta sede. Puedes vincular el primer colaborador ahora.'
                 : 'Ajusta los criterios de búsqueda para visualizar el personal.'}
             </p>
           </div>
@@ -718,7 +718,7 @@ export const WorkersView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsRegisterWorkerOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#274A3F] hover:bg-[#182F28] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Registrar Primer Colaborador</span>

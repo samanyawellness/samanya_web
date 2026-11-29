@@ -28,7 +28,7 @@ async function postToPackage<T>(endpoint: string, jsonPayload: Record<string, an
       const data = await response.json();
       if (data && data.success === false) {
         console.error(`[Samanya Oracle API Error] en ${endpoint}:`, data.error);
-        throw new Error(data.error || 'Error en base de datos Oracle');
+        throw new Error(data.error || 'Error al procesar la solicitud');
       }
       return data;
     } else {

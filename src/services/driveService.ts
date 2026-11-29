@@ -129,7 +129,7 @@ export async function subirFotoTalentoHumano(
 
     const resJson = await response.json();
     if (!resJson.success) {
-      throw new Error(resJson.error || 'Error subiendo fotografía a Google Drive y Oracle');
+      throw new Error(resJson.error || 'Error subiendo fotografía al servidor');
     }
 
     return {
@@ -141,7 +141,7 @@ export async function subirFotoTalentoHumano(
       directorioRaiz: resJson.directorioRaiz || 'Samanya/Talento_humano',
       directorioUsuario: resJson.directorioUsuario || `${idUsuario}_${docSanitizado}`,
       idArchivo: resJson.idArchivo || Date.now(),
-      mensaje: resJson.mensaje || 'Fotografía almacenada en Google Drive y registrada en Oracle con éxito'
+      mensaje: resJson.mensaje || 'Fotografía almacenada y registrada con éxito'
     };
   } catch (error: any) {
     console.error('Error al subir fotografía de talento humano a Google Drive:', error);
@@ -214,7 +214,7 @@ export async function subirSoportePermiso(
 
     const resJson = await response.json();
     if (!resJson.success) {
-      throw new Error(resJson.error || 'Error subiendo soporte a Google Drive y Oracle');
+      throw new Error(resJson.error || 'Error subiendo soporte al servidor');
     }
 
     return {

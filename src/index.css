@@ -1,33 +1,20 @@
 @import "tailwindcss";
+@import "./theme.css";
 
-:root {
-  --font-serif: 'Fraunces', serif;
-  --font-sans: 'Source Sans 3', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+@layer base {
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-page-bg);
+    color: var(--color-text-main);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
 
-  --forest: #274a3f;
-  --forest-deep: #182f28;
-  --ochre: #b3803f;
-  --ochre-soft: #dcb87f;
-  --admin-color: #7a4f9e;
-  --empleado-color: #2c7a6b;
-  --paper: #f7f6f2;
-  --paper-card: #ffffff;
-  --paper-soft: #ece7db;
-  --line-color: #dedbd1;
-}
-
-body {
-  font-family: var(--font-sans);
-  background-color: var(--paper);
-  color: #26241f;
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
-}
-
-h1, h2, h3, h4, h5, .font-serif-heading {
-  font-family: var(--font-serif);
+  h1, h2, h3, h4, h5, h6, .font-serif-heading {
+    font-family: var(--font-heading);
+    color: var(--color-text-main);
+  }
 }
 
 .font-mono-code {
@@ -35,33 +22,41 @@ h1, h2, h3, h4, h5, .font-serif-heading {
 }
 
 /* Custom Scrollbar */
-::-webkit-scrollbar {
+::-webkit-scrollbar,
+.custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-::-webkit-scrollbar-track {
-  background: #f1ede3;
+::-webkit-scrollbar-track,
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
 }
-::-webkit-scrollbar-thumb {
-  background: #cdc4ac;
+::-webkit-scrollbar-thumb,
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-border);
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #b3803f;
+::-webkit-scrollbar-thumb:hover,
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-sec);
 }
 
 /* Glass & Card effects */
 .admin-card {
-  background: #ffffff;
-  border: 1px solid var(--line-color);
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
   border-radius: 1rem;
   transition: all 0.2s ease-in-out;
 }
 .admin-card:hover {
-  border-color: #b3803f;
+  border-color: var(--color-accent);
 }
 
 .modal-backdrop {
   backdrop-filter: blur(4px);
-  background-color: rgba(24, 47, 40, 0.45);
+  background-color: rgba(7, 81, 88, 0.45);
+}
+
+button, button:hover, button:focus, a, a:hover, a:focus {
+  text-decoration: none !important;
 }

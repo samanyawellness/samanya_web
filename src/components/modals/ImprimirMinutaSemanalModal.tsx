@@ -82,9 +82,9 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl max-w-5xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal - No impreso */}
-        <div className="p-5 bg-[#182F28] text-white flex items-center justify-between print:hidden">
+        <div className="p-5 bg-[#075158] text-white flex items-center justify-between print:hidden">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#B3803F]/30 flex items-center justify-center text-[#DCB87F]">
+            <div className="w-10 h-10 rounded-xl bg-[#C68A3D]/30 flex items-center justify-center text-[#DCB87F]">
               <Printer className="w-5 h-5" />
             </div>
             <div>
@@ -110,7 +110,7 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-4 py-1.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs"
+              className="flex items-center gap-1.5 px-4 py-1.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Imprimir / PDF</span>
@@ -129,13 +129,13 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
         {/* Contenido Imprimible */}
         <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 print:p-0 print:m-0 print:overflow-visible">
           {/* Encabezado Institucional */}
-          <div className="border-b-2 border-[#182F28] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="border-b-2 border-[#075158] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#182F28] flex items-center justify-center text-[#DCB87F]">
+              <div className="w-12 h-12 rounded-2xl bg-[#075158] flex items-center justify-center text-[#DCB87F]">
                 <UtensilsCrossed className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="font-serif text-xl font-bold text-[#182F28] tracking-tight">
+                <h1 className="font-serif text-xl font-bold text-[#075158] tracking-tight">
                   SAMANYA WELLNESS RESIDENCIAL
                 </h1>
                 <p className="text-xs font-semibold text-[#7A745F]">
@@ -145,8 +145,8 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
             </div>
 
             <div className="text-left sm:text-right">
-              <div className="text-xs font-bold text-[#182F28] flex items-center sm:justify-end gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-[#B3803F]" />
+              <div className="text-xs font-bold text-[#075158] flex items-center sm:justify-end gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-[#C68A3D]" />
                 <span>{activeSede.nombre}</span>
               </div>
               <div className="text-[11px] text-[#7A745F] font-mono">
@@ -160,7 +160,7 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
 
           {/* Título de la Minuta */}
           <div className="bg-[#FAF9F5] p-4 rounded-2xl border border-[#DEDBD1]">
-            <h2 className="font-serif text-base font-bold text-[#182F28]">
+            <h2 className="font-serif text-base font-bold text-[#075158]">
               {minuta.nombre}
             </h2>
             {minuta.descripcion && (
@@ -178,7 +178,7 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
 
               return (
                 <div key={dia} className="border border-[#DEDBD1] rounded-2xl overflow-hidden break-inside-avoid">
-                  <div className="bg-[#182F28] text-white px-4 py-2 flex items-center justify-between">
+                  <div className="bg-[#075158] text-white px-4 py-2 flex items-center justify-between">
                     <span className="font-serif font-bold text-sm text-[#DCB87F]">{dia}</span>
                     <span className="text-[11px] text-white/80 font-mono">
                       {itemsDia.length} preparaciones programadas
@@ -196,7 +196,7 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
                         >
                           <div>
                             <div className="flex items-center justify-between border-b border-[#DEDBD1]/60 pb-1 mb-1.5">
-                              <span className="text-[10px] font-bold text-[#182F28] uppercase tracking-wider flex items-center gap-1 font-mono">
+                              <span className="text-[10px] font-bold text-[#075158] uppercase tracking-wider flex items-center gap-1 font-mono">
                                 {tc.icon}
                                 <span>{tc.nombre}</span>
                               </span>
@@ -209,7 +209,7 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
 
                             {item ? (
                               <div className="space-y-1">
-                                <div className="text-xs font-bold text-[#182F28]">
+                                <div className="text-xs font-bold text-[#075158]">
                                   {item.platoPrincipal}
                                 </div>
                                 {item.acompanamiento && (
@@ -252,7 +252,7 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
           {/* Nota al pie y firmas */}
           <div className="pt-4 border-t border-[#DEDBD1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7A745F]">
             <div>
-              <p className="font-semibold text-[#182F28]">Indicaciones Importantes para el Personal de Servicio:</p>
+              <p className="font-semibold text-[#075158]">Indicaciones Importantes para el Personal de Servicio:</p>
               <p className="text-[11px]">
                 Adaptar texturas (puré, papilla, líquido espesado) según la tarjeta de dieta visible en cada bandeja.
               </p>

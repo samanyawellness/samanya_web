@@ -68,16 +68,16 @@ export const SamanyaAlertModal: React.FC = () => {
       badge: 'Alerta',
       badgeColor: 'bg-[#FBE8E6] text-[#A4453A] border-[#A4453A]/30',
       accentColor: 'border-l-4 border-l-[#A4453A]',
-      confirmBtnClass: 'bg-[#182F28] hover:bg-[#274A3F] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#182F28]/20'
+      confirmBtnClass: 'bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#075158]/20'
     },
     warning: {
-      icon: <AlertTriangle className="w-6 h-6 text-[#B3803F]" />,
-      iconBg: 'bg-[#FDF6E8] border border-[#B3803F]/25 text-[#B3803F]',
+      icon: <AlertTriangle className="w-6 h-6 text-[#C68A3D]" />,
+      iconBg: 'bg-[#FDF6E8] border border-[#C68A3D]/25 text-[#C68A3D]',
       titleDefault: 'Advertencia',
       badge: 'Aviso',
-      badgeColor: 'bg-[#FDF6E8] text-[#B3803F] border-[#B3803F]/30',
-      accentColor: 'border-l-4 border-l-[#B3803F]',
-      confirmBtnClass: 'bg-[#182F28] hover:bg-[#274A3F] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#182F28]/20'
+      badgeColor: 'bg-[#FDF6E8] text-[#C68A3D] border-[#C68A3D]/30',
+      accentColor: 'border-l-4 border-l-[#C68A3D]',
+      confirmBtnClass: 'bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#075158]/20'
     },
     info: {
       icon: alertModal.isConfirm ? <HelpCircle className="w-6 h-6 text-[#068591]" /> : <Info className="w-6 h-6 text-[#068591]" />,
@@ -86,7 +86,7 @@ export const SamanyaAlertModal: React.FC = () => {
       badge: alertModal.isConfirm ? 'Confirmación' : 'Información',
       badgeColor: 'bg-[#E3F4F6] text-[#068591] border-[#068591]/30',
       accentColor: 'border-l-4 border-l-[#068591]',
-      confirmBtnClass: 'bg-[#182F28] hover:bg-[#274A3F] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#182F28]/20'
+      confirmBtnClass: 'bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#075158]/20'
     },
     success: {
       icon: <CheckCircle2 className="w-6 h-6 text-[#1E7A4C]" />,
@@ -95,7 +95,7 @@ export const SamanyaAlertModal: React.FC = () => {
       badge: 'Completado',
       badgeColor: 'bg-[#DFF3E7] text-[#1E7A4C] border-[#1E7A4C]/30',
       accentColor: 'border-l-4 border-l-[#1E7A4C]',
-      confirmBtnClass: 'bg-[#182F28] hover:bg-[#274A3F] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#182F28]/20'
+      confirmBtnClass: 'bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#075158]/20'
     }
   };
 
@@ -113,7 +113,7 @@ export const SamanyaAlertModal: React.FC = () => {
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-[#182F28]/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-[#075158]/60 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={handleBackdropClick}
     >
       <div
@@ -121,7 +121,7 @@ export const SamanyaAlertModal: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header con gradiente institucional y distinción estética */}
-        <div className="px-6 py-4 bg-[#182F28] text-white flex items-center justify-between border-b border-[#274A3F]">
+        <div className="px-6 py-4 bg-[#075158] text-white flex items-center justify-between border-b border-[#068591]">
           <div className="flex items-center gap-2.5">
             <span className="w-2 h-2 rounded-full bg-[#DCB87F] animate-pulse"></span>
             <span className="text-xs font-serif font-bold tracking-wider text-[#DCB87F] uppercase">
@@ -150,7 +150,7 @@ export const SamanyaAlertModal: React.FC = () => {
                   {config.badge}
                 </span>
               </div>
-              <h3 className="font-serif text-lg font-bold text-[#182F28] leading-tight">
+              <h3 className="font-serif text-lg font-bold text-[#075158] leading-tight">
                 {alertModal.title || config.titleDefault}
               </h3>
             </div>

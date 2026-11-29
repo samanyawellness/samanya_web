@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
-import { Lock, User, Eye, EyeOff, ShieldCheck, ArrowRight, AlertCircle, Building2, Sparkles } from 'lucide-react';
+import { Lock, User, Eye, EyeOff, ShieldCheck, ArrowRight, AlertCircle, Building2 } from 'lucide-react';
 
 export const LoginView: React.FC = () => {
   const { login } = useAdmin();
 
-  const [usuario, setUsuario] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [usuario, setUsuario] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -40,11 +40,11 @@ export const LoginView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#10221D] flex flex-col justify-between relative overflow-hidden text-[#ECE7DB] selection:bg-[#DCB87F] selection:text-[#182F28]">
+    <div className="min-h-screen bg-[#10221D] flex flex-col justify-between relative overflow-hidden text-[#EAE8DF] selection:bg-[#DCB87F] selection:text-[#075158]">
       {/* Elementos decorativos de fondo con gradientes orgánicos */}
       <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-[#1E3B33] opacity-40 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[#B3803F] opacity-20 blur-[160px] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-[#182F28] opacity-50 blur-[180px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[#C68A3D] opacity-20 blur-[160px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-[#075158] opacity-50 blur-[180px] pointer-events-none" />
 
       {/* Top Header institucional */}
       <header className="px-8 py-6 flex items-center justify-between z-10 relative">
@@ -64,7 +64,7 @@ export const LoginView: React.FC = () => {
 
         <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-[#C5BFA9]">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>Oracle Autonomous Cloud • Online</span>
+          <span>Sistema en Línea</span>
         </div>
       </header>
 
@@ -72,7 +72,7 @@ export const LoginView: React.FC = () => {
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 z-10 relative">
         <div className="w-full max-w-md">
           {/* Tarjeta de Login Glassmorphic */}
-          <div className="bg-[#182F28]/85 backdrop-blur-xl border border-[#DCB87F]/25 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-black/50 relative overflow-hidden">
+          <div className="bg-[#075158]/85 backdrop-blur-xl border border-[#DCB87F]/25 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-black/50 relative overflow-hidden">
             {/* Acento dorado superior */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#DCB87F] to-transparent opacity-80" />
 
@@ -154,10 +154,10 @@ export const LoginView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full mt-2 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#DCB87F] via-[#E2C391] to-[#C9A265] hover:brightness-105 active:scale-[0.99] text-[#182F28] font-bold text-sm tracking-wide shadow-lg shadow-[#DCB87F]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full mt-2 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#DCB87F] via-[#E2C391] to-[#C9A265] hover:brightness-105 active:scale-[0.99] text-[#075158] font-bold text-sm tracking-wide shadow-lg shadow-[#DCB87F]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-[#182F28] border-t-transparent rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-[#075158] border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <span>Ingresar al Portal</span>
@@ -167,38 +167,8 @@ export const LoginView: React.FC = () => {
               </button>
             </form>
 
-            {/* Selector rápido para pruebas de roles */}
-            <div className="mt-8 pt-6 border-t border-white/10">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#A69F8E] uppercase tracking-wider mb-2.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#DCB87F]" />
-                <span>Acceso de Prueba</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill('admin', 'admin123')}
-                  className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition-all cursor-pointer group"
-                >
-                  <div className="text-xs font-bold text-white group-hover:text-[#DCB87F] flex items-center justify-between">
-                    <span>Admin</span>
-                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">Permitido</span>
-                  </div>
-                  <div className="text-[10px] text-[#8C8472] truncate">admin / admin123</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill('mrodriguez', 'admin123')}
-                  className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition-all cursor-pointer group"
-                >
-                  <div className="text-xs font-bold text-white group-hover:text-[#E9A8A0] flex items-center justify-between">
-                    <span>Cuidador</span>
-                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-300">Bloqueado</span>
-                  </div>
-                  <div className="text-[10px] text-[#8C8472] truncate">mrodriguez / admin123</div>
-                </button>
-              </div>
-              <p className="text-[10px] text-[#7A745F] mt-2.5 text-center">
+            <div className="mt-6 pt-5 border-t border-white/10">
+              <p className="text-[10px] text-[#7A745F] text-center">
                 * El acceso está estrictamente restringido al rol <strong className="text-[#DCB87F]">ADMIN</strong>.
               </p>
             </div>

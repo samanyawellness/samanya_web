@@ -96,7 +96,7 @@ export const EditFamilyModal: React.FC = () => {
       handleClose();
     } catch (err: any) {
       console.error(err);
-      showAlert(`Error al actualizar el familiar:\n${err.message || 'Error en la base de datos'}`, 'Error en Base de Datos', 'alert');
+      showAlert(`Error al actualizar el familiar:\n${err.message || 'Error al procesar la solicitud'}`, 'Error al Guardar', 'alert');
     } finally {
       setLoading(false);
     }
@@ -128,9 +128,9 @@ export const EditFamilyModal: React.FC = () => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#B3803F]/30 flex items-center justify-center text-[#DCB87F]">
+            <div className="w-10 h-10 rounded-xl bg-[#C68A3D]/30 flex items-center justify-center text-[#DCB87F]">
               <HeartHandshake className="w-5 h-5" />
             </div>
             <div>
@@ -155,13 +155,13 @@ export const EditFamilyModal: React.FC = () => {
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* Foto del Familiar (Opcional) */}
-          <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
+          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
             <div className="relative">
               {fotoPreview ? (
                 <img
                   src={fotoPreview}
                   alt={editingFamiliar.nombreCompleto}
-                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#B3803F] shadow-xs"
+                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C68A3D] shadow-xs"
                 />
               ) : (
                 <div className="w-16 h-16 rounded-2xl bg-[#E8E4D9] flex items-center justify-center text-[#7A745F] border border-[#DEDBD1]">
@@ -171,15 +171,15 @@ export const EditFamilyModal: React.FC = () => {
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs font-bold text-[#182F28] mb-1">
+              <label className="block text-xs font-bold text-[#075158] mb-1">
                 Foto del Familiar / Acudiente <span className="text-[#7A745F] font-normal">(Opcional)</span>
               </label>
               <p className="text-[11px] text-[#7A745F] mb-2">
                 Suba una foto clara en formato JPG o PNG para identificación rápida.
               </p>
               <div className="flex items-center gap-2">
-                <label className="px-3 py-1.5 bg-white hover:bg-[#ECE7DB] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#182F28] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
-                  <Camera className="w-3.5 h-3.5 text-[#B3803F]" />
+                <label className="px-3 py-1.5 bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
+                  <Camera className="w-3.5 h-3.5 text-[#C68A3D]" />
                   <span>{fotoPreview ? 'Cambiar Foto' : 'Seleccionar Archivo'}</span>
                   <input
                     type="file"
@@ -204,9 +204,9 @@ export const EditFamilyModal: React.FC = () => {
           {/* Indicador de Principal */}
           <div className="p-3.5 bg-[#FEF7EE] rounded-2xl border border-[#DCB87F] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Star className={`w-5 h-5 ${esPrincipal ? 'text-[#B3803F] fill-[#B3803F]' : 'text-[#9A917A]'}`} />
+              <Star className={`w-5 h-5 ${esPrincipal ? 'text-[#C68A3D] fill-[#C68A3D]' : 'text-[#9A917A]'}`} />
               <div>
-                <div className="text-xs font-bold text-[#182F28]">Contacto / Acudiente Principal</div>
+                <div className="text-xs font-bold text-[#075158]">Contacto / Acudiente Principal</div>
                 <div className="text-[11px] text-[#7A745F]">
                   Receptor prioritario de novedades médicas, autorizaciones y pagos
                 </div>
@@ -219,14 +219,14 @@ export const EditFamilyModal: React.FC = () => {
                 onChange={(e) => setEsPrincipal(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-[#DEDBD1] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#274A3F]"></div>
+              <div className="w-11 h-6 bg-[#DEDBD1] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#068591]"></div>
             </label>
           </div>
 
           {/* 1. Nombres y Documento */}
           <div>
-            <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <HeartHandshake className="w-4 h-4 text-[#B3803F]" />
+            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <HeartHandshake className="w-4 h-4 text-[#C68A3D]" />
               1. Identificación y Nombres
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -239,7 +239,7 @@ export const EditFamilyModal: React.FC = () => {
                   required
                   value={formData.nombres || ''}
                   onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
 
@@ -252,7 +252,7 @@ export const EditFamilyModal: React.FC = () => {
                   required
                   value={formData.apellidos || ''}
                   onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
 
@@ -263,7 +263,7 @@ export const EditFamilyModal: React.FC = () => {
                 <select
                   value={formData.tipoIdentificacion || 'CC'}
                   onChange={(e) => setFormData({ ...formData, tipoIdentificacion: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 >
                   <option value="CC">CC - Cédula de Ciudadanía</option>
                   <option value="CE">CE - Cédula de Extranjería</option>
@@ -280,7 +280,7 @@ export const EditFamilyModal: React.FC = () => {
                   required
                   value={formData.identificacion || ''}
                   onChange={(e) => setFormData({ ...formData, identificacion: limpiarIdentificacion(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
             </div>
@@ -288,8 +288,8 @@ export const EditFamilyModal: React.FC = () => {
 
           {/* 2. Canales de Contacto */}
           <div className="pt-4 border-t border-[#DEDBD1]">
-            <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-[#B3803F]" />
+            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <Phone className="w-4 h-4 text-[#C68A3D]" />
               2. Canales de Contacto y Notificación
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -302,7 +302,7 @@ export const EditFamilyModal: React.FC = () => {
                   required
                   value={formData.telefonoPrincipal || ''}
                   onChange={(e) => setFormData({ ...formData, telefonoPrincipal: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
 
@@ -314,28 +314,28 @@ export const EditFamilyModal: React.FC = () => {
                   type="tel"
                   value={formData.telefonoSecundario || ''}
                   onChange={(e) => setFormData({ ...formData, telefonoSecundario: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-[#4B4636] mb-1 flex items-center justify-between">
                   <span>Correo Electrónico *</span>
-                  <span className="text-[10px] text-[#B3803F] font-semibold">Obligatorio</span>
+                  <span className="text-[10px] text-[#C68A3D] font-semibold">Obligatorio</span>
                 </label>
                 <input
                   type="email"
                   required
                   value={formData.email || ''}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className={`w-full px-3 py-2 rounded-xl border text-xs font-semibold text-[#182F28] focus:outline-none ${
+                  className={`w-full px-3 py-2 rounded-xl border text-xs font-semibold text-[#075158] focus:outline-none ${
                     !formData.email?.trim()
-                      ? 'border-amber-300 bg-amber-50/20 focus:border-[#B3803F]'
-                      : 'border-[#DEDBD1] bg-[#F7F6F2] focus:border-[#B3803F]'
+                      ? 'border-amber-300 bg-amber-50/20 focus:border-[#C68A3D]'
+                      : 'border-[#DEDBD1] bg-[#F7F7F8] focus:border-[#C68A3D]'
                   }`}
                 />
                 <span className="text-[10px] text-[#5C6058] mt-0.5 block">
-                  Requerido por base de datos para la cuenta y notificaciones del familiar.
+                  Requerido para la cuenta y notificaciones del familiar.
                 </span>
               </div>
 
@@ -346,7 +346,7 @@ export const EditFamilyModal: React.FC = () => {
                 <select
                   value={formData.canalNotificacionPref || 'WhatsApp'}
                   onChange={(e) => setFormData({ ...formData, canalNotificacionPref: e.target.value as 'WhatsApp' | 'Correo' | 'Push App' | 'Llamada' })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 >
                   <option value="WhatsApp">WhatsApp (Reportes y Signos)</option>
                   <option value="Correo">Correo Electrónico</option>
@@ -359,8 +359,8 @@ export const EditFamilyModal: React.FC = () => {
 
           {/* 3. Domicilio */}
           <div className="pt-4 border-t border-[#DEDBD1]">
-            <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#B3803F]" />
+            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-[#C68A3D]" />
               3. Dirección de Residencia
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -372,7 +372,7 @@ export const EditFamilyModal: React.FC = () => {
                   type="text"
                   value={formData.direccion || ''}
                   onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
 
@@ -384,7 +384,7 @@ export const EditFamilyModal: React.FC = () => {
                   type="text"
                   value={formData.ciudad || ''}
                   onChange={(e) => setFormData({ ...formData, ciudad: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 />
               </div>
             </div>
@@ -406,7 +406,7 @@ export const EditFamilyModal: React.FC = () => {
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#182F28] rounded-xl cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] rounded-xl cursor-pointer"
               >
                 Cancelar
               </button>
@@ -414,7 +414,7 @@ export const EditFamilyModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading || deleting}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 <span>{loading ? 'Guardando...' : 'Guardar Cambios'}</span>

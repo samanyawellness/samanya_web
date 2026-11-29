@@ -66,7 +66,7 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl border border-[#DEDBD1] shadow-2xl max-w-3xl w-full overflow-hidden my-6 flex flex-col max-h-[90vh]">
         {/* Cabecera */}
-        <div className="px-6 py-4 bg-[#182F28] text-white flex items-center justify-between border-b border-[#274A3F] shrink-0">
+        <div className="px-6 py-4 bg-[#075158] text-white flex items-center justify-between border-b border-[#068591] shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#068591]/20 flex items-center justify-center text-[#068591] border border-[#068591]/40 shrink-0">
               {isImage ? (
@@ -76,7 +76,7 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
               )}
             </div>
             <div>
-              <h3 className="font-serif font-bold text-base text-[#F7F6F2] leading-tight">
+              <h3 className="font-serif font-bold text-base text-[#F7F7F8] leading-tight">
                 Soporte Adjunto de Novedad Laboral
               </h3>
               <p className="text-xs text-[#E1DCD2]">
@@ -97,16 +97,16 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
         </div>
 
         {/* Ficha de Metadatos y Trazabilidad */}
-        <div className="p-4 bg-[#F7F6F2] border-b border-[#DEDBD1] grid grid-cols-1 md:grid-cols-2 gap-3 text-xs shrink-0">
+        <div className="p-4 bg-[#F7F7F8] border-b border-[#DEDBD1] grid grid-cols-1 md:grid-cols-2 gap-3 text-xs shrink-0">
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-[#5C6058]">
               <User className="w-3.5 h-3.5 text-[#7A4F9E]" />
-              <span className="font-bold text-[#182F28]">Colaborador:</span>
+              <span className="font-bold text-[#075158]">Colaborador:</span>
               <span>{permiso.nombreTrabajador} ({permiso.area})</span>
             </div>
             <div className="flex items-center gap-1.5 text-[#5C6058]">
-              <Calendar className="w-3.5 h-3.5 text-[#B3803F]" />
-              <span className="font-bold text-[#182F28]">Vigencia:</span>
+              <Calendar className="w-3.5 h-3.5 text-[#C68A3D]" />
+              <span className="font-bold text-[#075158]">Vigencia:</span>
               <span>{permiso.fechaInicio} al {permiso.fechaFin}</span>
             </div>
             <div className="text-[11px] text-[#5C6058]">
@@ -115,7 +115,7 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
           </div>
 
           <div className="space-y-1 p-2.5 bg-white rounded-xl border border-[#DEDBD1] text-[11px]">
-            <div className="flex items-center gap-1.5 text-[#274A3F] font-mono font-semibold truncate">
+            <div className="flex items-center gap-1.5 text-[#068591] font-mono font-semibold truncate">
               <FolderOpen className="w-3.5 h-3.5 text-[#068591] shrink-0" />
               <span className="truncate" title={rutaDrive}>
                 {rutaDrive}
@@ -134,7 +134,7 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
         </div>
 
         {/* Área del Visor de Archivo */}
-        <div className="flex-1 p-6 overflow-y-auto bg-[#26241F]/5 flex flex-col items-center justify-center min-h-[320px]">
+        <div className="flex-1 p-6 overflow-y-auto bg-[#292A24]/5 flex flex-col items-center justify-center min-h-[320px]">
           {isImage ? (
             !loadError ? (
               <div className="max-w-full max-h-[500px] rounded-2xl overflow-hidden shadow-lg border border-[#DEDBD1] bg-white p-2">
@@ -157,7 +157,7 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
                   <ImageIcon className="w-8 h-8" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-base text-[#182F28]">
+                  <h4 className="font-serif font-bold text-base text-[#075158]">
                     {fileName}
                   </h4>
                   <p className="text-xs text-[#5C6058] mt-1">
@@ -168,8 +168,8 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
             )
           ) : isPdf ? (
             <div className="w-full h-[450px] bg-white rounded-2xl border border-[#DEDBD1] shadow-xs flex flex-col overflow-hidden">
-              <div className="px-4 py-2 bg-[#F7F6F2] border-b border-[#DEDBD1] flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2 font-mono text-[#182F28] font-bold">
+              <div className="px-4 py-2 bg-[#F7F7F8] border-b border-[#DEDBD1] flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2 font-mono text-[#075158] font-bold">
                   <FileText className="w-4 h-4 text-[#A4453A]" />
                   <span>{fileName}</span>
                 </div>
@@ -187,14 +187,14 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
                 <FileText className="w-8 h-8" />
               </div>
               <div>
-                <h4 className="font-serif font-bold text-base text-[#182F28]">
+                <h4 className="font-serif font-bold text-base text-[#075158]">
                   {fileName}
                 </h4>
                 <p className="text-xs text-[#5C6058] mt-1">
                   Archivo de soporte adjuntado y respaldado en Google Drive y tabla SMY_ARCHIVOS
                 </p>
               </div>
-              <div className="p-2.5 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] text-[11px] font-mono text-[#274A3F] text-left">
+              <div className="p-2.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] text-[11px] font-mono text-[#068591] text-left">
                 📁 {rutaDrive}
               </div>
             </div>
@@ -204,7 +204,7 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
         {/* Pie del Modal con Acciones */}
         <div className="px-6 py-4 bg-white border-t border-[#DEDBD1] flex items-center justify-between shrink-0">
           <div className="text-xs font-mono text-[#5C6058]">
-            Archivo: <strong className="text-[#182F28]">{fileName}</strong>
+            Archivo: <strong className="text-[#075158]">{fileName}</strong>
           </div>
 
           <div className="flex items-center gap-3">
@@ -221,7 +221,7 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-[#DEDBD1] text-xs font-bold text-[#5C6058] hover:bg-[#F7F6F2] rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 border border-[#DEDBD1] text-xs font-bold text-[#5C6058] hover:bg-[#F7F7F8] rounded-xl transition-colors cursor-pointer"
             >
               Cerrar
             </button>

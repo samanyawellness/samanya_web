@@ -344,7 +344,7 @@ export const SamanyaAiChat: React.FC = () => {
               onKeyDown={handleKeyDown}
               disabled={isLoading}
               placeholder="Pregunta por turnos, residentes, empleados..."
-              className="flex-1 text-sm bg-[#F7F6F2] border border-[#D5D2C7] focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 outline-none transition-colors text-[#26241F] placeholder:text-[#9A9589] disabled:opacity-50"
+              className="flex-1 text-sm bg-[#F7F7F8] border border-[#D5D2C7] focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 outline-none transition-colors text-[#292A24] placeholder:text-[#9A9589] disabled:opacity-50"
             />
             <button
               onClick={() => handleSendMessage()}

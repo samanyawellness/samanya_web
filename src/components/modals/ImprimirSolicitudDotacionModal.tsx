@@ -97,12 +97,12 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
   // Generar plantilla de Correo Electrónico HTML enriquecido con diseño idéntico al de pantalla y texto blanco garantizado
   const generarHTMLCorreo = () => {
     return `
-<div style="max-width: 680px; margin: 0 auto; background-color: #ffffff; border: 2px solid #DEDBD1; border-radius: 16px; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; color: #26241F;">
+<div style="max-width: 680px; margin: 0 auto; background-color: #ffffff; border: 2px solid #DEDBD1; border-radius: 16px; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; color: #292A24;">
   <!-- Membrete Requisición -->
-  <table style="width: 100%; border-bottom: 2px solid #182F28; padding-bottom: 12px; margin-bottom: 16px; border-collapse: collapse;">
+  <table style="width: 100%; border-bottom: 2px solid #075158; padding-bottom: 12px; margin-bottom: 16px; border-collapse: collapse;">
     <tr>
       <td style="vertical-align: top; text-align: left;">
-        <h3 style="margin: 0 0 4px 0; font-size: 16px; font-weight: 800; color: #182F28; font-family: Georgia, serif; letter-spacing: -0.3px;">
+        <h3 style="margin: 0 0 4px 0; font-size: 16px; font-weight: 800; color: #075158; font-family: Georgia, serif; letter-spacing: -0.3px;">
           SAMANYA OS &bull; REQUISICI&Oacute;N DE DOTACI&Oacute;N
         </h3>
         <p style="margin: 0; font-size: 11px; font-weight: 700; color: #5C6058; text-transform: uppercase;">
@@ -110,7 +110,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
         </p>
       </td>
       <td style="vertical-align: top; text-align: right; width: 230px;">
-        <div style="display: inline-block; background-color: #F7F6F2; border: 1px solid #DEDBD1; border-radius: 6px; padding: 4px 8px; font-family: monospace; font-size: 11px; font-weight: 700; color: #182F28;">
+        <div style="display: inline-block; background-color: #F7F7F8; border: 1px solid #DEDBD1; border-radius: 6px; padding: 4px 8px; font-family: monospace; font-size: 11px; font-weight: 700; color: #075158;">
           ${radicado}
         </div>
         <div style="font-size: 10px; color: #7A745F; margin-top: 4px;">
@@ -125,28 +125,28 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
     <tr>
       <td style="width: 28%; vertical-align: top; padding: 2px 4px;">
         <span style="font-size: 9.5px; font-family: monospace; font-weight: 700; color: #7A745F; text-transform: uppercase; display: block; margin-bottom: 3px;">RESIDENTE</span>
-        <strong style="font-size: 12.5px; color: #182F28; display: block;">${residente.nombreCompleto}</strong>
+        <strong style="font-size: 12.5px; color: #075158; display: block;">${residente.nombreCompleto}</strong>
       </td>
       <td style="width: 24%; vertical-align: top; padding: 2px 4px;">
         <span style="font-size: 9.5px; font-family: monospace; font-weight: 700; color: #7A745F; text-transform: uppercase; display: block; margin-bottom: 3px;">EXPEDIENTE</span>
-        <strong style="font-size: 12.5px; color: #182F28; display: block;">${residente.codigoExpediente}</strong>
+        <strong style="font-size: 12.5px; color: #075158; display: block;">${residente.codigoExpediente}</strong>
       </td>
       <td style="width: 24%; vertical-align: top; padding: 2px 4px;">
         <span style="font-size: 9.5px; font-family: monospace; font-weight: 700; color: #7A745F; text-transform: uppercase; display: block; margin-bottom: 3px;">IDENTIFICACI&Oacute;N</span>
-        <strong style="font-size: 12.5px; color: #182F28; display: block;">${residente.tipoIdentificacion} ${residente.identificacion}</strong>
+        <strong style="font-size: 12.5px; color: #075158; display: block;">${residente.tipoIdentificacion} ${residente.identificacion}</strong>
       </td>
       <td style="width: 24%; vertical-align: top; padding: 2px 4px;">
         <span style="font-size: 9.5px; font-family: monospace; font-weight: 700; color: #7A745F; text-transform: uppercase; display: block; margin-bottom: 3px;">MOVILIDAD</span>
-        <strong style="font-size: 12.5px; color: #182F28; display: block;">${residente.nivelMovilidad || 'Dependiente Total'}</strong>
+        <strong style="font-size: 12.5px; color: #075158; display: block;">${residente.nivelMovilidad || 'Dependiente Total'}</strong>
       </td>
     </tr>
   </table>
 
   <!-- Mensaje Amable y Cálido de Solicitud Formal -->
-  <table style="width: 100%; background-color: #FAF9F6; border: 1px solid #DEDBD1; border-left: 6px solid #B3803F; border-radius: 12px; margin-bottom: 20px; border-collapse: separate;">
+  <table style="width: 100%; background-color: #FAF9F6; border: 1px solid #DEDBD1; border-left: 6px solid #C68A3D; border-radius: 12px; margin-bottom: 20px; border-collapse: separate;">
     <tr>
       <td style="padding: 18px 24px 18px 32px; text-align: left;">
-        <p style="margin: 0 0 10px 0; font-size: 13.5px; font-weight: bold; color: #182F28; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+        <p style="margin: 0 0 10px 0; font-size: 13.5px; font-weight: bold; color: #075158; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
           Estimada Familia y Acudientes:
         </p>
         <p style="margin: 0 0 10px 0; font-size: 12.5px; color: #3A3830; line-height: 1.6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
@@ -165,20 +165,20 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
   <!-- Tabla de Artículos Solicitados (Encabezado con Letra Blanca Indestructible) -->
   <table style="width: 100%; border-collapse: collapse; border: 1px solid #DEDBD1; border-radius: 10px; overflow: hidden; margin-bottom: 16px;">
     <thead>
-      <tr bgcolor="#182F28" style="background-color: #182F28;">
-        <th bgcolor="#182F28" style="background-color: #182F28; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: center; width: 36px; border: none;">
+      <tr bgcolor="#075158" style="background-color: #075158;">
+        <th bgcolor="#075158" style="background-color: #075158; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: center; width: 36px; border: none;">
           <font color="#FFFFFF"><span style="color: #FFFFFF; font-weight: bold; font-size: 12px;"><b style="color: #FFFFFF;">#</b></span></font>
         </th>
-        <th bgcolor="#182F28" style="background-color: #182F28; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: left; border: none;">
+        <th bgcolor="#075158" style="background-color: #075158; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: left; border: none;">
           <font color="#FFFFFF"><span style="color: #FFFFFF; font-weight: bold; font-size: 12px;"><b style="color: #FFFFFF;">Art&iacute;culo Solicitado</b></span></font>
         </th>
-        <th bgcolor="#182F28" style="background-color: #182F28; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: center; width: 75px; border: none;">
+        <th bgcolor="#075158" style="background-color: #075158; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: center; width: 75px; border: none;">
           <font color="#FFFFFF"><span style="color: #FFFFFF; font-weight: bold; font-size: 12px;"><b style="color: #FFFFFF;">Cantidad</b></span></font>
         </th>
-        <th bgcolor="#182F28" style="background-color: #182F28; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: left; border: none;">
+        <th bgcolor="#075158" style="background-color: #075158; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: left; border: none;">
           <font color="#FFFFFF"><span style="color: #FFFFFF; font-weight: bold; font-size: 12px;"><b style="color: #FFFFFF;">Detalle / Especificaciones</b></span></font>
         </th>
-        <th bgcolor="#182F28" style="background-color: #182F28; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: center; width: 95px; border: none;">
+        <th bgcolor="#075158" style="background-color: #075158; color: #FFFFFF; padding: 12px 14px; font-size: 12px; font-weight: bold; text-align: center; width: 95px; border: none;">
           <font color="#FFFFFF"><span style="color: #FFFFFF; font-weight: bold; font-size: 12px;"><b style="color: #FFFFFF;">Estado</b></span></font>
         </th>
       </tr>
@@ -186,12 +186,12 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
     <tbody>
       ${articulos.map((art, idx) => `
         <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#FAF9F6'}; border-bottom: 1px solid #EAE6DD;">
-          <td style="padding: 11px 12px; font-size: 12px; font-weight: 700; color: #182F28; text-align: center;">${idx + 1}</td>
+          <td style="padding: 11px 12px; font-size: 12px; font-weight: 700; color: #075158; text-align: center;">${idx + 1}</td>
           <td style="padding: 11px 12px; text-align: left;">
-            <strong style="font-size: 12.5px; color: #182F28; display: block;">${art.nombreElemento}</strong>
+            <strong style="font-size: 12.5px; color: #075158; display: block;">${art.nombreElemento}</strong>
             <span style="font-size: 10px; color: #7A745F; display: block; margin-top: 2px;">${art.categoria}</span>
           </td>
-          <td style="padding: 11px 12px; font-size: 13px; font-weight: 700; color: #182F28; text-align: center;">
+          <td style="padding: 11px 12px; font-size: 13px; font-weight: 700; color: #075158; text-align: center;">
             ${art.cantidad}
           </td>
           <td style="padding: 11px 12px; font-size: 11px; color: #5C6058; text-align: left; line-height: 1.4;">
@@ -291,7 +291,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
       `<meta charset="utf-8">`,
       `<title>${asunto}</title>`,
       `</head>`,
-      `<body style="margin: 0; padding: 20px; background-color: #F7F6F2; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">`,
+      `<body style="margin: 0; padding: 20px; background-color: #F7F7F8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">`,
       html,
       `</body>`,
       `</html>`
@@ -371,7 +371,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
           * {
             box-sizing: border-box;
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            color: #26241F;
+            color: #292A24;
           }
           body {
             margin: 0;
@@ -381,14 +381,14 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
           }
           .header-table {
             width: 100%;
-            border-bottom: 2px solid #182F28;
+            border-bottom: 2px solid #075158;
             padding-bottom: 12px;
             margin-bottom: 16px;
           }
           .title-area h1 {
             margin: 0;
             font-size: 16pt;
-            color: #182F28;
+            color: #075158;
             font-weight: 700;
             letter-spacing: -0.5px;
           }
@@ -405,12 +405,12 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
           }
           .radicado-badge .code {
             font-family: monospace;
-            background: #F7F6F2;
+            background: #F7F7F8;
             padding: 4px 8px;
             border: 1px solid #DEDBD1;
             border-radius: 4px;
             font-weight: bold;
-            color: #182F28;
+            color: #075158;
             display: inline-block;
           }
           .info-grid {
@@ -433,12 +433,12 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
           }
           .info-grid td.value {
             font-weight: 600;
-            color: #182F28;
+            color: #075158;
           }
           .mensaje-calido-pdf {
             background-color: #FAF9F6;
             border: 1px solid #DEDBD1;
-            border-left: 4px solid #182F28;
+            border-left: 4px solid #075158;
             padding: 10px 14px;
             margin-bottom: 16px;
             font-size: 9.5pt;
@@ -453,7 +453,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
           }
           h2.section-title {
             font-size: 11pt;
-            color: #182F28;
+            color: #075158;
             margin: 16px 0 8px 0;
             border-bottom: 1px solid #DEDBD1;
             padding-bottom: 4px;
@@ -465,7 +465,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
             margin-bottom: 24px;
           }
           table.items-table th {
-            background-color: #182F28 !important;
+            background-color: #075158 !important;
             color: #FFFFFF !important;
             text-align: left;
             padding: 8px 10px;
@@ -512,7 +512,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
             text-align: center;
           }
           .signature-line {
-            border-top: 1px solid #182F28;
+            border-top: 1px solid #075158;
             margin-top: 45px;
             padding-top: 6px;
             font-size: 8.5pt;
@@ -520,7 +520,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
           }
           .signature-line strong {
             display: block;
-            color: #182F28;
+            color: #075158;
             font-size: 9pt;
           }
           .footer-note {
@@ -664,7 +664,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal */}
-        <div className="p-5 sm:p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-5 sm:p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#DCB87F]/20 border border-[#DCB87F]/40 flex items-center justify-center text-[#DCB87F]">
               <Printer className="w-5 h-5" />
@@ -674,7 +674,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                 <h3 className="font-serif text-lg sm:text-xl font-bold text-white">
                   Imprimir y Compartir Solicitud de Dotación
                 </h3>
-                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#274A3F] text-[#DCB87F] border border-[#DCB87F]/30">
+                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30">
                   {articulos.length} ítem(s)
                 </span>
               </div>
@@ -695,7 +695,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
 
         {/* Notificación Toast Flotante */}
         {toastMensaje && (
-          <div className="bg-[#182F28] text-[#DCB87F] px-4 py-2 text-xs font-semibold flex items-center justify-between animate-in fade-in duration-200 border-b border-[#DCB87F]/30">
+          <div className="bg-[#075158] text-[#DCB87F] px-4 py-2 text-xs font-semibold flex items-center justify-between animate-in fade-in duration-200 border-b border-[#DCB87F]/30">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               <span>{toastMensaje}</span>
@@ -718,7 +718,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
             <button
               type="button"
               onClick={handleImprimirPDF}
-              className="flex items-center justify-center gap-2.5 p-3.5 bg-[#182F28] hover:bg-[#274A3F] text-white font-bold rounded-2xl text-xs shadow-md transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2.5 p-3.5 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-2xl text-xs shadow-md transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4 text-[#DCB87F]" />
               <span>Imprimir / Guardar PDF</span>
@@ -747,8 +747,8 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
           </div>
 
           {/* Destinatarios Rápidos (Familiar / Acudiente) */}
-          <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] space-y-3">
-            <span className="text-xs font-bold text-[#182F28] uppercase font-mono block">
+          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
+            <span className="text-xs font-bold text-[#075158] uppercase font-mono block">
               Destinatarios de Contacto para Envío Directo
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -763,7 +763,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                     value={telefonoDestino}
                     onChange={(e) => setTelefonoDestino(e.target.value)}
                     placeholder="Ej. 3101234567"
-                    className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#182F28] font-semibold focus:outline-none focus:border-[#182F28]"
+                    className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] font-semibold focus:outline-none focus:border-[#075158]"
                   />
                 </div>
               </div>
@@ -779,7 +779,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                     value={correoDestino}
                     onChange={(e) => setCorreoDestino(e.target.value)}
                     placeholder="familiar@ejemplo.com"
-                    className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#182F28] font-semibold focus:outline-none focus:border-[#182F28]"
+                    className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] font-semibold focus:outline-none focus:border-[#075158]"
                   />
                 </div>
               </div>
@@ -789,8 +789,8 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
           {/* Vista Previa del Documento Formal (Idéntico a la Requisición) */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="text-xs font-bold text-[#182F28] uppercase font-mono flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#B3803F]" />
+              <span className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-[#C68A3D]" />
                 <span>Vista Previa del Documento Requisición</span>
               </span>
 
@@ -839,9 +839,9 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
             {/* Hoja membretada en miniatura (Exacta a la pantalla) */}
             <div className="p-5 sm:p-6 bg-white rounded-2xl border-2 border-[#DEDBD1] shadow-xs space-y-4">
               {/* Membrete */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#182F28] gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#075158] gap-2">
                 <div>
-                  <h4 className="font-serif font-bold text-base text-[#182F28]">
+                  <h4 className="font-serif font-bold text-base text-[#075158]">
                     SAMANYA OS • REQUISICIÓN DE DOTACIÓN
                   </h4>
                   <p className="text-[11px] text-[#7A745F] font-semibold uppercase">
@@ -849,7 +849,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                   </p>
                 </div>
                 <div className="text-left sm:text-right">
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#F7F6F2] border border-[#DEDBD1] text-[#182F28]">
+                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#F7F7F8] border border-[#DEDBD1] text-[#075158]">
                     {radicado}
                   </span>
                   <div className="text-[10px] text-[#7A745F] mt-0.5">Fecha: {hoy}</div>
@@ -860,26 +860,26 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs p-3 bg-[#FAF9F6] rounded-xl border border-[#DEDBD1]">
                 <div>
                   <span className="text-[10px] text-[#7A745F] font-mono uppercase block">Residente</span>
-                  <strong className="text-[#182F28]">{residente.nombreCompleto}</strong>
+                  <strong className="text-[#075158]">{residente.nombreCompleto}</strong>
                 </div>
                 <div>
                   <span className="text-[10px] text-[#7A745F] font-mono uppercase block">Expediente</span>
-                  <strong className="text-[#182F28]">{residente.codigoExpediente}</strong>
+                  <strong className="text-[#075158]">{residente.codigoExpediente}</strong>
                 </div>
                 <div>
                   <span className="text-[10px] text-[#7A745F] font-mono uppercase block">Identificación</span>
-                  <strong className="text-[#182F28]">{residente.tipoIdentificacion} {residente.identificacion}</strong>
+                  <strong className="text-[#075158]">{residente.tipoIdentificacion} {residente.identificacion}</strong>
                 </div>
                 <div>
                   <span className="text-[10px] text-[#7A745F] font-mono uppercase block">Movilidad</span>
-                  <strong className="text-[#182F28]">{residente.nivelMovilidad || 'Dependiente Total'}</strong>
+                  <strong className="text-[#075158]">{residente.nivelMovilidad || 'Dependiente Total'}</strong>
                 </div>
               </div>
 
               {/* Mensaje Amable y Cálido de Solicitud Formal */}
-              <div className="py-4.5 px-6 pl-9 bg-[#FAF9F6] border border-[#DEDBD1] border-l-6 border-l-[#B3803F] rounded-2xl text-xs space-y-2 text-[#26241F] shadow-2xs">
-                <div className="flex items-center gap-1.5 font-bold text-sm text-[#182F28]">
-                  <Heart className="w-3.5 h-3.5 text-[#B3803F]" />
+              <div className="py-4.5 px-6 pl-9 bg-[#FAF9F6] border border-[#DEDBD1] border-l-6 border-l-[#C68A3D] rounded-2xl text-xs space-y-2 text-[#292A24] shadow-2xs">
+                <div className="flex items-center gap-1.5 font-bold text-sm text-[#075158]">
+                  <Heart className="w-3.5 h-3.5 text-[#C68A3D]" />
                   <span>Estimada Familia y Acudientes:</span>
                 </div>
                 <p className="text-[#4A463B] leading-relaxed">
@@ -897,20 +897,20 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
               <div className="border border-[#DEDBD1] rounded-xl overflow-hidden">
                 <table className="w-full text-xs" style={{ borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ backgroundColor: '#182F28', color: '#FFFFFF' }}>
-                      <th style={{ backgroundColor: '#182F28', color: '#FFFFFF', padding: '11px 12px' }} className="text-left font-bold">
+                    <tr style={{ backgroundColor: '#075158', color: '#FFFFFF' }}>
+                      <th style={{ backgroundColor: '#075158', color: '#FFFFFF', padding: '11px 12px' }} className="text-left font-bold">
                         <span style={{ color: '#FFFFFF', fontWeight: 'bold' }}>#</span>
                       </th>
-                      <th style={{ backgroundColor: '#182F28', color: '#FFFFFF', padding: '11px 12px' }} className="text-left font-bold">
+                      <th style={{ backgroundColor: '#075158', color: '#FFFFFF', padding: '11px 12px' }} className="text-left font-bold">
                         <span style={{ color: '#FFFFFF', fontWeight: 'bold' }}>Artículo Solicitado</span>
                       </th>
-                      <th style={{ backgroundColor: '#182F28', color: '#FFFFFF', padding: '11px 12px' }} className="text-center font-bold">
+                      <th style={{ backgroundColor: '#075158', color: '#FFFFFF', padding: '11px 12px' }} className="text-center font-bold">
                         <span style={{ color: '#FFFFFF', fontWeight: 'bold' }}>Cantidad</span>
                       </th>
-                      <th style={{ backgroundColor: '#182F28', color: '#FFFFFF', padding: '11px 12px' }} className="text-left font-bold">
+                      <th style={{ backgroundColor: '#075158', color: '#FFFFFF', padding: '11px 12px' }} className="text-left font-bold">
                         <span style={{ color: '#FFFFFF', fontWeight: 'bold' }}>Detalle / Especificaciones</span>
                       </th>
-                      <th style={{ backgroundColor: '#182F28', color: '#FFFFFF', padding: '11px 12px' }} className="text-center font-bold">
+                      <th style={{ backgroundColor: '#075158', color: '#FFFFFF', padding: '11px 12px' }} className="text-center font-bold">
                         <span style={{ color: '#FFFFFF', fontWeight: 'bold' }}>Estado</span>
                       </th>
                     </tr>
@@ -918,12 +918,12 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                   <tbody className="divide-y divide-[#EAE6DD]">
                     {articulos.map((art, idx) => (
                       <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF9F6]'}>
-                        <td className="py-2.5 px-3 font-bold text-[#182F28]">{idx + 1}</td>
+                        <td className="py-2.5 px-3 font-bold text-[#075158]">{idx + 1}</td>
                         <td className="py-2.5 px-3">
-                          <strong className="text-[#182F28] block">{art.nombreElemento}</strong>
+                          <strong className="text-[#075158] block">{art.nombreElemento}</strong>
                           <span className="text-[10px] text-[#7A745F]">{art.categoria}</span>
                         </td>
-                        <td className="py-2.5 px-3 text-center font-bold text-sm text-[#182F28]">
+                        <td className="py-2.5 px-3 text-center font-bold text-sm text-[#075158]">
                           {art.cantidad}
                         </td>
                         <td className="py-2.5 px-3 text-[#5C6058]">
@@ -949,7 +949,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-[#DEDBD1] bg-[#F7F6F2] flex items-center justify-between">
+        <div className="p-4 border-t border-[#DEDBD1] bg-[#F7F7F8] flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
@@ -961,7 +961,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
           <button
             type="button"
             onClick={handleImprimirPDF}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#182F28] hover:bg-[#274A3F] text-white font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4 text-[#DCB87F]" />
             <span>Imprimir / Descargar Requisición PDF</span>
@@ -973,7 +973,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
       {mostrarModalCorreo && (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-2xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-5 bg-[#182F28] text-white flex items-center justify-between">
+            <div className="p-5 bg-[#075158] text-white flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-[#DCB87F]/20 border border-[#DCB87F]/40 flex items-center justify-center text-[#DCB87F]">
                   <Mail className="w-5 h-5" />
@@ -1004,7 +1004,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                   <p className="font-bold text-[12px]">
                     Diseño Institucional con Letra Blanca
                   </p>
-                  <p className="text-[11px] text-[#26241F]/80 leading-relaxed">
+                  <p className="text-[11px] text-[#292A24]/80 leading-relaxed">
                     Al utilizar cualquiera de las opciones siguientes, el correo se genera con el mensaje formal y amable de apertura, la ficha del residente y la tabla con títulos en blanco brillante sobre fondo verde corporativo.
                   </p>
                 </div>
@@ -1021,7 +1021,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                     value={correoDestino}
                     onChange={(e) => setCorreoDestino(e.target.value)}
                     placeholder="ejemplo@correo.com"
-                    className="w-full px-3 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#182F28] font-semibold focus:outline-none focus:border-[#182F28]"
+                    className="w-full px-3 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] font-semibold focus:outline-none focus:border-[#075158]"
                   />
                 </div>
                 <div>
@@ -1032,14 +1032,14 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                     type="text"
                     readOnly
                     value={`Requisición de Dotación - ${residente.nombreCompleto} (${residente.codigoExpediente}) - ${activeSede.nombre}`}
-                    className="w-full px-3 py-1.5 bg-[#F7F6F2] border border-[#DEDBD1] rounded-xl text-xs text-[#5C6058] font-medium"
+                    className="w-full px-3 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl text-xs text-[#5C6058] font-medium"
                   />
                 </div>
               </div>
 
               {/* Métodos de Envío */}
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-[#182F28] uppercase font-mono block">
+                <span className="text-[11px] font-bold text-[#075158] uppercase font-mono block">
                   Elige cómo deseas despachar el correo:
                 </span>
 
@@ -1048,14 +1048,14 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                   <button
                     type="button"
                     onClick={handleDescargarEML}
-                    className="p-3 bg-white hover:bg-[#FAF9F6] border-2 border-[#182F28] rounded-2xl text-left transition-all cursor-pointer shadow-xs group"
+                    className="p-3 bg-white hover:bg-[#FAF9F6] border-2 border-[#075158] rounded-2xl text-left transition-all cursor-pointer shadow-xs group"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <div className="flex items-center gap-1.5 font-bold text-[#182F28] text-xs">
-                        <Laptop className="w-4 h-4 text-[#B3803F]" />
+                      <div className="flex items-center gap-1.5 font-bold text-[#075158] text-xs">
+                        <Laptop className="w-4 h-4 text-[#C68A3D]" />
                         <span>Abrir en Outlook / Mail</span>
                       </div>
-                      <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 bg-[#182F28] text-[#DCB87F] rounded">
+                      <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 bg-[#075158] text-[#DCB87F] rounded">
                         Recomendado
                       </span>
                     </div>
@@ -1070,7 +1070,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                     onClick={() => handleCopiarHTML(false)}
                     className="p-3 bg-white hover:bg-[#FAF9F6] border border-[#DEDBD1] hover:border-[#DCB87F] rounded-2xl text-left transition-all cursor-pointer shadow-xs"
                   >
-                    <div className="flex items-center gap-1.5 font-bold text-[#182F28] text-xs mb-1">
+                    <div className="flex items-center gap-1.5 font-bold text-[#075158] text-xs mb-1">
                       <Sparkles className="w-4 h-4 text-[#DCB87F]" />
                       <span>Copiar Diseño HTML (Ctrl+V)</span>
                     </div>
@@ -1083,9 +1083,9 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                   <button
                     type="button"
                     onClick={handleAbrirGmail}
-                    className="p-3 bg-white hover:bg-[#FAF9F6] border border-[#DEDBD1] hover:border-[#182F28] rounded-2xl text-left transition-all cursor-pointer shadow-xs"
+                    className="p-3 bg-white hover:bg-[#FAF9F6] border border-[#DEDBD1] hover:border-[#075158] rounded-2xl text-left transition-all cursor-pointer shadow-xs"
                   >
-                    <div className="flex items-center gap-1.5 font-bold text-[#182F28] text-xs mb-1">
+                    <div className="flex items-center gap-1.5 font-bold text-[#075158] text-xs mb-1">
                       <ExternalLink className="w-4 h-4 text-red-600" />
                       <span>Redactar en Gmail Web</span>
                     </div>
@@ -1098,9 +1098,9 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                   <button
                     type="button"
                     onClick={handleAbrirOutlookWeb}
-                    className="p-3 bg-white hover:bg-[#FAF9F6] border border-[#DEDBD1] hover:border-[#182F28] rounded-2xl text-left transition-all cursor-pointer shadow-xs"
+                    className="p-3 bg-white hover:bg-[#FAF9F6] border border-[#DEDBD1] hover:border-[#075158] rounded-2xl text-left transition-all cursor-pointer shadow-xs"
                   >
-                    <div className="flex items-center gap-1.5 font-bold text-[#182F28] text-xs mb-1">
+                    <div className="flex items-center gap-1.5 font-bold text-[#075158] text-xs mb-1">
                       <ExternalLink className="w-4 h-4 text-blue-600" />
                       <span>Redactar en Outlook Web</span>
                     </div>
@@ -1116,18 +1116,18 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
                 <button
                   type="button"
                   onClick={handleMailto}
-                  className="text-[11px] text-[#7A745F] hover:text-[#182F28] underline cursor-pointer"
+                  className="text-[11px] text-[#7A745F] hover:text-[#075158] underline cursor-pointer"
                 >
                   O abrir cliente de correo predeterminado del sistema (mailto)
                 </button>
               </div>
             </div>
 
-            <div className="p-4 border-t border-[#DEDBD1] bg-[#F7F6F2] flex items-center justify-end">
+            <div className="p-4 border-t border-[#DEDBD1] bg-[#F7F7F8] flex items-center justify-end">
               <button
                 type="button"
                 onClick={() => setMostrarModalCorreo(false)}
-                className="px-4 py-2 bg-[#182F28] hover:bg-[#274A3F] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                className="px-4 py-2 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
               >
                 Listo / Cerrar
               </button>

@@ -64,25 +64,25 @@ const PaginadorTabla: React.FC<PaginadorTablaProps> = ({
   const fin = Math.min(totalItems, paginaActual * itemsPorPagina);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 bg-[#F7F6F2] border-t border-[#DEDBD1] text-xs">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 bg-[#F7F7F8] border-t border-[#DEDBD1] text-xs">
       <div className="text-[#5C6058] font-mono">
-        Mostrando <span className="font-bold text-[#182F28]">{inicio}</span> a{' '}
-        <span className="font-bold text-[#182F28]">{fin}</span> de{' '}
-        <span className="font-bold text-[#182F28]">{totalItems}</span> {itemLabel}
+        Mostrando <span className="font-bold text-[#075158]">{inicio}</span> a{' '}
+        <span className="font-bold text-[#075158]">{fin}</span> de{' '}
+        <span className="font-bold text-[#075158]">{totalItems}</span> {itemLabel}
       </div>
       <div className="flex items-center gap-2">
         <button
           type="button"
           disabled={paginaActual === 1}
           onClick={() => onCambiarPagina(Math.max(1, paginaActual - 1))}
-          className="px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-[#182F28] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed transition-all font-semibold inline-flex items-center gap-1 shadow-2xs cursor-pointer"
+          className="px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed transition-all font-semibold inline-flex items-center gap-1 shadow-2xs cursor-pointer"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           <span>Anterior</span>
         </button>
 
         <div className="flex items-center gap-1 px-2">
-          <span className="font-mono font-bold text-[#182F28]">{paginaActual}</span>
+          <span className="font-mono font-bold text-[#075158]">{paginaActual}</span>
           <span className="text-[#7A745F]">/</span>
           <span className="font-mono text-[#7A745F]">{totalPaginas}</span>
         </div>
@@ -91,7 +91,7 @@ const PaginadorTabla: React.FC<PaginadorTablaProps> = ({
           type="button"
           disabled={paginaActual === totalPaginas}
           onClick={() => onCambiarPagina(Math.min(totalPaginas, paginaActual + 1))}
-          className="px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-[#182F28] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed transition-all font-semibold inline-flex items-center gap-1 shadow-2xs cursor-pointer"
+          className="px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed transition-all font-semibold inline-flex items-center gap-1 shadow-2xs cursor-pointer"
         >
           <span>Siguiente</span>
           <ChevronRight className="w-3.5 h-3.5" />
@@ -371,15 +371,15 @@ export const InventoryView: React.FC = () => {
       {/* Encabezado y Selector de Bodega */}
       <div className="bg-white rounded-3xl p-6 border border-[#DEDBD1] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#182F28] text-[#DCB87F] flex items-center justify-center shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-[#075158] text-[#DCB87F] flex items-center justify-center shadow-sm">
             <Boxes className="w-7 h-7" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-serif font-bold text-[#182F28]">
+              <h1 className="text-2xl font-serif font-bold text-[#075158]">
                 Inventario & Almacén
               </h1>
-              <span className="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-[#274A3F] text-[#ECE7DB] border border-[#DCB87F]/30 flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-[#068591] text-[#EAE8DF] border border-[#DCB87F]/30 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#DCB87F]" />
                 Sede Activa: {activeSede.nombre}
               </span>
@@ -388,9 +388,9 @@ export const InventoryView: React.FC = () => {
               <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide border flex items-center gap-1.5 ${
                 manejaPrecios
                   ? 'bg-[#FEF7EE] text-[#9A5B12] border-[#DCB87F]'
-                  : 'bg-[#F7F6F2] text-[#5C6058] border-[#DEDBD1]'
+                  : 'bg-[#F7F7F8] text-[#5C6058] border-[#DEDBD1]'
               }`}>
-                {manejaPrecios ? <DollarSign className="w-3.5 h-3.5 text-[#B3803F]" /> : <Package className="w-3.5 h-3.5 text-[#7A745F]" />}
+                {manejaPrecios ? <DollarSign className="w-3.5 h-3.5 text-[#C68A3D]" /> : <Package className="w-3.5 h-3.5 text-[#7A745F]" />}
                 {manejaPrecios ? 'Precios y Valorización: Activos' : 'Modo: Solo Cantidades Físicas (Sin Precios)'}
               </span>
             </div>
@@ -407,7 +407,7 @@ export const InventoryView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsMovimientoModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#182F28] hover:bg-[#274A3F] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#075158] hover:bg-[#068591] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
             <ArrowDownLeft className="w-4 h-4 text-[#DCB87F]" />
             <span>Registrar Movimiento</span>
@@ -417,7 +417,7 @@ export const InventoryView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsTrasladoModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
             >
               <ArrowLeftRight className="w-4 h-4" />
               <span>Solicitar Traslado</span>
@@ -427,9 +427,9 @@ export const InventoryView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsNuevoArticuloModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-[#F7F6F2] hover:bg-[#EAE7DC] text-[#182F28] border border-[#DEDBD1] rounded-xl text-xs font-bold transition-all cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] rounded-xl text-xs font-bold transition-all cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#B3803F]" />
+            <Plus className="w-4 h-4 text-[#C68A3D]" />
             <span>Nuevo Artículo</span>
           </button>
         </div>
@@ -444,21 +444,21 @@ export const InventoryView: React.FC = () => {
           onClick={() => setModalDetalleKPI('ARTICULOS_STOCK')}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setModalDetalleKPI('ARTICULOS_STOCK'); } }}
           title="Haga clic para ver el detalle de todos los artículos en stock"
-          className="bg-white p-5 rounded-2xl border border-[#DEDBD1] hover:border-[#274A3F] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between group text-left relative overflow-hidden"
+          className="bg-white p-5 rounded-2xl border border-[#DEDBD1] hover:border-[#068591] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between group text-left relative overflow-hidden"
         >
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#7A745F] group-hover:text-[#274A3F] font-semibold transition-colors flex items-center gap-1.5">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-[#7A745F] group-hover:text-[#068591] font-semibold transition-colors flex items-center gap-1.5">
               <span>Artículos en Stock</span>
-              <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity font-sans font-normal text-[#274A3F]">Ver detalle →</span>
+              <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity font-sans font-normal text-[#068591]">Ver detalle →</span>
             </div>
-            <div className="text-2xl font-serif font-bold text-[#182F28] mt-1">
+            <div className="text-2xl font-serif font-bold text-[#075158] mt-1">
               {metricasSede.totalArticulosRegistrados}
             </div>
             <div className="text-[11px] text-[#5C6058] mt-0.5">
               En {bodegasDeSede.length} bodega(s) de la sede
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-[#274A3F]/10 group-hover:bg-[#274A3F] text-[#182F28] group-hover:text-white flex items-center justify-center transition-all shadow-xs">
+          <div className="w-12 h-12 rounded-xl bg-[#068591]/10 group-hover:bg-[#068591] text-[#075158] group-hover:text-white flex items-center justify-center transition-all shadow-xs">
             <Package className="w-6 h-6" />
           </div>
         </div>
@@ -473,12 +473,12 @@ export const InventoryView: React.FC = () => {
           className={`p-5 rounded-2xl border shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between group text-left relative overflow-hidden ${
             metricasSede.itemsEnStockBajo > 0
               ? 'bg-[#FEF7EE] border-[#DCB87F] hover:border-[#9A5B12]'
-              : 'bg-white border-[#DEDBD1] hover:border-[#B3803F]'
+              : 'bg-white border-[#DEDBD1] hover:border-[#C68A3D]'
           }`}
         >
           <div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-[#9A5B12] font-semibold flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-[#B3803F]" />
+              <AlertTriangle className="w-3.5 h-3.5 text-[#C68A3D]" />
               <span>Stock Bajo / Reorden</span>
               <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity font-sans font-normal text-[#9A5B12]">Ver detalle →</span>
             </div>
@@ -489,7 +489,7 @@ export const InventoryView: React.FC = () => {
               {metricasSede.itemsEnStockBajo > 0 ? 'Requieren reabastecimiento' : 'Niveles óptimos de suministro'}
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-[#B3803F]/20 group-hover:bg-[#B3803F] text-[#B3803F] group-hover:text-white flex items-center justify-center transition-all shadow-xs">
+          <div className="w-12 h-12 rounded-xl bg-[#C68A3D]/20 group-hover:bg-[#C68A3D] text-[#C68A3D] group-hover:text-white flex items-center justify-center transition-all shadow-xs">
             <TrendingDown className="w-6 h-6" />
           </div>
         </div>
@@ -501,14 +501,14 @@ export const InventoryView: React.FC = () => {
           onClick={() => setModalDetalleKPI('UNIDADES_TOTALES')}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setModalDetalleKPI('UNIDADES_TOTALES'); } }}
           title="Haga clic para ver el desglose por bodegas y categorías"
-          className="bg-white p-5 rounded-2xl border border-[#DEDBD1] hover:border-[#182F28] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between group text-left relative overflow-hidden"
+          className="bg-white p-5 rounded-2xl border border-[#DEDBD1] hover:border-[#075158] hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between group text-left relative overflow-hidden"
         >
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#7A745F] group-hover:text-[#182F28] font-semibold transition-colors flex items-center gap-1.5">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-[#7A745F] group-hover:text-[#075158] font-semibold transition-colors flex items-center gap-1.5">
               <span>{manejaPrecios ? 'Valorización de Stock' : 'Unidades Físicas Totales'}</span>
-              <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity font-sans font-normal text-[#182F28]">Ver detalle →</span>
+              <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity font-sans font-normal text-[#075158]">Ver detalle →</span>
             </div>
-            <div className="text-2xl font-serif font-bold text-[#182F28] mt-1">
+            <div className="text-2xl font-serif font-bold text-[#075158] mt-1">
               {manejaPrecios
                 ? `$${metricasSede.valorTotalInventario.toLocaleString('es-CO')}`
                 : `${metricasSede.totalUnidadesFisicas.toLocaleString('es-CO')} uds.`}
@@ -517,7 +517,7 @@ export const InventoryView: React.FC = () => {
               {manejaPrecios ? 'Costo estándar valorizado (COP)' : 'Existencias en todas las bodegas'}
             </div>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-[#182F28]/10 group-hover:bg-[#182F28] text-[#182F28] group-hover:text-white flex items-center justify-center transition-all shadow-xs">
+          <div className="w-12 h-12 rounded-xl bg-[#075158]/10 group-hover:bg-[#075158] text-[#075158] group-hover:text-white flex items-center justify-center transition-all shadow-xs">
             {manejaPrecios ? <DollarSign className="w-6 h-6" /> : <Layers className="w-6 h-6" />}
           </div>
         </div>
@@ -537,7 +537,7 @@ export const InventoryView: React.FC = () => {
                 <span>Traslados Por Recibir</span>
                 <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity font-sans font-normal text-[#7A4F9E]">Ver detalle →</span>
               </div>
-              <div className="text-2xl font-serif font-bold text-[#182F28] mt-1">
+              <div className="text-2xl font-serif font-bold text-[#075158] mt-1">
                 {metricasSede.trasladosPendientesRecepcion}
               </div>
               <div className="text-[11px] text-[#5C6058] mt-0.5">
@@ -558,13 +558,13 @@ export const InventoryView: React.FC = () => {
           onClick={() => setSubTab('stock')}
           className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             subTab === 'stock'
-              ? 'border-[#B3803F] text-[#182F28]'
-              : 'border-transparent text-[#7A745F] hover:text-[#182F28]'
+              ? 'border-[#C68A3D] text-[#075158]'
+              : 'border-transparent text-[#7A745F] hover:text-[#075158]'
           }`}
         >
-          <Package className="w-4 h-4 text-[#B3803F]" />
+          <Package className="w-4 h-4 text-[#C68A3D]" />
           <span>Existencias & Control de Stock</span>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-[#182F28]/10 font-mono font-semibold">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-[#075158]/10 font-mono font-semibold">
             {stockDeSede.length}
           </span>
         </button>
@@ -574,13 +574,13 @@ export const InventoryView: React.FC = () => {
           onClick={() => setSubTab('kardex')}
           className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             subTab === 'kardex'
-              ? 'border-[#B3803F] text-[#182F28]'
-              : 'border-transparent text-[#7A745F] hover:text-[#182F28]'
+              ? 'border-[#C68A3D] text-[#075158]'
+              : 'border-transparent text-[#7A745F] hover:text-[#075158]'
           }`}
         >
-          <History className="w-4 h-4 text-[#B3803F]" />
+          <History className="w-4 h-4 text-[#C68A3D]" />
           <span>Kardex & Movimientos</span>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-[#182F28]/10 font-mono font-semibold">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-[#075158]/10 font-mono font-semibold">
             {movimientosDeSede.length}
           </span>
         </button>
@@ -591,11 +591,11 @@ export const InventoryView: React.FC = () => {
             onClick={() => setSubTab('traslados')}
             className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
               subTab === 'traslados'
-                ? 'border-[#B3803F] text-[#182F28]'
-                : 'border-transparent text-[#7A745F] hover:text-[#182F28]'
+                ? 'border-[#C68A3D] text-[#075158]'
+                : 'border-transparent text-[#7A745F] hover:text-[#075158]'
             }`}
           >
-            <ArrowLeftRight className="w-4 h-4 text-[#B3803F]" />
+            <ArrowLeftRight className="w-4 h-4 text-[#C68A3D]" />
             <span>Traslados Inter-Sedes</span>
             {metricasSede.trasladosPendientesRecepcion > 0 && (
               <span className="text-xs px-2 py-0.5 rounded-full bg-[#A4453A] text-white font-mono font-semibold animate-pulse">
@@ -610,13 +610,13 @@ export const InventoryView: React.FC = () => {
           onClick={() => setSubTab('catalogo')}
           className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             subTab === 'catalogo'
-              ? 'border-[#B3803F] text-[#182F28]'
-              : 'border-transparent text-[#7A745F] hover:text-[#182F28]'
+              ? 'border-[#C68A3D] text-[#075158]'
+              : 'border-transparent text-[#7A745F] hover:text-[#075158]'
           }`}
         >
-          <Tag className="w-4 h-4 text-[#B3803F]" />
+          <Tag className="w-4 h-4 text-[#C68A3D]" />
           <span>Catálogo Maestro</span>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-[#182F28]/10 font-mono font-semibold">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-[#075158]/10 font-mono font-semibold">
             {articulosCatalogo.length}
           </span>
         </button>
@@ -638,7 +638,7 @@ export const InventoryView: React.FC = () => {
                   placeholder="Buscar por código, nombre o descripción..."
                   value={searchStock}
                   onChange={(e) => setSearchStock(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
 
@@ -648,7 +648,7 @@ export const InventoryView: React.FC = () => {
                 <select
                   value={bodegaSeleccionadaId}
                   onChange={(e) => setBodegaSeleccionadaId(e.target.value === 'TODAS' ? 'TODAS' : Number(e.target.value))}
-                  className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 >
                   <option value="TODAS">Todas las Bodegas</option>
                   {bodegasDeSede.map(b => (
@@ -663,7 +663,7 @@ export const InventoryView: React.FC = () => {
                 <select
                   value={categoriaFiltro}
                   onChange={(e) => setCategoriaFiltro(e.target.value === 'TODAS' ? 'TODAS' : Number(e.target.value))}
-                  className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 >
                   <option value="TODAS">Todas las Categorías</option>
                   {categoriasArticulos.map(c => (
@@ -673,12 +673,12 @@ export const InventoryView: React.FC = () => {
               </div>
 
               {/* Filtro Estado de Suministro */}
-              <div className="flex items-center gap-1.5 p-1 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+              <div className="flex items-center gap-1.5 p-1 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                 <button
                   type="button"
                   onClick={() => setAlertaFiltro('TODOS')}
                   className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                    alertaFiltro === 'TODOS' ? 'bg-white text-[#182F28] shadow-xs' : 'text-[#7A745F]'
+                    alertaFiltro === 'TODOS' ? 'bg-white text-[#075158] shadow-xs' : 'text-[#7A745F]'
                   }`}
                 >
                   Todos
@@ -690,14 +690,14 @@ export const InventoryView: React.FC = () => {
                     alertaFiltro === 'BAJO' ? 'bg-[#FEF7EE] text-[#9A5B12] shadow-xs' : 'text-[#7A745F]'
                   }`}
                 >
-                  <AlertTriangle className="w-3.5 h-3.5 text-[#B3803F]" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-[#C68A3D]" />
                   Stock Bajo
                 </button>
                 <button
                   type="button"
                   onClick={() => setAlertaFiltro('OPTIMO')}
                   className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                    alertaFiltro === 'OPTIMO' ? 'bg-white text-[#182F28] shadow-xs' : 'text-[#7A745F]'
+                    alertaFiltro === 'OPTIMO' ? 'bg-white text-[#075158] shadow-xs' : 'text-[#7A745F]'
                   }`}
                 >
                   Óptimo
@@ -710,7 +710,7 @@ export const InventoryView: React.FC = () => {
           <div className="bg-white rounded-2xl border border-[#DEDBD1] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F7F6F2] border-b border-[#DEDBD1] text-[#7A745F] font-mono uppercase tracking-wider font-semibold">
+                <thead className="bg-[#F7F7F8] border-b border-[#DEDBD1] text-[#7A745F] font-mono uppercase tracking-wider font-semibold">
                   <tr>
                     <th className="py-3.5 px-4">Código / SKU</th>
                     <th className="py-3.5 px-4">Artículo & Categoría</th>
@@ -728,8 +728,8 @@ export const InventoryView: React.FC = () => {
                     <tr>
                       <td colSpan={manejaPrecios ? 9 : 7} className="py-12 text-center text-[#7A745F]">
                         <div className="max-w-sm mx-auto space-y-2">
-                          <Package className="w-8 h-8 mx-auto text-[#B3803F]/60" />
-                          <p className="font-bold text-[#182F28]">No se encontraron artículos</p>
+                          <Package className="w-8 h-8 mx-auto text-[#C68A3D]/60" />
+                          <p className="font-bold text-[#075158]">No se encontraron artículos</p>
                           <p className="text-xs">No hay existencias que coincidan con los filtros seleccionados para esta sede.</p>
                         </div>
                       </td>
@@ -749,19 +749,19 @@ export const InventoryView: React.FC = () => {
                       return (
                         <tr key={item.id} className="hover:bg-[#FDFBF7] transition-colors">
                           {/* Código */}
-                          <td className="py-3 px-4 font-mono font-bold text-[#182F28]">
+                          <td className="py-3 px-4 font-mono font-bold text-[#075158]">
                             {art?.codigoArticulo || 'SKU'}
                           </td>
 
                           {/* Nombre & Categoría */}
                           <td className="py-3 px-4">
-                            <div className="font-bold text-[#182F28]">{art?.nombreArticulo}</div>
+                            <div className="font-bold text-[#075158]">{art?.nombreArticulo}</div>
                             <div className="text-[11px] text-[#7A745F] flex items-center gap-1.5 mt-0.5">
-                              <span className="px-1.5 py-0.5 bg-[#F7F6F2] rounded text-[10px] font-mono border border-[#DEDBD1]">
+                              <span className="px-1.5 py-0.5 bg-[#F7F7F8] rounded text-[10px] font-mono border border-[#DEDBD1]">
                                 {cat?.nombreCategoria || 'General'}
                               </span>
                               {art?.requiereLoteVencimiento && (
-                                <span className="text-[10px] text-[#B3803F] font-semibold">
+                                <span className="text-[10px] text-[#C68A3D] font-semibold">
                                   • Control Lote/Vence
                                 </span>
                               )}
@@ -770,8 +770,8 @@ export const InventoryView: React.FC = () => {
 
                           {/* Bodega & Estante */}
                           <td className="py-3 px-4">
-                            <div className="font-medium text-[#182F28] flex items-center gap-1.5">
-                              <Warehouse className="w-3.5 h-3.5 text-[#B3803F]" />
+                            <div className="font-medium text-[#075158] flex items-center gap-1.5">
+                              <Warehouse className="w-3.5 h-3.5 text-[#C68A3D]" />
                               {bod?.nombreBodega || 'Bodega Principal'}
                             </div>
                             <div className="text-[11px] text-[#7A745F] font-mono mt-0.5">
@@ -789,7 +789,7 @@ export const InventoryView: React.FC = () => {
                               <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
                                 <div
                                   className={`h-full rounded-full transition-all ${
-                                    esBajo ? 'bg-[#A4453A]' : 'bg-[#274A3F]'
+                                    esBajo ? 'bg-[#A4453A]' : 'bg-[#068591]'
                                   }`}
                                   style={{ width: `${porcentaje}%` }}
                                 />
@@ -813,7 +813,7 @@ export const InventoryView: React.FC = () => {
                           {/* Cantidad Disponible */}
                           <td className="py-3 px-4 text-right">
                             <span className={`text-sm font-bold font-mono px-2 py-0.5 rounded-lg ${
-                              esBajo ? 'bg-[#FBE8E6] text-[#A4453A]' : 'bg-[#EBF3EF] text-[#274A3F]'
+                              esBajo ? 'bg-[#FBE8E6] text-[#A4453A]' : 'bg-[#EBF3EF] text-[#068591]'
                             }`}>
                               {item.cantidadDisponible} {art?.unidadMedida}
                             </span>
@@ -833,7 +833,7 @@ export const InventoryView: React.FC = () => {
 
                           {/* Valor Total (Solo si manejaPrecios) */}
                           {manejaPrecios && (
-                            <td className="py-3 px-4 text-right font-mono font-bold text-[#182F28]">
+                            <td className="py-3 px-4 text-right font-mono font-bold text-[#075158]">
                               ${(item.valorTotalStock || 0).toLocaleString('es-CO')}
                             </td>
                           )}
@@ -847,9 +847,9 @@ export const InventoryView: React.FC = () => {
                                 onClick={() => {
                                   if (art) setArticuloKardexSeleccionado(art);
                                 }}
-                                className="p-1.5 rounded-lg bg-[#F7F6F2] hover:bg-[#EAE7DC] text-[#182F28] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#075158] transition-colors cursor-pointer"
                               >
-                                <History className="w-3.5 h-3.5 text-[#B3803F]" />
+                                <History className="w-3.5 h-3.5 text-[#C68A3D]" />
                               </button>
                             </div>
                           </td>
@@ -889,7 +889,7 @@ export const InventoryView: React.FC = () => {
                   placeholder="Buscar por documento, usuario, residente o artículo..."
                   value={searchKardex}
                   onChange={(e) => setSearchKardex(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
 
@@ -898,7 +898,7 @@ export const InventoryView: React.FC = () => {
                 <select
                   value={tipoMovFiltro}
                   onChange={(e) => setTipoMovFiltro(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 >
                   <option value="TODOS">Todos los Tipos de Movimiento</option>
                   <option value="ENTRADA_COMPRA">Entrada por Compra</option>
@@ -922,8 +922,8 @@ export const InventoryView: React.FC = () => {
           <div className="space-y-3">
             {movimientosDeSede.length === 0 ? (
               <div className="bg-white p-12 rounded-2xl border border-[#DEDBD1] text-center text-[#7A745F]">
-                <History className="w-8 h-8 mx-auto text-[#B3803F]/60 mb-2" />
-                <p className="font-bold text-[#182F28]">No hay movimientos registrados</p>
+                <History className="w-8 h-8 mx-auto text-[#C68A3D]/60 mb-2" />
+                <p className="font-bold text-[#075158]">No hay movimientos registrados</p>
                 <p className="text-xs">Los movimientos de almacén para esta sede aparecerán registrados aquí.</p>
               </div>
             ) : (
@@ -931,39 +931,39 @@ export const InventoryView: React.FC = () => {
                 const esEntrada = mov.tipoMovimiento.startsWith('ENTRADA') || mov.tipoMovimiento === 'AJUSTE_FISICO_POSITIVO' || mov.tipoMovimiento === 'TRASLADO_ENTRADA';
 
                 return (
-                  <div key={mov.id} className="bg-white rounded-2xl border border-[#DEDBD1] p-5 shadow-xs hover:border-[#B3803F] transition-all">
+                  <div key={mov.id} className="bg-white rounded-2xl border border-[#DEDBD1] p-5 shadow-xs hover:border-[#C68A3D] transition-all">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#EAE7DC] pb-4">
                       <div className="flex items-center gap-3">
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                          esEntrada ? 'bg-[#EBF3EF] text-[#274A3F]' : 'bg-[#FBE8E6] text-[#A4453A]'
+                          esEntrada ? 'bg-[#EBF3EF] text-[#068591]' : 'bg-[#FBE8E6] text-[#A4453A]'
                         }`}>
                           {esEntrada ? <ArrowDownLeft className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-sm text-[#182F28]">
+                            <span className="font-mono font-bold text-sm text-[#075158]">
                               {mov.numeroDocumento}
                             </span>
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono ${
-                              esEntrada ? 'bg-[#EBF3EF] text-[#274A3F]' : 'bg-[#FBE8E6] text-[#A4453A]'
+                              esEntrada ? 'bg-[#EBF3EF] text-[#068591]' : 'bg-[#FBE8E6] text-[#A4453A]'
                             }`}>
                               {mov.tipoMovimiento.replace(/_/g, ' ')}
                             </span>
                           </div>
                           <div className="text-[11px] text-[#7A745F] flex items-center gap-2 mt-0.5">
                             <span className="flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-[#B3803F]" />
+                              <Calendar className="w-3 h-3 text-[#C68A3D]" />
                               {mov.fechaMovimiento}
                             </span>
                             <span>•</span>
                             <span className="flex items-center gap-1">
-                              <User className="w-3 h-3 text-[#B3803F]" />
+                              <User className="w-3 h-3 text-[#C68A3D]" />
                               {mov.nombreUsuarioRegistra || 'Administrador'}
                             </span>
                             {mov.nombreResidente && (
                               <>
                                 <span>•</span>
-                                <span className="font-semibold text-[#182F28] bg-[#FEF7EE] px-1.5 py-0.5 rounded border border-[#DCB87F]">
+                                <span className="font-semibold text-[#075158] bg-[#FEF7EE] px-1.5 py-0.5 rounded border border-[#DCB87F]">
                                   Residente: {mov.nombreResidente}
                                 </span>
                               </>
@@ -976,7 +976,7 @@ export const InventoryView: React.FC = () => {
                       {manejaPrecios && (
                         <div className="text-right">
                           <div className="text-xs font-mono text-[#7A745F]">Total Documento</div>
-                          <div className="text-base font-mono font-bold text-[#182F28]">
+                          <div className="text-base font-mono font-bold text-[#075158]">
                             ${(mov.costoTotal || 0).toLocaleString('es-CO')}
                           </div>
                         </div>
@@ -990,15 +990,15 @@ export const InventoryView: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                         {mov.detalles.map((det) => (
-                          <div key={det.id} className="p-2.5 rounded-xl bg-[#F7F6F2] border border-[#EAE7DC] text-xs flex items-center justify-between">
+                          <div key={det.id} className="p-2.5 rounded-xl bg-[#F7F7F8] border border-[#EAE7DC] text-xs flex items-center justify-between">
                             <div>
-                              <div className="font-bold text-[#182F28]">{det.nombreArticulo}</div>
+                              <div className="font-bold text-[#075158]">{det.nombreArticulo}</div>
                               <div className="text-[10px] text-[#7A745F] font-mono">
                                 Lote: {det.numeroLote || 'N/A'} {det.fechaVencimiento && `• Vence: ${det.fechaVencimiento}`}
                               </div>
                             </div>
                             <div className="text-right">
-                              <div className="font-bold font-mono text-[#182F28]">
+                              <div className="font-bold font-mono text-[#075158]">
                                 {esEntrada ? '+' : '-'}{det.cantidad} {det.unidadMedida}
                               </div>
                               <div className="text-[10px] text-[#5C6058] font-mono">
@@ -1048,7 +1048,7 @@ export const InventoryView: React.FC = () => {
                   placeholder="Buscar por guía, sede de origen/destino o insumo..."
                   value={searchTraslados}
                   onChange={(e) => setSearchTraslados(e.target.value)}
-                  className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
                 {searchTraslados && (
                   <button
@@ -1063,15 +1063,15 @@ export const InventoryView: React.FC = () => {
 
               {/* Filtro Estado */}
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#182F28]">Estado:</span>
-                <div className="flex items-center gap-1.5 p-1 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <span className="text-xs font-bold text-[#075158]">Estado:</span>
+                <div className="flex items-center gap-1.5 p-1 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   {['TODOS', 'EN_TRANSITO', 'RECIBIDO_CONFORME', 'CANCELADO'].map((st) => (
                     <button
                       key={st}
                       type="button"
                       onClick={() => setEstadoTrasladoFiltro(st)}
                       className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                        estadoTrasladoFiltro === st ? 'bg-white text-[#182F28] shadow-xs' : 'text-[#7A745F]'
+                        estadoTrasladoFiltro === st ? 'bg-white text-[#075158] shadow-xs' : 'text-[#7A745F]'
                       }`}
                     >
                       {st === 'TODOS' ? 'Todos' : st.replace(/_/g, ' ')}
@@ -1084,7 +1084,7 @@ export const InventoryView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsTrasladoModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-[#B3803F] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-2 px-4 py-2 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>Solicitar Nuevo Traslado</span>
@@ -1094,8 +1094,8 @@ export const InventoryView: React.FC = () => {
           <div className="space-y-3">
             {trasladosDeSede.length === 0 ? (
               <div className="bg-white p-12 rounded-2xl border border-[#DEDBD1] text-center text-[#7A745F]">
-                <ArrowLeftRight className="w-8 h-8 mx-auto text-[#B3803F]/60 mb-2" />
-                <p className="font-bold text-[#182F28]">No hay traslados activos</p>
+                <ArrowLeftRight className="w-8 h-8 mx-auto text-[#C68A3D]/60 mb-2" />
+                <p className="font-bold text-[#075158]">No hay traslados activos</p>
                 <p className="text-xs">No hay envíos ni recepciones entre sedes para los criterios seleccionados.</p>
               </div>
             ) : (
@@ -1109,12 +1109,12 @@ export const InventoryView: React.FC = () => {
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#EAE7DC] pb-4">
                       <div>
                         <div className="flex items-center gap-2.5">
-                          <span className="font-mono font-bold text-sm text-[#182F28]">
+                          <span className="font-mono font-bold text-sm text-[#075158]">
                             {tras.codigoTraslado}
                           </span>
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${
                             tras.estadoTraslado === 'RECIBIDO_CONFORME'
-                              ? 'bg-[#EBF3EF] text-[#274A3F]'
+                              ? 'bg-[#EBF3EF] text-[#068591]'
                               : tras.estadoTraslado === 'EN_TRANSITO'
                               ? 'bg-[#FEF7EE] text-[#9A5B12]'
                               : 'bg-gray-100 text-gray-700'
@@ -1124,12 +1124,12 @@ export const InventoryView: React.FC = () => {
                         </div>
 
                         {/* Ruta del Traslado */}
-                        <div className="flex items-center gap-2 mt-2 text-xs font-semibold text-[#182F28]">
-                          <span className={esOrigen ? 'text-[#B3803F] font-bold' : ''}>
+                        <div className="flex items-center gap-2 mt-2 text-xs font-semibold text-[#075158]">
+                          <span className={esOrigen ? 'text-[#C68A3D] font-bold' : ''}>
                             {tras.nombreCentroOrigen || 'Sede Origen'}
                           </span>
                           <ArrowLeftRight className="w-3.5 h-3.5 text-[#7A745F]" />
-                          <span className={esDestino ? 'text-[#274A3F] font-bold' : ''}>
+                          <span className={esDestino ? 'text-[#068591] font-bold' : ''}>
                             {tras.nombreCentroDestino || 'Sede Destino'}
                           </span>
                         </div>
@@ -1140,7 +1140,7 @@ export const InventoryView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleRecibirTraslado(tras.id, tras.codigoTraslado)}
-                          className="flex items-center gap-2 px-4 py-2.5 bg-[#274A3F] hover:bg-[#182F28] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
+                          className="flex items-center gap-2 px-4 py-2.5 bg-[#068591] hover:bg-[#075158] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
                         >
                           <CheckCircle2 className="w-4 h-4 text-[#DCB87F]" />
                           <span>Confirmar Recepción e Ingreso a Stock</span>
@@ -1155,14 +1155,14 @@ export const InventoryView: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                         {tras.detalles.map((det) => (
-                          <div key={det.id} className="p-2.5 rounded-xl bg-[#F7F6F2] border border-[#EAE7DC] text-xs flex items-center justify-between">
+                          <div key={det.id} className="p-2.5 rounded-xl bg-[#F7F7F8] border border-[#EAE7DC] text-xs flex items-center justify-between">
                             <div>
-                              <div className="font-bold text-[#182F28]">{det.nombreArticulo}</div>
+                              <div className="font-bold text-[#075158]">{det.nombreArticulo}</div>
                               <div className="text-[10px] text-[#7A745F] font-mono">
                                 Lote: {det.numeroLote || 'N/A'} {det.fechaVencimiento && `• Vence: ${det.fechaVencimiento}`}
                               </div>
                             </div>
-                            <div className="font-bold font-mono text-[#182F28]">
+                            <div className="font-bold font-mono text-[#075158]">
                               {det.cantidadEnviada} {det.unidadMedida}
                             </div>
                           </div>
@@ -1202,7 +1202,7 @@ export const InventoryView: React.FC = () => {
                   placeholder="Buscar en catálogo por código, nombre o empaque..."
                   value={searchCatalogo}
                   onChange={(e) => setSearchCatalogo(e.target.value)}
-                  className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
                 {searchCatalogo && (
                   <button
@@ -1221,7 +1221,7 @@ export const InventoryView: React.FC = () => {
                 <select
                   value={categoriaCatalogoFiltro}
                   onChange={(e) => setCategoriaCatalogoFiltro(e.target.value === 'TODAS' ? 'TODAS' : Number(e.target.value))}
-                  className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 >
                   <option value="TODAS">Todas las Categorías</option>
                   {categoriasArticulos.map((c) => (
@@ -1234,7 +1234,7 @@ export const InventoryView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsNuevoArticuloModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-[#B3803F] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-2 px-4 py-2 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>Nuevo Artículo al Catálogo</span>
@@ -1244,7 +1244,7 @@ export const InventoryView: React.FC = () => {
           <div className="bg-white rounded-2xl border border-[#DEDBD1] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F7F6F2] border-b border-[#DEDBD1] text-[#7A745F] font-mono uppercase tracking-wider font-semibold">
+                <thead className="bg-[#F7F7F8] border-b border-[#DEDBD1] text-[#7A745F] font-mono uppercase tracking-wider font-semibold">
                   <tr>
                     <th className="py-3 px-4">Código SKU</th>
                     <th className="py-3 px-4">Nombre del Artículo</th>
@@ -1261,8 +1261,8 @@ export const InventoryView: React.FC = () => {
                     <tr>
                       <td colSpan={manejaPrecios ? 8 : 7} className="py-12 text-center text-[#7A745F]">
                         <div className="max-w-sm mx-auto space-y-2">
-                          <Tag className="w-8 h-8 mx-auto text-[#B3803F]/60" />
-                          <p className="font-bold text-[#182F28]">No se encontraron artículos en catálogo</p>
+                          <Tag className="w-8 h-8 mx-auto text-[#C68A3D]/60" />
+                          <p className="font-bold text-[#075158]">No se encontraron artículos en catálogo</p>
                           <p className="text-xs">No hay insumos que coincidan con la búsqueda o filtro de categoría.</p>
                         </div>
                       </td>
@@ -1272,15 +1272,15 @@ export const InventoryView: React.FC = () => {
                       const cat = categoriasArticulos.find(c => c.id === art.idCategoria);
                       return (
                         <tr key={art.id} className="hover:bg-[#FDFBF7] transition-colors">
-                          <td className="py-3 px-4 font-mono font-bold text-[#182F28]">{art.codigoArticulo}</td>
+                          <td className="py-3 px-4 font-mono font-bold text-[#075158]">{art.codigoArticulo}</td>
                           <td className="py-3 px-4">
-                            <div className="font-bold text-[#182F28]">{art.nombreArticulo}</div>
+                            <div className="font-bold text-[#075158]">{art.nombreArticulo}</div>
                             {art.descripcion && (
                               <div className="text-[11px] text-[#7A745F]">{art.descripcion}</div>
                             )}
                           </td>
                           <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 bg-[#F7F6F2] rounded text-[11px] font-mono border border-[#DEDBD1]">
+                            <span className="px-2 py-0.5 bg-[#F7F7F8] rounded text-[11px] font-mono border border-[#DEDBD1]">
                               {cat?.nombreCategoria || 'General'}
                             </span>
                           </td>
@@ -1295,13 +1295,13 @@ export const InventoryView: React.FC = () => {
                           </td>
                           <td className="py-3 px-4 font-mono">{art.unidadMedida}</td>
                           {manejaPrecios && (
-                            <td className="py-3 px-4 text-right font-mono font-bold text-[#182F28]">
+                            <td className="py-3 px-4 text-right font-mono font-bold text-[#075158]">
                               ${art.costoEstandar.toLocaleString('es-CO')}
                             </td>
                           )}
                           <td className="py-3 px-4 text-center">
                             {art.requiereLoteVencimiento ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EBF3EF] text-[#274A3F]">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EBF3EF] text-[#068591]">
                                 Obligatorio
                               </span>
                             ) : (
@@ -1312,10 +1312,10 @@ export const InventoryView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setArticuloAEditar(art)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F7F6F2] hover:bg-[#EAE7DC] text-[#182F28] border border-[#DEDBD1] rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
                               title="Editar información del artículo"
                             >
-                              <Pencil className="w-3.5 h-3.5 text-[#B3803F]" />
+                              <Pencil className="w-3.5 h-3.5 text-[#C68A3D]" />
                               <span>Editar</span>
                             </button>
                           </td>
@@ -1537,7 +1537,7 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-lg w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#DCB87F]/20 flex items-center justify-center text-[#DCB87F]">
               <Boxes className="w-5 h-5" />
@@ -1556,11 +1556,11 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
           <div>
-            <label className="block text-xs font-bold text-[#182F28] mb-1">Tipo de Movimiento *</label>
+            <label className="block text-xs font-bold text-[#075158] mb-1">Tipo de Movimiento *</label>
             <select
               value={tipoMovimiento}
               onChange={(e) => setTipoMovimiento(e.target.value as any)}
-              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
             >
               <option value="ENTRADA_DONACION">Entrada / Recepción de Insumos de Residente (Familiar / Acudiente)</option>
               <option value="ENTRADA_COMPRA">Entrada por Compra / Reabastecimiento General</option>
@@ -1574,11 +1574,11 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">Bodega de la Sede *</label>
+              <label className="block text-xs font-bold text-[#075158] mb-1">Bodega de la Sede *</label>
               <select
                 value={idBodega}
                 onChange={(e) => setIdBodega(Number(e.target.value))}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
               >
                 {bodegasDeSede.map(b => (
                   <option key={b.id} value={b.id}>{b.nombreBodega}</option>
@@ -1588,13 +1588,13 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
 
             {(tipoMovimiento === 'SALIDA_ENTREGA_RESIDENTE' || tipoMovimiento === 'ENTRADA_DONACION') && (
               <div>
-                <label className="block text-xs font-bold text-[#182F28] mb-1">
+                <label className="block text-xs font-bold text-[#075158] mb-1">
                   {tipoMovimiento === 'ENTRADA_DONACION' ? 'Residente Asociado (Insumos Propios)' : 'Residente Asignado'}
                 </label>
                 <select
                   value={idResidente || ''}
                   onChange={(e) => setIdResidente(e.target.value ? Number(e.target.value) : undefined)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
                 >
                   <option value="">(Uso general en sede / Sin asignar)</option>
                   {residentes.filter(r => r.idCentro === activeSede.id).map(r => (
@@ -1606,8 +1606,8 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
           </div>
 
           {/* Selección de Artículo y Conversión de Empaques */}
-          <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] space-y-3">
-            <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#182F28]">
+          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
+            <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#075158]">
               Artículo a Despachar / Ingresar
             </h4>
 
@@ -1621,7 +1621,7 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
                   const art = articulosCatalogo.find(a => a.id === val);
                   if (art && manejaPrecios) setCostoUnitario(art.costoEstandar);
                 }}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#182F28]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158]"
               >
                 {articulosCatalogo.map(a => (
                   <option key={a.id} value={a.id}>
@@ -1635,12 +1635,12 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
             <div className="p-3 bg-white rounded-xl border border-[#DEDBD1] space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#4B4636]">Modalidad de Conteo:</span>
-                <div className="inline-flex p-0.5 bg-[#F7F6F2] rounded-xl text-[11px] font-bold border border-[#DEDBD1]">
+                <div className="inline-flex p-0.5 bg-[#F7F7F8] rounded-xl text-[11px] font-bold border border-[#DEDBD1]">
                   <button
                     type="button"
                     onClick={() => setModoConteo('UNIDADES')}
                     className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                      modoConteo === 'UNIDADES' ? 'bg-[#182F28] text-white shadow-xs' : 'text-[#7A745F]'
+                      modoConteo === 'UNIDADES' ? 'bg-[#075158] text-white shadow-xs' : 'text-[#7A745F]'
                     }`}
                   >
                     Unidades Sueltas
@@ -1649,7 +1649,7 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
                     type="button"
                     onClick={() => setModoConteo('EMPAQUES')}
                     className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                      modoConteo === 'EMPAQUES' ? 'bg-[#B3803F] text-white shadow-xs' : 'text-[#7A745F]'
+                      modoConteo === 'EMPAQUES' ? 'bg-[#C68A3D] text-white shadow-xs' : 'text-[#7A745F]'
                     }`}
                   >
                     Por Paquete / Empaque
@@ -1667,7 +1667,7 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
                         value={tipoEmpaque}
                         onChange={(e) => setTipoEmpaque(e.target.value)}
                         placeholder="Ej. Paquete, Caja"
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
                       />
                     </div>
                     <div>
@@ -1678,7 +1678,7 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
                         required
                         value={cantidadEmpaques}
                         onChange={(e) => setCantidadEmpaques(Math.max(1, Number(e.target.value)))}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-bold text-[#182F28]"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-bold text-[#075158]"
                       />
                     </div>
                     <div>
@@ -1689,20 +1689,20 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
                         required
                         value={unidadesPorEmpaque}
                         onChange={(e) => setUnidadesPorEmpaque(Math.max(1, Number(e.target.value)))}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-bold text-[#182F28]"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-bold text-[#075158]"
                       />
                     </div>
                   </div>
 
                   {/* Banner de Conversión Matemática en Vivo */}
-                  <div className="p-2.5 bg-[#EBF3EF] border border-[#274A3F]/30 rounded-xl flex items-center justify-between gap-2">
+                  <div className="p-2.5 bg-[#EBF3EF] border border-[#068591]/30 rounded-xl flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Calculator className="w-4 h-4 text-[#274A3F]" />
-                      <span className="text-xs font-semibold text-[#182F28]">
+                      <Calculator className="w-4 h-4 text-[#068591]" />
+                      <span className="text-xs font-semibold text-[#075158]">
                         {cantidadEmpaques} {tipoEmpaque.toLowerCase()}(s) × {unidadesPorEmpaque} uds =
                       </span>
                     </div>
-                    <span className="px-2.5 py-1 rounded-lg bg-[#274A3F] text-white font-mono font-bold text-xs shadow-xs">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#068591] text-white font-mono font-bold text-xs shadow-xs">
                       {unidadesTotalesCalculadas} {articuloSeleccionado?.unidadMedida || 'unidades'} ingresarán al stock
                     </span>
                   </div>
@@ -1718,7 +1718,7 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
                     required
                     value={cantidad}
                     onChange={(e) => setCantidad(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-bold text-[#182F28]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-bold text-[#075158]"
                   />
                 </div>
               )}
@@ -1733,7 +1733,7 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
                   min={0}
                   value={costoUnitario}
                   onChange={(e) => setCostoUnitario(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-mono text-[#182F28]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-mono text-[#075158]"
                 />
               </div>
             )}
@@ -1746,7 +1746,7 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
                     type="text"
                     value={numeroLote}
                     onChange={(e) => setNumeroLote(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-mono text-[#182F28]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-mono text-[#075158]"
                   />
                 </div>
                 <div>
@@ -1755,7 +1755,7 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
                     type="date"
                     value={fechaVencimiento}
                     onChange={(e) => setFechaVencimiento(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#182F28]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158]"
                   />
                 </div>
               </div>
@@ -1763,13 +1763,13 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#182F28] mb-1">Observaciones / Justificación</label>
+            <label className="block text-xs font-bold text-[#075158] mb-1">Observaciones / Justificación</label>
             <textarea
               rows={2}
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
               placeholder="Notas de entrega de familiares, acudientes, turno o proveedor..."
-              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
             />
           </div>
 
@@ -1777,14 +1777,14 @@ const ModalRegistrarMovimiento: React.FC<ModalRegistrarMovimientoProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#182F28] cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 bg-[#182F28] hover:bg-[#274A3F] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 bg-[#075158] hover:bg-[#068591] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
             >
               {loading ? 'Procesando...' : `Confirmar Ingreso (${unidadesTotalesCalculadas} uds)`}
             </button>
@@ -1848,7 +1848,7 @@ const ModalRegistrarTraslado: React.FC<ModalRegistrarTrasladoProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-lg w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col">
-        <div className="p-6 bg-[#B3803F] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#C68A3D] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <ArrowLeftRight className="w-6 h-6" />
             <div>
@@ -1863,11 +1863,11 @@ const ModalRegistrarTraslado: React.FC<ModalRegistrarTrasladoProps> = ({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#182F28] mb-1">Sede Receptora de Destino *</label>
+            <label className="block text-xs font-bold text-[#075158] mb-1">Sede Receptora de Destino *</label>
             <select
               value={idCentroDestino}
               onChange={(e) => setIdCentroDestino(Number(e.target.value))}
-              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
             >
               {sedesDestinoValidas.map(s => (
                 <option key={s.id} value={s.id}>{s.nombre} ({s.ciudad})</option>
@@ -1875,8 +1875,8 @@ const ModalRegistrarTraslado: React.FC<ModalRegistrarTrasladoProps> = ({
             </select>
           </div>
 
-          <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] space-y-3">
-            <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#182F28]">
+          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
+            <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#075158]">
               Insumo a Trasladar
             </h4>
 
@@ -1885,7 +1885,7 @@ const ModalRegistrarTraslado: React.FC<ModalRegistrarTrasladoProps> = ({
               <select
                 value={idArticulo}
                 onChange={(e) => setIdArticulo(Number(e.target.value))}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#182F28]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158]"
               >
                 {articulosCatalogo.map(a => (
                   <option key={a.id} value={a.id}>{a.codigoArticulo} - {a.nombreArticulo} ({a.unidadMedida})</option>
@@ -1901,18 +1901,18 @@ const ModalRegistrarTraslado: React.FC<ModalRegistrarTrasladoProps> = ({
                 required
                 value={cantidad}
                 onChange={(e) => setCantidad(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-bold text-[#182F28]"
+                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-bold text-[#075158]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#182F28] mb-1">Motivo / Justificación de Traslado</label>
+            <label className="block text-xs font-bold text-[#075158] mb-1">Motivo / Justificación de Traslado</label>
             <textarea
               rows={2}
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
             />
           </div>
 
@@ -1923,7 +1923,7 @@ const ModalRegistrarTraslado: React.FC<ModalRegistrarTrasladoProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
             >
               {loading ? 'Despachando...' : 'Despachar Traslado'}
             </button>
@@ -1985,7 +1985,7 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-md w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col">
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Tag className="w-5 h-5 text-[#DCB87F]" />
             <h3 className="font-serif text-lg font-bold text-white">Nuevo Artículo en Catálogo</h3>
@@ -1998,21 +1998,21 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">Código SKU *</label>
+              <label className="block text-xs font-bold text-[#075158] mb-1">Código SKU *</label>
               <input
                 type="text"
                 required
                 value={codigoArticulo}
                 onChange={(e) => setCodigoArticulo(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-mono font-bold text-[#182F28]"
+                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-mono font-bold text-[#075158]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">Categoría *</label>
+              <label className="block text-xs font-bold text-[#075158] mb-1">Categoría *</label>
               <select
                 value={idCategoria}
                 onChange={(e) => setIdCategoria(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
               >
                 {categoriasArticulos.map(c => (
                   <option key={c.id} value={c.id}>{c.nombreCategoria}</option>
@@ -2022,21 +2022,21 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#182F28] mb-1">Nombre del Insumo / Suministro *</label>
+            <label className="block text-xs font-bold text-[#075158] mb-1">Nombre del Insumo / Suministro *</label>
             <input
               type="text"
               required
               value={nombreArticulo}
               onChange={(e) => setNombreArticulo(e.target.value)}
               placeholder="Ej. Pañal Desechable Adulto Talla M..."
-              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
             />
           </div>
 
           {/* Configuración de Empaque y Conversión */}
-          <div className="p-3.5 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] space-y-2.5">
-            <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#182F28] flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-[#B3803F]" />
+          <div className="p-3.5 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-2.5">
+            <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#075158] flex items-center gap-1.5">
+              <Package className="w-3.5 h-3.5 text-[#C68A3D]" />
               Unidad Base y Presentación Comercial
             </h4>
 
@@ -2046,7 +2046,7 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
                 <select
                   value={unidadMedida}
                   onChange={(e) => setUnidadMedida(e.target.value as any)}
-                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#182F28]"
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158]"
                 >
                   <option value="UNIDAD">UNIDAD</option>
                   <option value="PAQUETE">PAQUETE</option>
@@ -2065,7 +2065,7 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
                   value={tipoEmpaque}
                   onChange={(e) => setTipoEmpaque(e.target.value)}
                   placeholder="Ej: Paquete"
-                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#182F28]"
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158]"
                 />
               </div>
 
@@ -2076,7 +2076,7 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
                   min={1}
                   value={unidadesPorEmpaque}
                   onChange={(e) => setUnidadesPorEmpaque(Math.max(1, Number(e.target.value)))}
-                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-bold text-[#182F28]"
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-bold text-[#075158]"
                 />
               </div>
             </div>
@@ -2089,13 +2089,13 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
             {/* Costo Estándar: Solo se solicita si manejaPrecios está activo */}
             {manejaPrecios && (
               <div>
-                <label className="block text-xs font-bold text-[#182F28] mb-1">Costo Estándar (COP)</label>
+                <label className="block text-xs font-bold text-[#075158] mb-1">Costo Estándar (COP)</label>
                 <input
                   type="number"
                   min={0}
                   value={costoEstandar}
                   onChange={(e) => setCostoEstandar(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-mono text-[#182F28]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-mono text-[#075158]"
                 />
               </div>
             )}
@@ -2106,9 +2106,9 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
                 id="reqLote"
                 checked={requiereLoteVencimiento}
                 onChange={(e) => setRequiereLoteVencimiento(e.target.checked)}
-                className="rounded text-[#182F28] focus:ring-0"
+                className="rounded text-[#075158] focus:ring-0"
               />
-              <label htmlFor="reqLote" className="text-xs font-semibold text-[#182F28] cursor-pointer">
+              <label htmlFor="reqLote" className="text-xs font-semibold text-[#075158] cursor-pointer">
                 Exigir lote y caducidad
               </label>
             </div>
@@ -2121,7 +2121,7 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 bg-[#182F28] hover:bg-[#274A3F] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 bg-[#075158] hover:bg-[#068591] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
             >
               {loading ? 'Guardando...' : 'Crear Artículo'}
             </button>
@@ -2189,7 +2189,7 @@ const ModalEditarArticulo: React.FC<ModalEditarArticuloProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-lg w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#DCB87F]/20 flex items-center justify-center text-[#DCB87F]">
               <Pencil className="w-5 h-5" />
@@ -2207,21 +2207,21 @@ const ModalEditarArticulo: React.FC<ModalEditarArticuloProps> = ({
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">Código SKU *</label>
+              <label className="block text-xs font-bold text-[#075158] mb-1">Código SKU *</label>
               <input
                 type="text"
                 required
                 value={codigoArticulo}
                 onChange={(e) => setCodigoArticulo(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-mono font-bold text-[#182F28]"
+                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-mono font-bold text-[#075158]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">Categoría *</label>
+              <label className="block text-xs font-bold text-[#075158] mb-1">Categoría *</label>
               <select
                 value={idCategoria}
                 onChange={(e) => setIdCategoria(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
               >
                 {categoriasArticulos.map(c => (
                   <option key={c.id} value={c.id}>{c.nombreCategoria}</option>
@@ -2231,30 +2231,30 @@ const ModalEditarArticulo: React.FC<ModalEditarArticuloProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#182F28] mb-1">Nombre del Insumo / Suministro *</label>
+            <label className="block text-xs font-bold text-[#075158] mb-1">Nombre del Insumo / Suministro *</label>
             <input
               type="text"
               required
               value={nombreArticulo}
               onChange={(e) => setNombreArticulo(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#182F28] mb-1">Descripción o Especificaciones</label>
+            <label className="block text-xs font-bold text-[#075158] mb-1">Descripción o Especificaciones</label>
             <textarea
               rows={2}
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
             />
           </div>
 
           {/* Conversión y Empaque Comercial */}
-          <div className="p-3.5 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] space-y-2.5">
-            <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#182F28] flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-[#B3803F]" />
+          <div className="p-3.5 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-2.5">
+            <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#075158] flex items-center gap-1.5">
+              <Package className="w-3.5 h-3.5 text-[#C68A3D]" />
               Unidades y Empaque Comercial
             </h4>
 
@@ -2264,7 +2264,7 @@ const ModalEditarArticulo: React.FC<ModalEditarArticuloProps> = ({
                 <select
                   value={unidadMedida}
                   onChange={(e) => setUnidadMedida(e.target.value as any)}
-                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#182F28]"
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158]"
                 >
                   <option value="UNIDAD">UNIDAD</option>
                   <option value="PAQUETE">PAQUETE</option>
@@ -2283,7 +2283,7 @@ const ModalEditarArticulo: React.FC<ModalEditarArticuloProps> = ({
                   value={tipoEmpaque}
                   onChange={(e) => setTipoEmpaque(e.target.value)}
                   placeholder="Ej: Paquete"
-                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#182F28]"
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158]"
                 />
               </div>
 
@@ -2294,7 +2294,7 @@ const ModalEditarArticulo: React.FC<ModalEditarArticuloProps> = ({
                   min={1}
                   value={unidadesPorEmpaque}
                   onChange={(e) => setUnidadesPorEmpaque(Math.max(1, Number(e.target.value)))}
-                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-bold text-[#182F28]"
+                  className="w-full px-2.5 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-bold text-[#075158]"
                 />
               </div>
             </div>
@@ -2306,23 +2306,23 @@ const ModalEditarArticulo: React.FC<ModalEditarArticuloProps> = ({
           <div className="grid grid-cols-2 gap-3">
             {manejaPrecios && (
               <div>
-                <label className="block text-xs font-bold text-[#182F28] mb-1">Costo Estándar (COP)</label>
+                <label className="block text-xs font-bold text-[#075158] mb-1">Costo Estándar (COP)</label>
                 <input
                   type="number"
                   min={0}
                   value={costoEstandar}
                   onChange={(e) => setCostoEstandar(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-mono text-[#182F28]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-mono text-[#075158]"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">Estado en Catálogo</label>
+              <label className="block text-xs font-bold text-[#075158] mb-1">Estado en Catálogo</label>
               <select
                 value={estado}
                 onChange={(e) => setEstado(e.target.value as any)}
-                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28]"
+                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158]"
               >
                 <option value="Activo">Activo</option>
                 <option value="Inactivo">Inactivo</option>
@@ -2336,9 +2336,9 @@ const ModalEditarArticulo: React.FC<ModalEditarArticuloProps> = ({
               id="reqLoteEdit"
               checked={requiereLoteVencimiento}
               onChange={(e) => setRequiereLoteVencimiento(e.target.checked)}
-              className="rounded text-[#182F28] focus:ring-0"
+              className="rounded text-[#075158] focus:ring-0"
             />
-            <label htmlFor="reqLoteEdit" className="text-xs font-semibold text-[#182F28] cursor-pointer">
+            <label htmlFor="reqLoteEdit" className="text-xs font-semibold text-[#075158] cursor-pointer">
               Exigir número de lote y fecha de caducidad en movimientos
             </label>
           </div>
@@ -2350,7 +2350,7 @@ const ModalEditarArticulo: React.FC<ModalEditarArticuloProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 bg-[#182F28] hover:bg-[#274A3F] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 bg-[#075158] hover:bg-[#068591] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
             >
               {loading ? 'Guardando...' : 'Guardar Cambios'}
             </button>
@@ -2383,7 +2383,7 @@ const ModalKardexArticulo: React.FC<ModalKardexArticuloProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-2xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <History className="w-5 h-5 text-[#DCB87F]" />
             <div>
@@ -2410,10 +2410,10 @@ const ModalKardexArticulo: React.FC<ModalKardexArticuloProps> = ({
               const esEntrada = mov.tipoMovimiento.startsWith('ENTRADA') || mov.tipoMovimiento === 'AJUSTE_FISICO_POSITIVO' || mov.tipoMovimiento === 'TRASLADO_ENTRADA';
 
               return (
-                <div key={mov.id} className="p-3.5 rounded-xl bg-[#F7F6F2] border border-[#DEDBD1] flex items-center justify-between text-xs">
+                <div key={mov.id} className="p-3.5 rounded-xl bg-[#F7F7F8] border border-[#DEDBD1] flex items-center justify-between text-xs">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[#182F28]">{mov.numeroDocumento}</span>
+                      <span className="font-mono font-bold text-[#075158]">{mov.numeroDocumento}</span>
                       <span className="text-[10px] text-[#7A745F]">• {mov.fechaMovimiento}</span>
                     </div>
                     <div className="text-[11px] text-[#5C6058] mt-0.5">
@@ -2427,7 +2427,7 @@ const ModalKardexArticulo: React.FC<ModalKardexArticuloProps> = ({
                   </div>
                   <div className="text-right">
                     <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
-                      esEntrada ? 'bg-[#EBF3EF] text-[#274A3F]' : 'bg-[#FBE8E6] text-[#A4453A]'
+                      esEntrada ? 'bg-[#EBF3EF] text-[#068591]' : 'bg-[#FBE8E6] text-[#A4453A]'
                     }`}>
                       {esEntrada ? '+' : '-'}{det.cantidad} {det.unidadMedida}
                     </span>

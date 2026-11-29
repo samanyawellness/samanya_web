@@ -276,7 +276,7 @@ export const ResidentDetailModal: React.FC = () => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-4xl lg:max-w-5xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal */}
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-4">
             <ResidentAvatar
               fotoUrl={selectedResidente.fotoUrl}
@@ -293,7 +293,7 @@ export const ResidentDetailModal: React.FC = () => {
                 <h3 className="font-serif text-xl font-bold text-white">
                   {selectedResidente.nombreCompleto}
                 </h3>
-                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#274A3F] text-[#DCB87F] border border-[#DCB87F]/30">
+                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30">
                   {selectedResidente.codigoExpediente}
                 </span>
                 <span
@@ -343,17 +343,17 @@ export const ResidentDetailModal: React.FC = () => {
         </div>
 
         {/* Barra de Pestañas (Tabs Navigation) */}
-        <div className="bg-[#F7F6F2] border-b border-[#DEDBD1] px-6 flex items-center gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
+        <div className="bg-[#F7F7F8] border-b border-[#DEDBD1] px-6 flex items-center gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
           <button
             type="button"
             onClick={() => setTabActiva('general')}
             className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               tabActiva === 'general'
-                ? 'border-[#182F28] text-[#182F28] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#182F28] hover:bg-[#EAE7DC]/60'
+                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
+                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
             }`}
           >
-            <User className="w-4 h-4 text-[#274A3F]" />
+            <User className="w-4 h-4 text-[#068591]" />
             <span>Información General</span>
           </button>
 
@@ -362,18 +362,18 @@ export const ResidentDetailModal: React.FC = () => {
             onClick={() => setTabActiva('bitacora')}
             className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               tabActiva === 'bitacora'
-                ? 'border-[#182F28] text-[#182F28] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#182F28] hover:bg-[#EAE7DC]/60'
+                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
+                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
             }`}
           >
-            <BookOpen className="w-4 h-4 text-[#274A3F]" />
+            <BookOpen className="w-4 h-4 text-[#068591]" />
             <span>Bitácora Diaria</span>
             {(resident.bitacora?.length || 0) > 0 ? (
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#274A3F]/15 text-[#274A3F]">
+              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#068591]/15 text-[#068591]">
                 {resident.bitacora?.length}
               </span>
             ) : cargandoBitacora ? (
-              <RefreshCw className="w-3 h-3 text-[#274A3F] animate-spin" />
+              <RefreshCw className="w-3 h-3 text-[#068591] animate-spin" />
             ) : null}
           </button>
 
@@ -382,8 +382,8 @@ export const ResidentDetailModal: React.FC = () => {
             onClick={() => setTabActiva('medicamentos')}
             className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               tabActiva === 'medicamentos'
-                ? 'border-[#182F28] text-[#182F28] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#182F28] hover:bg-[#EAE7DC]/60'
+                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
+                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
             }`}
           >
             <Pill className="w-4 h-4 text-[#1E7A4C]" />
@@ -398,11 +398,11 @@ export const ResidentDetailModal: React.FC = () => {
             onClick={() => setTabActiva('familiares')}
             className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               tabActiva === 'familiares'
-                ? 'border-[#182F28] text-[#182F28] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#182F28] hover:bg-[#EAE7DC]/60'
+                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
+                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
             }`}
           >
-            <HeartHandshake className="w-4 h-4 text-[#B3803F]" />
+            <HeartHandshake className="w-4 h-4 text-[#C68A3D]" />
             <span>Familiares & Acudientes</span>
             <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#DCB87F]/30 text-[#694819]">
               {acudientesActualizados.length}
@@ -414,13 +414,13 @@ export const ResidentDetailModal: React.FC = () => {
             onClick={() => setTabActiva('dotacion')}
             className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               tabActiva === 'dotacion'
-                ? 'border-[#182F28] text-[#182F28] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#182F28] hover:bg-[#EAE7DC]/60'
+                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
+                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
             }`}
           >
-            <Package className="w-4 h-4 text-[#B3803F]" />
+            <Package className="w-4 h-4 text-[#C68A3D]" />
             <span>Dotación & Enseres</span>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#182F28]/10 text-[#182F28]">
+            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#075158]/10 text-[#075158]">
               {dotacionesResidente.length}
             </span>
           </button>
@@ -431,8 +431,8 @@ export const ResidentDetailModal: React.FC = () => {
               onClick={() => setTabActiva('inventario')}
               className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 tabActiva === 'inventario'
-                  ? 'border-[#182F28] text-[#182F28] bg-white rounded-t-xl shadow-2xs'
-                  : 'border-transparent text-[#7A745F] hover:text-[#182F28] hover:bg-[#EAE7DC]/60'
+                  ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
+                  : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
               }`}
             >
               <Boxes className="w-4 h-4 text-[#1E7A4C]" />
@@ -450,13 +450,13 @@ export const ResidentDetailModal: React.FC = () => {
             onClick={() => setTabActiva('documentos')}
             className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               tabActiva === 'documentos'
-                ? 'border-[#182F28] text-[#182F28] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#182F28] hover:bg-[#EAE7DC]/60'
+                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
+                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
             }`}
           >
-            <Paperclip className="w-4 h-4 text-[#274A3F]" />
+            <Paperclip className="w-4 h-4 text-[#068591]" />
             <span>Documentos Adjuntos</span>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#274A3F]/15 text-[#274A3F]">
+            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#068591]/15 text-[#068591]">
               {selectedResidente.archivosAdjuntos?.length || 0}
             </span>
           </button>
@@ -471,12 +471,12 @@ export const ResidentDetailModal: React.FC = () => {
             <div className="space-y-5 animate-in fade-in duration-150">
               {/* Alertas Clínicas */}
               {selectedResidente.alertasClinicas && (
-                <div className="p-4 bg-[#FEF7EE] border-l-4 border-[#B3803F] rounded-r-2xl shadow-2xs">
+                <div className="p-4 bg-[#FEF7EE] border-l-4 border-[#C68A3D] rounded-r-2xl shadow-2xs">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#9A5B12] uppercase font-mono">
                     <ShieldAlert className="w-4 h-4" />
                     <span>Alertas y Consideraciones Clínicas</span>
                   </div>
-                  <p className="text-sm font-semibold text-[#26241F] mt-1">
+                  <p className="text-sm font-semibold text-[#292A24] mt-1">
                     {selectedResidente.alertasClinicas}
                   </p>
                 </div>
@@ -484,65 +484,65 @@ export const ResidentDetailModal: React.FC = () => {
 
               {/* Grid de Datos Generales */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Identificación</span>
-                  <span className="text-sm font-bold text-[#182F28]">
+                  <span className="text-sm font-bold text-[#075158]">
                     {selectedResidente.tipoIdentificacion} {selectedResidente.identificacion}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Nivel Movilidad</span>
-                  <span className="text-sm font-bold text-[#182F28]">
+                  <span className="text-sm font-bold text-[#075158]">
                     {selectedResidente.nivelMovilidad}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Tipo de Dieta</span>
-                  <span className="text-sm font-bold text-[#182F28]">
+                  <span className="text-sm font-bold text-[#075158]">
                     {selectedResidente.tipoDieta}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   <span className="text-[11px] font-mono text-[#7A745F] uppercase block">EPS / Salud</span>
-                  <span className="text-sm font-bold text-[#182F28]">
+                  <span className="text-sm font-bold text-[#075158]">
                     {selectedResidente.eps}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Grupo Sanguíneo</span>
-                  <span className="text-sm font-bold text-[#182F28]">
+                  <span className="text-sm font-bold text-[#075158]">
                     {selectedResidente.tipoSangre}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Fecha Ingreso</span>
-                  <span className="text-sm font-bold text-[#182F28]">
+                  <span className="text-sm font-bold text-[#075158]">
                     {selectedResidente.fechaIngreso}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Ubicación Actual</span>
-                  <span className="text-sm font-bold text-[#182F28]">
+                  <span className="text-sm font-bold text-[#075158]">
                     Habitación {selectedResidente.habitacion} • Cama {selectedResidente.cama}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Plan Complementario</span>
-                  <span className="text-sm font-bold text-[#182F28]">
+                  <span className="text-sm font-bold text-[#075158]">
                     {selectedResidente.planComplementario || 'Ninguno'}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                   <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Sede Asignada</span>
-                  <span className="text-sm font-bold text-[#182F28] truncate block">
+                  <span className="text-sm font-bold text-[#075158] truncate block">
                     {activeSede.nombre}
                   </span>
                 </div>
@@ -559,32 +559,32 @@ export const ResidentDetailModal: React.FC = () => {
                       <div className="w-7 h-7 rounded-lg bg-[#DFF3E7] text-[#1E7A4C] flex items-center justify-center">
                         <Pill className="w-4 h-4" />
                       </div>
-                      <span className="text-xs font-bold text-[#182F28]">Medicamentos</span>
+                      <span className="text-xs font-bold text-[#075158]">Medicamentos</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#7A745F] group-hover:text-[#182F28] transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-[#7A745F] group-hover:text-[#075158] transition-colors" />
                   </div>
                   <p className="text-xs text-[#5C6058] mt-2">
-                    <strong className="text-[#182F28] font-bold">{selectedResidente.medicamentos?.length || 0}</strong> prescripciones registradas en el plan terapéutico.
+                    <strong className="text-[#075158] font-bold">{selectedResidente.medicamentos?.length || 0}</strong> prescripciones registradas en el plan terapéutico.
                   </p>
                 </div>
 
                 <div
                   onClick={() => setTabActiva('familiares')}
-                  className="p-3.5 bg-white rounded-xl border border-[#DEDBD1] hover:border-[#B3803F] cursor-pointer transition-all hover:shadow-xs group"
+                  className="p-3.5 bg-white rounded-xl border border-[#DEDBD1] hover:border-[#C68A3D] cursor-pointer transition-all hover:shadow-xs group"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#FEF7EE] text-[#B3803F] flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-lg bg-[#FEF7EE] text-[#C68A3D] flex items-center justify-center">
                         <HeartHandshake className="w-4 h-4" />
                       </div>
-                      <span className="text-xs font-bold text-[#182F28]">Acudiente</span>
+                      <span className="text-xs font-bold text-[#075158]">Acudiente</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#7A745F] group-hover:text-[#182F28] transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-[#7A745F] group-hover:text-[#075158] transition-colors" />
                   </div>
                   <p className="text-xs text-[#5C6058] mt-2 truncate">
                     {acudientePrincipal ? (
                       <>
-                        <strong className="text-[#182F28] font-bold">{acudientePrincipal.nombreCompleto}</strong> ({acudientePrincipal.parentesco})
+                        <strong className="text-[#075158] font-bold">{acudientePrincipal.nombreCompleto}</strong> ({acudientePrincipal.parentesco})
                       </>
                     ) : (
                       'Sin familiares vinculados'
@@ -594,19 +594,19 @@ export const ResidentDetailModal: React.FC = () => {
 
                 <div
                   onClick={() => setTabActiva('documentos')}
-                  className="p-3.5 bg-white rounded-xl border border-[#DEDBD1] hover:border-[#274A3F] cursor-pointer transition-all hover:shadow-xs group"
+                  className="p-3.5 bg-white rounded-xl border border-[#DEDBD1] hover:border-[#068591] cursor-pointer transition-all hover:shadow-xs group"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#EAE7DC] text-[#274A3F] flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-lg bg-[#EAE7DC] text-[#068591] flex items-center justify-center">
                         <Paperclip className="w-4 h-4" />
                       </div>
-                      <span className="text-xs font-bold text-[#182F28]">Expediente Digital</span>
+                      <span className="text-xs font-bold text-[#075158]">Expediente Digital</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#7A745F] group-hover:text-[#182F28] transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-[#7A745F] group-hover:text-[#075158] transition-colors" />
                   </div>
                   <p className="text-xs text-[#5C6058] mt-2">
-                    <strong className="text-[#182F28] font-bold">{selectedResidente.archivosAdjuntos?.length || 0}</strong> documento(s) clínico(s) en Google Drive.
+                    <strong className="text-[#075158] font-bold">{selectedResidente.archivosAdjuntos?.length || 0}</strong> documento(s) clínico(s) en Google Drive.
                   </p>
                 </div>
               </div>
@@ -615,16 +615,16 @@ export const ResidentDetailModal: React.FC = () => {
               <div className="p-4 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-[#274A3F] text-[#DCB87F] flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-lg bg-[#068591] text-[#DCB87F] flex items-center justify-center">
                       <BookOpen className="w-4 h-4" />
                     </div>
                     <div>
-                      <h5 className="font-serif font-bold text-xs text-[#182F28]">Última Novedad en Bitácora</h5>
+                      <h5 className="font-serif font-bold text-xs text-[#075158]">Última Novedad en Bitácora</h5>
                       <span className="text-[10px] text-[#7A745F]">
                         {resident.bitacora && resident.bitacora.length > 0
                           ? `${resident.bitacora.length} nota(s) en historial`
                           : cargandoBitacora
-                          ? 'Consultando base de datos Oracle...'
+                          ? 'Consultando bitácora...'
                           : 'Sin notas registradas'}
                       </span>
                     </div>
@@ -632,7 +632,7 @@ export const ResidentDetailModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setTabActiva('bitacora')}
-                    className="text-xs font-bold text-[#274A3F] hover:text-[#182F28] flex items-center gap-1 hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#068591] hover:text-[#075158] flex items-center gap-1 hover:underline cursor-pointer"
                   >
                     <span>Ver Historial Completo</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -640,17 +640,17 @@ export const ResidentDetailModal: React.FC = () => {
                 </div>
 
                 {cargandoBitacora ? (
-                  <div className="p-3 bg-[#F7F6F2] rounded-xl text-center text-xs text-[#7A745F] flex items-center justify-center gap-2">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#274A3F]" />
-                    <span>Cargando bitácora desde base de datos Oracle...</span>
+                  <div className="p-3 bg-[#F7F7F8] rounded-xl text-center text-xs text-[#7A745F] flex items-center justify-center gap-2">
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#068591]" />
+                    <span>Cargando bitácora...</span>
                   </div>
                 ) : resident.bitacora && resident.bitacora.length > 0 ? (
-                  <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]/60 text-xs">
+                  <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]/60 text-xs">
                     <div className="flex items-center justify-between text-[11px] text-[#7A745F] mb-1">
-                      <span className="font-bold text-[#182F28]">{resident.bitacora[0].categoria || 'Rutina'}</span>
+                      <span className="font-bold text-[#075158]">{resident.bitacora[0].categoria || 'Rutina'}</span>
                       <span className="font-mono">{resident.bitacora[0].fecha} • {resident.bitacora[0].hora}</span>
                     </div>
-                    <p className="text-[#26241F] line-clamp-2 italic font-serif">
+                    <p className="text-[#292A24] line-clamp-2 italic font-serif">
                       "{resident.bitacora[0].contenido}"
                     </p>
                   </div>
@@ -670,11 +670,11 @@ export const ResidentDetailModal: React.FC = () => {
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#274A3F] text-[#DCB87F] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[#068591] text-[#DCB87F] flex items-center justify-center">
                     <BookOpen className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-serif font-bold text-sm text-[#182F28]">
+                    <h4 className="font-serif font-bold text-sm text-[#075158]">
                       Bitácora y Novedades del Residente
                     </h4>
                     <p className="text-[11px] text-[#7A745F]">
@@ -695,28 +695,28 @@ export const ResidentDetailModal: React.FC = () => {
                         setCargandoBitacora(false);
                       }
                     }}
-                    className="p-1.5 hover:bg-[#EAE7DC] text-[#274A3F] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                    title="Recargar bitácora desde la base de datos Oracle"
+                    className="p-1.5 hover:bg-[#EAE7DC] text-[#068591] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                    title="Recargar bitácora"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${cargandoBitacora ? 'animate-spin' : ''}`} />
                   </button>
-                  <span className="text-xs text-[#274A3F] font-mono font-bold bg-[#EAE7DC] px-2.5 py-1 rounded-full border border-[#DEDBD1]">
+                  <span className="text-xs text-[#068591] font-mono font-bold bg-[#EAE7DC] px-2.5 py-1 rounded-full border border-[#DEDBD1]">
                     {resident.bitacora?.length || 0} nota(s)
                   </span>
                 </div>
               </div>
 
               {/* Formulario rápido para nueva nota */}
-              <div className="p-3.5 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] space-y-2.5">
+              <div className="p-3.5 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#182F28] flex items-center gap-1.5">
-                    <Plus className="w-3.5 h-3.5 text-[#274A3F]" />
+                  <span className="text-xs font-bold text-[#075158] flex items-center gap-1.5">
+                    <Plus className="w-3.5 h-3.5 text-[#068591]" />
                     <span>Agregar Nota a la Bitácora</span>
                   </span>
                   <select
                     value={categoriaNuevaNota}
                     onChange={(e) => setCategoriaNuevaNota(e.target.value)}
-                    className="text-xs px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-[#182F28]"
+                    className="text-xs px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-[#075158]"
                   >
                     <option value="Rutina">Rutina / General</option>
                     <option value="Comportamiento">Comportamiento</option>
@@ -732,7 +732,7 @@ export const ResidentDetailModal: React.FC = () => {
                     placeholder="Escriba una observación o novedad asistencial..."
                     value={textoNuevaNota}
                     onChange={(e) => setTextoNuevaNota(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#B3803F]"
+                    className="flex-1 px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
                   />
                   <button
                     type="button"
@@ -745,7 +745,7 @@ export const ResidentDetailModal: React.FC = () => {
                       });
                       setTextoNuevaNota('');
                     }}
-                    className="px-4 py-2 bg-[#182F28] hover:bg-[#274A3F] text-white font-bold text-xs rounded-xl transition-colors disabled:opacity-50 cursor-pointer shrink-0 self-end"
+                    className="px-4 py-2 bg-[#075158] hover:bg-[#068591] text-white font-bold text-xs rounded-xl transition-colors disabled:opacity-50 cursor-pointer shrink-0 self-end"
                   >
                     Guardar
                   </button>
@@ -753,7 +753,7 @@ export const ResidentDetailModal: React.FC = () => {
               </div>
 
               {/* Barra de Filtros de Bitácora */}
-              <div className="p-3.5 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] space-y-3">
+              <div className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
                     <div className="relative flex-1 min-w-[160px]">
@@ -763,7 +763,7 @@ export const ResidentDetailModal: React.FC = () => {
                         placeholder="Buscar en la bitácora..."
                         value={busquedaBitacora}
                         onChange={(e) => setBusquedaBitacora(e.target.value)}
-                        className="w-full pl-8 pr-6 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                        className="w-full pl-8 pr-6 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                       />
                       {busquedaBitacora && (
                         <button
@@ -779,7 +779,7 @@ export const ResidentDetailModal: React.FC = () => {
                     <select
                       value={filtroCategoriaBitacora}
                       onChange={(e) => setFiltroCategoriaBitacora(e.target.value)}
-                      className="px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs font-semibold text-[#26241F] focus:outline-none"
+                      className="px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs font-semibold text-[#292A24] focus:outline-none"
                     >
                       <option value="TODAS">Todas las Categorías</option>
                       <option value="Incidente / Evento Adverso">⚠️ Incidentes / Eventos Adversos</option>
@@ -800,13 +800,13 @@ export const ResidentDetailModal: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#DEDBD1]/60 text-xs">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-1.5">
-                      <CalendarDays className="w-3.5 h-3.5 text-[#274A3F]" />
+                      <CalendarDays className="w-3.5 h-3.5 text-[#068591]" />
                       <span className="font-mono text-[11px] text-[#7A745F] font-bold">DESDE:</span>
                       <input
                         type="date"
                         value={fechaDesdeBitacora}
                         onChange={(e) => setFechaDesdeBitacora(e.target.value)}
-                        className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#182F28] focus:outline-none"
+                        className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
                       />
                     </div>
 
@@ -816,17 +816,17 @@ export const ResidentDetailModal: React.FC = () => {
                         type="date"
                         value={fechaHastaBitacora}
                         onChange={(e) => setFechaHastaBitacora(e.target.value)}
-                        className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#182F28] focus:outline-none"
+                        className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
                       />
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-[#B3803F]" />
+                      <Users className="w-3.5 h-3.5 text-[#C68A3D]" />
                       <span className="font-mono text-[11px] text-[#7A745F] font-bold">AUTOR:</span>
                       <select
                         value={filtroAutorBitacora}
                         onChange={(e) => setFiltroAutorBitacora(e.target.value)}
-                        className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs font-semibold text-[#26241F] focus:outline-none max-w-[180px] truncate"
+                        className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs font-semibold text-[#292A24] focus:outline-none max-w-[180px] truncate"
                       >
                         <option value="TODOS">Todos los Autores</option>
                         {autoresBitacoraModal.map((autor, idx) => (
@@ -868,19 +868,19 @@ export const ResidentDetailModal: React.FC = () => {
                         key={item.id || idx}
                         className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
                           esRegistroAdmision
-                            ? 'bg-[#F2F8F5] border-[#274A3F]/40 shadow-xs'
+                            ? 'bg-[#F2F8F5] border-[#068591]/40 shadow-xs'
                             : esCambioEstado
                             ? 'bg-[#FEF9F2] border-amber-300/80 shadow-xs'
                             : datosIncidente
                             ? 'bg-[#FFF8F7] border-[#F5C2BC] shadow-xs'
-                            : 'bg-white border-[#DEDBD1] hover:border-[#B3803F]/50 shadow-2xs'
+                            : 'bg-white border-[#DEDBD1] hover:border-[#C68A3D]/50 shadow-2xs'
                         }`}
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-2">
                             <div className="flex items-center gap-2 flex-wrap">
                               {esRegistroAdmision ? (
-                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#182F28] text-[#DCB87F] border border-[#DCB87F]/40 flex items-center gap-1 shadow-2xs">
+                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#075158] text-[#DCB87F] border border-[#DCB87F]/40 flex items-center gap-1 shadow-2xs">
                                   <span>⭐</span>
                                   <span>Registro Inicial</span>
                                 </span>
@@ -900,27 +900,27 @@ export const ResidentDetailModal: React.FC = () => {
                                   </span>
                                 </div>
                               ) : (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#274A3F] border border-[#DEDBD1]">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
                                   {item.categoria || 'Rutina'}
                                 </span>
                               )}
                               <span className="text-xs text-[#7A745F] font-mono flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-[#274A3F]" />
+                                <Calendar className="w-3 h-3 text-[#068591]" />
                                 <span>{item.fecha}</span>
                                 <span>•</span>
-                                <Clock className="w-3 h-3 text-[#274A3F]" />
+                                <Clock className="w-3 h-3 text-[#068591]" />
                                 <span>{item.hora}</span>
                               </span>
                             </div>
                           </div>
 
-                          <p className="text-xs text-[#182F28] leading-relaxed whitespace-pre-wrap pl-1">
+                          <p className="text-xs text-[#075158] leading-relaxed whitespace-pre-wrap pl-1">
                             {item.contenido}
                           </p>
                         </div>
 
                         <div className="mt-3 pt-2 border-t border-[#DEDBD1]/60 text-[11px] text-[#7A745F]">
-                          Por: <strong className="text-[#182F28]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
+                          Por: <strong className="text-[#075158]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
                         </div>
                       </div>
                     );
@@ -940,18 +940,18 @@ export const ResidentDetailModal: React.FC = () => {
                         key={item.id || idx}
                         className={`p-3.5 rounded-xl border transition-all ${
                           esRegistroAdmision
-                            ? 'bg-[#F2F8F5] border-[#274A3F]/40 shadow-xs'
+                            ? 'bg-[#F2F8F5] border-[#068591]/40 shadow-xs'
                             : esCambioEstado
                             ? 'bg-[#FEF9F2] border-amber-300/80 shadow-xs'
                             : datosIncidente
                             ? 'bg-[#FFF8F7] border-[#F5C2BC] shadow-xs'
-                            : 'bg-white border-[#DEDBD1] hover:border-[#B3803F]/50 shadow-2xs'
+                            : 'bg-white border-[#DEDBD1] hover:border-[#C68A3D]/50 shadow-2xs'
                         }`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
                           <div className="flex items-center gap-2 flex-wrap">
                             {esRegistroAdmision ? (
-                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#182F28] text-[#DCB87F] border border-[#DCB87F]/40 flex items-center gap-1 shadow-2xs">
+                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#075158] text-[#DCB87F] border border-[#DCB87F]/40 flex items-center gap-1 shadow-2xs">
                                 <span>⭐</span>
                                 <span>Registro Inicial</span>
                               </span>
@@ -971,25 +971,25 @@ export const ResidentDetailModal: React.FC = () => {
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#274A3F] border border-[#DEDBD1]">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
                                 {item.categoria || 'Rutina'}
                               </span>
                             )}
                             <span className="text-xs text-[#7A745F] font-mono flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-[#274A3F]" />
+                              <Calendar className="w-3 h-3 text-[#068591]" />
                               <span>{item.fecha}</span>
                               <span>•</span>
-                              <Clock className="w-3 h-3 text-[#274A3F]" />
+                              <Clock className="w-3 h-3 text-[#068591]" />
                               <span>{item.hora}</span>
                             </span>
                           </div>
 
                           <span className="text-[11px] text-[#7A745F]">
-                            Por: <strong className="text-[#182F28]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
+                            Por: <strong className="text-[#075158]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
                           </span>
                         </div>
 
-                        <p className="text-xs text-[#182F28] leading-relaxed whitespace-pre-wrap pl-1">
+                        <p className="text-xs text-[#075158] leading-relaxed whitespace-pre-wrap pl-1">
                           {item.contenido}
                         </p>
                       </div>
@@ -1004,7 +1004,7 @@ export const ResidentDetailModal: React.FC = () => {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#182F28] text-white border-b border-[#274A3F]">
+                        <tr className="bg-[#075158] text-white border-b border-[#068591]">
                           <th className="py-2.5 px-3 font-semibold uppercase tracking-wider text-[11px] whitespace-nowrap">
                             Fecha & Hora
                           </th>
@@ -1025,14 +1025,14 @@ export const ResidentDetailModal: React.FC = () => {
                           const esCambioEstado = item.contenido.includes('[CAMBIO DE ESTADO]');
                           const datosIncidente = extraerDatosIncidente(item);
                           return (
-                            <tr key={item.id || idx} className="hover:bg-[#F7F6F2]/70 transition-colors">
+                            <tr key={item.id || idx} className="hover:bg-[#F7F7F8]/70 transition-colors">
                               <td className="py-2.5 px-3 font-mono text-[#5C6058] whitespace-nowrap">
                                 <div>{item.fecha}</div>
                                 <div className="text-[10px] text-[#7A745F]">{item.hora}</div>
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap">
                                 {esRegistroAdmision ? (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#182F28] text-[#DCB87F]">
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#075158] text-[#DCB87F]">
                                     ⭐ Admisión
                                   </span>
                                 ) : esCambioEstado ? (
@@ -1050,15 +1050,15 @@ export const ResidentDetailModal: React.FC = () => {
                                     </span>
                                   </div>
                                 ) : (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#274A3F] border border-[#DEDBD1]">
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
                                     {item.categoria || 'Rutina'}
                                   </span>
                                 )}
                               </td>
-                              <td className="py-2.5 px-3 font-bold text-[#182F28] whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-bold text-[#075158] whitespace-nowrap">
                                 {item.nombreUsuario || item.nombreEmpleado || 'Administrador'}
                               </td>
-                              <td className="py-2.5 px-4 text-[#182F28] font-serif leading-relaxed max-w-[340px]">
+                              <td className="py-2.5 px-4 text-[#075158] font-serif leading-relaxed max-w-[340px]">
                                 {item.contenido}
                               </td>
                             </tr>
@@ -1072,7 +1072,7 @@ export const ResidentDetailModal: React.FC = () => {
 
               {/* Estado vacío si no hay notas */}
               {notasFiltradasModal.length === 0 && (
-                <div className="p-8 bg-[#F7F6F2] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
                   {hayFiltrosActivosModal
                     ? 'No hay anotaciones con los filtros aplicados (fechas, categoría o autor).'
                     : 'No hay anotaciones registradas en la bitácora aún.'}
@@ -1103,7 +1103,7 @@ export const ResidentDetailModal: React.FC = () => {
                     <Pill className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-serif font-bold text-sm text-[#182F28]">
+                    <h4 className="font-serif font-bold text-sm text-[#075158]">
                       Farmacoterapia & Medicamentos Prescritos
                     </h4>
                     <p className="text-[11px] text-[#7A745F]">
@@ -1121,18 +1121,18 @@ export const ResidentDetailModal: React.FC = () => {
                   {selectedResidente.medicamentos.map((med, idx) => (
                     <div
                       key={med.id || idx}
-                      className="p-3.5 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] flex flex-col justify-between space-y-2 hover:border-[#1E7A4C]/50 transition-colors shadow-2xs"
+                      className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex flex-col justify-between space-y-2 hover:border-[#1E7A4C]/50 transition-colors shadow-2xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="text-sm font-bold text-[#182F28] block">
+                          <span className="text-sm font-bold text-[#075158] block">
                             {med.medicamento}
                           </span>
                           <span className="text-xs text-[#7A4F9E] font-semibold">
                             Cantidad / Dosis: {med.cantidad}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white border border-[#DEDBD1] text-[#182F28] font-bold">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white border border-[#DEDBD1] text-[#075158] font-bold">
                           Rx #{idx + 1}
                         </span>
                       </div>
@@ -1140,13 +1140,13 @@ export const ResidentDetailModal: React.FC = () => {
                       <div className="pt-2 border-t border-[#DEDBD1]/60 text-xs text-[#5C6058] space-y-1">
                         <div className="flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-[#068591]" />
-                          <span>Frecuencia: <strong className="text-[#182F28]">{med.frecuencia}</strong></span>
+                          <span>Frecuencia: <strong className="text-[#075158]">{med.frecuencia}</strong></span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-[#B3803F]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#C68A3D]" />
                           <span>
                             Hasta:{' '}
-                            <strong className="text-[#182F28]">
+                            <strong className="text-[#075158]">
                               {med.fechaFin ? med.fechaFin : 'Tratamiento Continuo'}
                             </strong>
                           </span>
@@ -1161,7 +1161,7 @@ export const ResidentDetailModal: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <div className="p-8 bg-[#F7F6F2] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
                   No tiene medicamentos prescritos actualmente.
                 </div>
               )}
@@ -1175,11 +1175,11 @@ export const ResidentDetailModal: React.FC = () => {
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#FEF7EE] text-[#B3803F] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[#FEF7EE] text-[#C68A3D] flex items-center justify-center">
                     <HeartHandshake className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-serif font-bold text-sm text-[#182F28]">
+                    <h4 className="font-serif font-bold text-sm text-[#075158]">
                       Familiares & Acudientes Responsables
                     </h4>
                     <p className="text-[11px] text-[#7A745F]">
@@ -1197,11 +1197,11 @@ export const ResidentDetailModal: React.FC = () => {
                   {acudientesActualizados.map((acu) => (
                     <div
                       key={acu.id}
-                      className="p-4 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-4 shadow-2xs hover:border-[#DCB87F] transition-colors"
+                      className="p-4 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-4 shadow-2xs hover:border-[#DCB87F] transition-colors"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-[#182F28]">{acu.nombreCompleto}</span>
+                          <span className="text-sm font-bold text-[#075158]">{acu.nombreCompleto}</span>
                           <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#DCB87F]/30 text-[#694819] font-semibold">
                             {acu.parentesco}
                           </span>
@@ -1249,7 +1249,7 @@ export const ResidentDetailModal: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <div className="p-8 bg-[#F7F6F2] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
                   No tiene acudientes registrados. Puedes vincular uno desde la sección de Familiares.
                 </div>
               )}
@@ -1263,11 +1263,11 @@ export const ResidentDetailModal: React.FC = () => {
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3 flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#FEF7EE] text-[#B3803F] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[#FEF7EE] text-[#C68A3D] flex items-center justify-center">
                     <Package className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-serif font-bold text-sm text-[#182F28]">
+                    <h4 className="font-serif font-bold text-sm text-[#075158]">
                       Dotación & Artículos Entregados al Residente
                     </h4>
                     <p className="text-[11px] text-[#7A745F]">
@@ -1284,7 +1284,7 @@ export const ResidentDetailModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setMostrarModalImprimir(true)}
-                      className="flex items-center gap-1.5 px-3 py-1 bg-[#182F28] hover:bg-[#274A3F] text-[#DCB87F] text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-2xs border border-[#DCB87F]/40"
+                      className="flex items-center gap-1.5 px-3 py-1 bg-[#075158] hover:bg-[#068591] text-[#DCB87F] text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-2xs border border-[#DCB87F]/40"
                       title="Imprimir solicitud de dotación pendiente en PDF o compartir por WhatsApp/Correo"
                     >
                       <Printer className="w-3.5 h-3.5 text-[#DCB87F]" />
@@ -1294,16 +1294,16 @@ export const ResidentDetailModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => abrirSolicitarDotacion(selectedResidente)}
-                    className="flex items-center gap-1.5 px-3 py-1 bg-[#DCB87F] hover:bg-[#c9a56c] text-[#182F28] text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-2xs"
+                    className="flex items-center gap-1.5 px-3 py-1 bg-[#DCB87F] hover:bg-[#c9a56c] text-[#075158] text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-2xs"
                     title="Ingresar requerimiento o solicitud de dotación para este residente"
                   >
-                    <ClipboardList className="w-3.5 h-3.5 text-[#182F28]" />
+                    <ClipboardList className="w-3.5 h-3.5 text-[#075158]" />
                     <span>Solicitar Dotación</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setMostrarFormAgregarDotacion(!mostrarFormAgregarDotacion)}
-                    className="flex items-center gap-1 px-2.5 py-1 bg-[#182F28] hover:bg-[#274A3F] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-1 bg-[#075158] hover:bg-[#068591] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Entregar Artículo</span>
@@ -1313,8 +1313,8 @@ export const ResidentDetailModal: React.FC = () => {
 
               {/* Formulario rápido para agregar artículo adicional */}
               {mostrarFormAgregarDotacion && (
-                <div className="p-4 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] space-y-3 animate-in fade-in duration-150">
-                  <span className="text-xs font-bold text-[#182F28] uppercase font-mono block">
+                <div className="p-4 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] space-y-3 animate-in fade-in duration-150">
+                  <span className="text-xs font-bold text-[#075158] uppercase font-mono block">
                     Registrar Entrega de Artículo Adicional
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -1325,7 +1325,7 @@ export const ResidentDetailModal: React.FC = () => {
                         placeholder="Ej. Cobija extra, Paquete de toallas"
                         value={nuevoArticuloDotacion.nombre}
                         onChange={(e) => setNuevoArticuloDotacion({ ...nuevoArticuloDotacion, nombre: e.target.value })}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#182F28] focus:outline-none focus:border-[#182F28]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
                       />
                     </div>
                     <div>
@@ -1333,7 +1333,7 @@ export const ResidentDetailModal: React.FC = () => {
                       <select
                         value={nuevoArticuloDotacion.categoria}
                         onChange={(e) => setNuevoArticuloDotacion({ ...nuevoArticuloDotacion, categoria: e.target.value })}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#182F28] focus:outline-none focus:border-[#182F28]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
                       >
                         <option value="Lencería y Ropa de Cama">Lencería</option>
                         <option value="Aseo y Cuidado Personal">Aseo Personal</option>
@@ -1350,7 +1350,7 @@ export const ResidentDetailModal: React.FC = () => {
                           const val = e.target.value === '' ? null : parseInt(e.target.value);
                           setNuevoArticuloDotacion({ ...nuevoArticuloDotacion, frecuenciaMeses: val });
                         }}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#182F28] focus:outline-none focus:border-[#182F28]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
                       >
                         <option value="">Única vez</option>
                         <option value="6">6 meses</option>
@@ -1391,7 +1391,7 @@ export const ResidentDetailModal: React.FC = () => {
                         });
                         setMostrarFormAgregarDotacion(false);
                       }}
-                      className="px-4 py-1.5 bg-[#182F28] hover:bg-[#274A3F] text-white text-xs font-bold rounded-lg cursor-pointer"
+                      className="px-4 py-1.5 bg-[#075158] hover:bg-[#068591] text-white text-xs font-bold rounded-lg cursor-pointer"
                     >
                       Guardar y Entregar
                     </button>
@@ -1410,7 +1410,7 @@ export const ResidentDetailModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setItemParaRecambio(null)}
-                      className="text-xs text-[#9A5B12] hover:text-[#182F28] font-bold cursor-pointer"
+                      className="text-xs text-[#9A5B12] hover:text-[#075158] font-bold cursor-pointer"
                     >
                       ✕ Cerrar
                     </button>
@@ -1424,7 +1424,7 @@ export const ResidentDetailModal: React.FC = () => {
                         value={motivoRecambio}
                         onChange={(e) => setMotivoRecambio(e.target.value)}
                         placeholder="Ej. Cumplimiento de ciclo anual (12 meses)"
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#182F28]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#075158]"
                       />
                     </div>
                     <div>
@@ -1432,7 +1432,7 @@ export const ResidentDetailModal: React.FC = () => {
                       <select
                         value={condicionNuevo}
                         onChange={(e) => setCondicionNuevo(e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#182F28]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#075158]"
                       >
                         <option value="Nuevo de paquete">Nuevo de paquete</option>
                         <option value="Excelente estado (Lavandería)">Excelente estado (Lavandería)</option>
@@ -1448,7 +1448,7 @@ export const ResidentDetailModal: React.FC = () => {
                       value={observacionesRecambio}
                       onChange={(e) => setObservacionesRecambio(e.target.value)}
                       placeholder="Ej. Se retira juego de sábanas anterior deteriorado y se entrega juego nuevo color beige."
-                      className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#182F28]"
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#075158]"
                     />
                   </div>
 
@@ -1476,7 +1476,7 @@ export const ResidentDetailModal: React.FC = () => {
                           setMotivoRecambio('Cumplimiento de ciclo de recambio programado');
                           setObservacionesRecambio('');
                         }}
-                        className="px-4 py-1.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white text-xs font-bold rounded-lg cursor-pointer"
+                        className="px-4 py-1.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white text-xs font-bold rounded-lg cursor-pointer"
                       >
                         Confirmar y Renovar Ciclo
                       </button>
@@ -1495,18 +1495,18 @@ export const ResidentDetailModal: React.FC = () => {
                     return (
                       <div
                         key={dot.id}
-                        className="p-3.5 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] space-y-2.5 shadow-2xs"
+                        className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] space-y-2.5 shadow-2xs"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-sm font-bold text-[#182F28]">
+                              <span className="text-sm font-bold text-[#075158]">
                                 {dot.nombreElemento}
                               </span>
                               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#DCB87F]/30 text-[#694819]">
                                 {dot.categoria}
                               </span>
-                              <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white border border-[#DEDBD1] text-[#182F28] font-bold">
+                              <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white border border-[#DEDBD1] text-[#075158] font-bold">
                                 {dot.cantidad} unidad(es)
                               </span>
                               {dot.estadoElemento === 'Solicitado' && (
@@ -1521,12 +1521,12 @@ export const ResidentDetailModal: React.FC = () => {
                                 <div className="flex items-center gap-3 flex-wrap">
                                   {dot.fechaSolicitud && (
                                     <span>
-                                      Fecha Solicitud: <strong className="text-[#182F28]">{dot.fechaSolicitud}</strong>
+                                      Fecha Solicitud: <strong className="text-[#075158]">{dot.fechaSolicitud}</strong>
                                     </span>
                                   )}
                                   {dot.fechaRequerida && (
                                     <span>
-                                      Requerido para: <strong className="text-[#182F28]">{dot.fechaRequerida}</strong>
+                                      Requerido para: <strong className="text-[#075158]">{dot.fechaRequerida}</strong>
                                     </span>
                                   )}
                                   {dot.condicionEntrega && (
@@ -1544,18 +1544,18 @@ export const ResidentDetailModal: React.FC = () => {
                             ) : (
                               <div className="flex items-center gap-4 text-xs text-[#5C6058] mt-1.5 flex-wrap">
                                 <span>
-                                  Entrega inicial: <strong className="text-[#182F28]">{dot.fechaEntrega}</strong>
+                                  Entrega inicial: <strong className="text-[#075158]">{dot.fechaEntrega}</strong>
                                 </span>
                                 {dot.frecuenciaCambioMeses ? (
                                   <span>
-                                    Ciclo de reposición: <strong className="text-[#182F28]">{dot.frecuenciaCambioMeses} meses</strong>
+                                    Ciclo de reposición: <strong className="text-[#075158]">{dot.frecuenciaCambioMeses} meses</strong>
                                   </span>
                                 ) : (
                                   <span>Entrega única</span>
                                 )}
                                 {dot.fechaUltimoCambio && dot.fechaUltimoCambio !== dot.fechaEntrega && (
                                   <span>
-                                    Último recambio: <strong className="text-[#182F28]">{dot.fechaUltimoCambio}</strong>
+                                    Último recambio: <strong className="text-[#075158]">{dot.fechaUltimoCambio}</strong>
                                   </span>
                                 )}
                               </div>
@@ -1573,7 +1573,7 @@ export const ResidentDetailModal: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => entregarDotacionSolicitada(dot.id)}
-                                  className="flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-[#182F28] hover:bg-[#274A3F] text-white transition-all cursor-pointer shadow-2xs"
+                                  className="flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-[#075158] hover:bg-[#068591] text-white transition-all cursor-pointer shadow-2xs"
                                   title="Confirmar recepción física y entrega al residente"
                                 >
                                   <CheckCircle2 className="w-3.5 h-3.5 text-[#DCB87F]" />
@@ -1621,10 +1621,10 @@ export const ResidentDetailModal: React.FC = () => {
                                           : 'Recambio periódico programado'
                                       );
                                     }}
-                                    className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-[#DEDBD1] hover:border-[#182F28] text-[#182F28] hover:bg-[#182F28] hover:text-white transition-all cursor-pointer shadow-2xs"
+                                    className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-[#DEDBD1] hover:border-[#075158] text-[#075158] hover:bg-[#075158] hover:text-white transition-all cursor-pointer shadow-2xs"
                                     title="Registrar nuevo recambio físico y resetear ciclo"
                                   >
-                                    <RotateCcw className="w-3 h-3 text-[#B3803F]" />
+                                    <RotateCcw className="w-3 h-3 text-[#C68A3D]" />
                                     <span>Registrar Recambio</span>
                                   </button>
                                 )}
@@ -1636,7 +1636,7 @@ export const ResidentDetailModal: React.FC = () => {
                         {/* Historial de recambios previos si existen */}
                         {dot.historial && dot.historial.length > 0 && (
                           <div className="pt-2 border-t border-[#DEDBD1]/60 text-[11px] text-[#7A745F]">
-                            <span className="font-bold text-[#182F28] block mb-1">
+                            <span className="font-bold text-[#075158] block mb-1">
                               📋 Historial de Recambios ({dot.historial.length}):
                             </span>
                             <div className="space-y-1 pl-2 border-l-2 border-[#DCB87F]">
@@ -1656,7 +1656,7 @@ export const ResidentDetailModal: React.FC = () => {
                   })}
                 </div>
               ) : (
-                <div className="p-8 bg-[#F7F6F2] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
                   No tiene elementos de dotación asignados todavía. Utilice el botón "Entregar Artículo" para asignarle sábanas, cobijas o toallas.
                 </div>
               )}
@@ -1670,19 +1670,19 @@ export const ResidentDetailModal: React.FC = () => {
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#EAE7DC] text-[#274A3F] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[#EAE7DC] text-[#068591] flex items-center justify-center">
                     <Paperclip className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-serif font-bold text-sm text-[#182F28]">
+                    <h4 className="font-serif font-bold text-sm text-[#075158]">
                       Documentos & Archivos Adjuntos
                     </h4>
                     <p className="text-[11px] text-[#7A745F]">
-                      Expediente digital alojado en Google Drive y Oracle SMY_ARCHIVOS
+                      Expediente digital alojado en la nube institucional
                     </p>
                   </div>
                 </div>
-                <span className="text-xs text-[#274A3F] font-mono font-bold bg-[#274A3F]/15 px-2.5 py-1 rounded-full">
+                <span className="text-xs text-[#068591] font-mono font-bold bg-[#068591]/15 px-2.5 py-1 rounded-full">
                   {selectedResidente.archivosAdjuntos?.length || 0} archivo(s)
                 </span>
               </div>
@@ -1697,14 +1697,7 @@ export const ResidentDetailModal: React.FC = () => {
                     const nombreFichero = arch.nombreAlmacenado || arch.nombreArchivo;
 
                     const rutaOficialCalculada = `Samanya/${sedeNombre}/Residentes/${sujetoFolder}/Documentos/${nombreFichero}`;
-                    let rutaOficial = arch.rutaRelativa || rutaOficialCalculada;
-                    if (sedeNombre === 'Sede Campestre La Calera') {
-                      rutaOficial = rutaOficial.replace('Sede Campestre El Nogal', 'Sede Campestre La Calera');
-                    } else if (sedeNombre === 'Sede Central Bogotá') {
-                      rutaOficial = rutaOficial
-                        .replace('Sede Principal Santa Bárbara', 'Sede Central Bogotá')
-                        .replace('Sede Principal Santa Barbara', 'Sede Central Bogotá');
-                    }
+                    const rutaOficial = arch.rutaRelativa || rutaOficialCalculada;
 
                     // URL prioritaria: abrir directamente en Google Drive, con fallback a URL web o ruta oficial
                     let openUrl = arch.driveUrl || (arch.url && arch.url.includes('drive.google.com') ? arch.url : undefined);
@@ -1719,20 +1712,20 @@ export const ResidentDetailModal: React.FC = () => {
                     return (
                       <div
                         key={arch.id || idx}
-                        className="p-3.5 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-3 shadow-2xs hover:border-[#274A3F]/50 transition-colors"
+                        className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-3 shadow-2xs hover:border-[#068591]/50 transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-8 h-8 rounded-lg bg-white border border-[#DEDBD1] flex items-center justify-center shrink-0">
-                            <FileText className="w-4 h-4 text-[#274A3F]" />
+                            <FileText className="w-4 h-4 text-[#068591]" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-xs font-bold text-[#182F28] truncate block max-w-[170px]" title={arch.nombreArchivo}>
+                              <span className="text-xs font-bold text-[#075158] truncate block max-w-[170px]" title={arch.nombreArchivo}>
                                 {arch.nombreArchivo}
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[#274A3F]/10 text-[#274A3F] border border-[#274A3F]/20">
+                              <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[#068591]/10 text-[#068591] border border-[#068591]/20">
                                 {arch.claseArchivo}
                               </span>
                               {arch.tamanoBytes && (
@@ -1747,7 +1740,7 @@ export const ResidentDetailModal: React.FC = () => {
                               </p>
                             )}
                             {/* Ruta oficial del archivo en el sistema */}
-                            <div className="mt-1 flex items-center gap-1 text-[10px] font-mono text-[#274A3F] bg-[#EAE7DC]/70 px-2 py-0.5 rounded border border-[#DEDBD1] truncate max-w-[280px]" title={rutaOficial}>
+                            <div className="mt-1 flex items-center gap-1 text-[10px] font-mono text-[#068591] bg-[#EAE7DC]/70 px-2 py-0.5 rounded border border-[#DEDBD1] truncate max-w-[280px]" title={rutaOficial}>
                               <span className="shrink-0">📁</span>
                               <span className="truncate">{rutaOficial}</span>
                             </div>
@@ -1759,7 +1752,7 @@ export const ResidentDetailModal: React.FC = () => {
                             href={openUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-1.5 bg-white hover:bg-[#ECE7DB] border border-[#DEDBD1] rounded-lg text-[#274A3F] transition-colors flex items-center gap-1 text-[11px] font-bold shadow-2xs"
+                            className="p-1.5 bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-lg text-[#068591] transition-colors flex items-center gap-1 text-[11px] font-bold shadow-2xs"
                             title="Abrir en Google Drive"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -1771,7 +1764,7 @@ export const ResidentDetailModal: React.FC = () => {
                   })}
                 </div>
               ) : (
-                <div className="p-8 bg-[#F7F6F2] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
                   No se adjuntaron documentos durante la admisión del residente.
                 </div>
               )}
@@ -1795,7 +1788,7 @@ export const ResidentDetailModal: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-[#DEDBD1] bg-[#F7F6F2] flex items-center justify-between">
+        <div className="p-4 border-t border-[#DEDBD1] bg-[#F7F7F8] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -1813,7 +1806,7 @@ export const ResidentDetailModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMostrarModalImprimir(true)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[#182F28] hover:bg-[#274A3F] text-[#DCB87F] font-bold rounded-xl text-xs transition-colors cursor-pointer border border-[#DCB87F]/40 shadow-xs"
+                className="flex items-center gap-2 px-4 py-2.5 bg-[#075158] hover:bg-[#068591] text-[#DCB87F] font-bold rounded-xl text-xs transition-colors cursor-pointer border border-[#DCB87F]/40 shadow-xs"
                 title="Generar PDF e imprimir solicitud de dotación pendiente, o enviar por WhatsApp/Correo"
               >
                 <Printer className="w-4 h-4 text-[#DCB87F]" />
@@ -1825,7 +1818,7 @@ export const ResidentDetailModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsResidenteDetailOpen(false)}
-            className="px-5 py-2.5 bg-[#182F28] hover:bg-[#274A3F] text-white font-bold rounded-xl text-sm transition-colors cursor-pointer"
+            className="px-5 py-2.5 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-xl text-sm transition-colors cursor-pointer"
           >
             Cerrar Ficha
           </button>

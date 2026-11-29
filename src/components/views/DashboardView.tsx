@@ -48,7 +48,7 @@ export const DashboardView: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Bienvenida & Resumen Superior */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#182F28] to-[#274A3F] p-6 rounded-3xl text-white shadow-md">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#075158] to-[#068591] p-6 rounded-3xl text-white shadow-md">
         <div>
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#DCB87F]">
             Panel de Dirección • {activeSede.nombre}
@@ -66,7 +66,7 @@ export const DashboardView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsRegisterResidentOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             <span>Admitir Residente</span>
@@ -92,15 +92,15 @@ export const DashboardView: React.FC = () => {
 
       {/* 1.5. Sección Activa de Resultados si se busca desde la cabecera */}
       {searchQuery.trim() && (
-        <div className="bg-[#FAF8F5] border-2 border-[#B3803F] rounded-3xl p-6 shadow-md space-y-4 animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="bg-[#FAF8F5] border-2 border-[#C68A3D] rounded-3xl p-6 shadow-md space-y-4 animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[#DEDBD1] pb-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#B3803F]/15 text-[#B3803F] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-[#C68A3D]/15 text-[#C68A3D] flex items-center justify-center">
                 <Search className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-serif font-bold text-lg text-[#182F28]">
-                  Resultados para: <span className="text-[#B3803F]">"{searchQuery}"</span>
+                <h3 className="font-serif font-bold text-lg text-[#075158]">
+                  Resultados para: <span className="text-[#C68A3D]">"{searchQuery}"</span>
                 </h3>
                 <p className="text-xs text-[#7A745F]">
                   Coincidencias en residentes, habitaciones y personal asistencial de {activeSede.nombre}
@@ -111,7 +111,7 @@ export const DashboardView: React.FC = () => {
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#7A745F] hover:text-[#182F28] bg-white border border-[#DEDBD1] rounded-xl hover:bg-[#F7F6F2] transition-colors cursor-pointer shadow-2xs"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] bg-white border border-[#DEDBD1] rounded-xl hover:bg-[#F7F7F8] transition-colors cursor-pointer shadow-2xs"
             >
               <X className="w-4 h-4" />
               <span>Limpiar búsqueda</span>
@@ -140,7 +140,7 @@ export const DashboardView: React.FC = () => {
             if (matchedRes.length === 0 && matchedWork.length === 0) {
               return (
                 <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-[#DEDBD1] space-y-1">
-                  <p className="font-semibold text-sm text-[#182F28]">
+                  <p className="font-semibold text-sm text-[#075158]">
                     No se encontraron coincidencias para "{searchQuery}"
                   </p>
                   <p className="text-xs text-[#7A745F]">
@@ -159,7 +159,7 @@ export const DashboardView: React.FC = () => {
                       setSelectedResidente(res);
                       setIsResidenteDetailOpen(true);
                     }}
-                    className="p-4 bg-white rounded-2xl border border-[#DEDBD1] hover:border-[#B3803F] shadow-2xs cursor-pointer transition-all flex flex-col justify-between space-y-3 group"
+                    className="p-4 bg-white rounded-2xl border border-[#DEDBD1] hover:border-[#C68A3D] shadow-2xs cursor-pointer transition-all flex flex-col justify-between space-y-3 group"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -173,7 +173,7 @@ export const DashboardView: React.FC = () => {
                           textClass="text-sm"
                         />
                         <div>
-                          <h4 className="font-serif font-bold text-sm text-[#182F28] group-hover:text-[#B3803F] transition-colors">
+                          <h4 className="font-serif font-bold text-sm text-[#075158] group-hover:text-[#C68A3D] transition-colors">
                             {res.nombreCompleto}
                           </h4>
                           <div className="text-xs text-[#7A745F] font-mono">
@@ -187,10 +187,10 @@ export const DashboardView: React.FC = () => {
                     </div>
 
                     <div className="flex items-center justify-between text-xs pt-2 border-t border-[#DEDBD1]/60 text-[#5C6058]">
-                      <span className="font-semibold text-[#182F28]">
+                      <span className="font-semibold text-[#075158]">
                         Hab. {res.habitacion} • Cama {res.cama}
                       </span>
-                      <span className="text-[#B3803F] font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                      <span className="text-[#C68A3D] font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                         Ver Expediente →
                       </span>
                     </div>
@@ -201,7 +201,7 @@ export const DashboardView: React.FC = () => {
                   <div
                     key={w.id}
                     onClick={() => setActiveTab('trabajadores')}
-                    className="p-4 bg-white rounded-2xl border border-[#DEDBD1] hover:border-[#274A3F] shadow-2xs cursor-pointer transition-all flex flex-col justify-between space-y-3 group"
+                    className="p-4 bg-white rounded-2xl border border-[#DEDBD1] hover:border-[#068591] shadow-2xs cursor-pointer transition-all flex flex-col justify-between space-y-3 group"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -212,13 +212,13 @@ export const DashboardView: React.FC = () => {
                             e.currentTarget.onerror = null;
                             e.currentTarget.src = DEFAULT_AVATAR;
                           }}
-                          className="w-11 h-11 rounded-xl object-cover border border-[#274A3F]/20 shrink-0"
+                          className="w-11 h-11 rounded-xl object-cover border border-[#068591]/20 shrink-0"
                         />
                         <div>
-                          <h4 className="font-serif font-bold text-sm text-[#182F28] group-hover:text-[#274A3F] transition-colors">
+                          <h4 className="font-serif font-bold text-sm text-[#075158] group-hover:text-[#068591] transition-colors">
                             {w.nombreCompleto}
                           </h4>
-                          <div className="text-xs text-[#B3803F] font-semibold">{w.cargo}</div>
+                          <div className="text-xs text-[#C68A3D] font-semibold">{w.cargo}</div>
                         </div>
                       </div>
                       <span className="text-[10px] font-bold text-[#075158] bg-[#D9F0F1] px-2 py-0.5 rounded-md">
@@ -227,8 +227,8 @@ export const DashboardView: React.FC = () => {
                     </div>
 
                     <div className="flex items-center justify-between text-xs pt-2 border-t border-[#DEDBD1]/60 text-[#5C6058]">
-                      <span>Área: <strong className="text-[#274A3F]">{w.area}</strong></span>
-                      <span className="text-[#274A3F] font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                      <span>Área: <strong className="text-[#068591]">{w.area}</strong></span>
+                      <span className="text-[#068591] font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                         Ver en Personal →
                       </span>
                     </div>
@@ -245,7 +245,7 @@ export const DashboardView: React.FC = () => {
         {/* KPI 1: Ocupación */}
         <div
           onClick={() => setActiveTab('residentes')}
-          className="admin-card p-5 cursor-pointer hover:border-[#B3803F] group"
+          className="admin-card p-5 cursor-pointer hover:border-[#C68A3D] group"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#5C6058] uppercase font-mono">Ocupación de Camas</span>
@@ -261,13 +261,13 @@ export const DashboardView: React.FC = () => {
               >
                 <Edit3 className="w-3.5 h-3.5" />
               </button>
-              <div className="w-8 h-8 rounded-xl bg-[#274A3F]/10 text-[#274A3F] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#068591]/10 text-[#068591] flex items-center justify-center">
                 <Building2 className="w-4 h-4" />
               </div>
             </div>
           </div>
           <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-3xl font-black text-[#182F28]">
+            <span className="text-3xl font-black text-[#075158]">
               {metrics.porcentajeOcupacion}%
             </span>
             <span className="text-xs text-[#5C6058]">
@@ -276,7 +276,7 @@ export const DashboardView: React.FC = () => {
           </div>
           <div className="w-full h-2 bg-[#F1EDE3] rounded-full overflow-hidden mt-3">
             <div
-              className="h-full bg-[#B3803F] rounded-full"
+              className="h-full bg-[#C68A3D] rounded-full"
               style={{ width: `${metrics.porcentajeOcupacion}%` }}
             />
           </div>
@@ -294,7 +294,7 @@ export const DashboardView: React.FC = () => {
             </div>
           </div>
           <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-3xl font-black text-[#182F28]">
+            <span className="text-3xl font-black text-[#075158]">
               {activeShift ? activeShift.trabajadoresAsignados.length : metrics.personalActivoTurno}
             </span>
             <span className="text-xs font-semibold text-[#1E7A4C] bg-[#DFF3E7] px-2 py-0.5 rounded-md">
@@ -318,7 +318,7 @@ export const DashboardView: React.FC = () => {
             </div>
           </div>
           <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-3xl font-black text-[#182F28]">
+            <span className="text-3xl font-black text-[#075158]">
               {pendingLeaves.length}
             </span>
             <span className="text-xs text-[#5C6058]">por coordinar</span>
@@ -340,7 +340,7 @@ export const DashboardView: React.FC = () => {
             </div>
           </div>
           <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-3xl font-black text-[#182F28]">
+            <span className="text-3xl font-black text-[#075158]">
               {activeIncidents.length}
             </span>
             <span className="text-xs font-semibold text-[#A4453A] bg-[#FBE8E6] px-2 py-0.5 rounded-md">
@@ -362,7 +362,7 @@ export const DashboardView: React.FC = () => {
               <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-3 h-3 rounded-full bg-[#1E7A4C] animate-pulse" />
-                  <h3 className="font-serif font-bold text-base text-[#182F28]">
+                  <h3 className="font-serif font-bold text-base text-[#075158]">
                     {activeShift.nombre}
                   </h3>
                 </div>
@@ -373,7 +373,7 @@ export const DashboardView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('turnos')}
-                    className="text-xs font-bold text-[#B3803F] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[#C68A3D] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Gestionar Turnos</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -404,7 +404,7 @@ export const DashboardView: React.FC = () => {
                     return (
                       <div
                         key={worker.idTrabajador}
-                        className="flex items-center justify-between p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]"
+                        className="flex items-center justify-between p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]"
                       >
                         <div className="flex items-center gap-3">
                           <img
@@ -414,11 +414,11 @@ export const DashboardView: React.FC = () => {
                               e.currentTarget.onerror = null;
                               e.currentTarget.src = DEFAULT_AVATAR;
                             }}
-                            className="w-10 h-10 rounded-full object-cover border border-[#274A3F]/20"
+                            className="w-10 h-10 rounded-full object-cover border border-[#068591]/20"
                           />
                           <div>
-                            <div className="text-sm font-bold text-[#182F28]">{nombre}</div>
-                            <div className="text-xs text-[#5C6058]">{cargo} • <span className="text-[#274A3F] font-semibold">{area}</span></div>
+                            <div className="text-sm font-bold text-[#075158]">{nombre}</div>
+                            <div className="text-xs text-[#5C6058]">{cargo} • <span className="text-[#068591] font-semibold">{area}</span></div>
                           </div>
                         </div>
                         <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#DEDBD1] text-[#1E7A4C]">
@@ -433,11 +433,11 @@ export const DashboardView: React.FC = () => {
           ) : (
             <div className="p-8 text-center space-y-2">
               <Clock className="w-8 h-8 text-[#7A745F] mx-auto opacity-40" />
-              <h4 className="font-serif font-bold text-sm text-[#182F28]">
+              <h4 className="font-serif font-bold text-sm text-[#075158]">
                 Sin turnos activos asignados
               </h4>
               <p className="text-xs text-[#7A745F]">
-                No hay cuadrantes activos configurados para esta sede en la base de datos Oracle.
+                No hay cuadrantes activos configurados para esta sede.
               </p>
             </div>
           )}
@@ -446,13 +446,13 @@ export const DashboardView: React.FC = () => {
         {/* Columna Derecha: Alertas Clínicas y Novedades */}
         <div className="admin-card p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
-            <h3 className="font-serif font-bold text-base text-[#182F28]">
+            <h3 className="font-serif font-bold text-base text-[#075158]">
               Alertas Clínicas Recientes
             </h3>
             <button
               type="button"
               onClick={() => setActiveTab('clinico')}
-              className="text-xs font-bold text-[#B3803F] hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#C68A3D] hover:underline cursor-pointer"
             >
               Ver todas
             </button>
@@ -473,7 +473,7 @@ export const DashboardView: React.FC = () => {
                     {inc.fechaHora}
                   </span>
                 </div>
-                <p className="text-xs font-semibold text-[#182F28]">
+                <p className="text-xs font-semibold text-[#075158]">
                   {inc.nombreResidente}
                 </p>
                 <p className="text-[11px] text-[#5C6058] line-clamp-2">

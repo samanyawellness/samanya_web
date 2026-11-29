@@ -111,9 +111,9 @@ export const AdminHeader: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsSedeDropdownOpen(!isSedeDropdownOpen)}
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#F7F6F2] hover:bg-[#ECE7DB] text-[#182F28] font-semibold text-sm transition-all border border-[#DEDBD1] cursor-pointer"
+          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] font-semibold text-sm transition-all border border-[#DEDBD1] cursor-pointer"
         >
-          <Building2 className="w-4 h-4 text-[#B3803F]" />
+          <Building2 className="w-4 h-4 text-[#C68A3D]" />
           <span className="font-serif font-bold text-sm truncate max-w-[200px] md:max-w-xs">
             {activeSede.nombre}
           </span>
@@ -133,8 +133,8 @@ export const AdminHeader: React.FC = () => {
                   setActiveSedeId(sede.id);
                   setIsSedeDropdownOpen(false);
                 }}
-                className={`w-full text-left px-4 py-2.5 flex items-center justify-between hover:bg-[#F7F6F2] transition-colors cursor-pointer ${
-                  sede.id === activeSedeId ? 'bg-[#F7F6F2] font-bold text-[#182F28]' : 'text-[#4B4636]'
+                className={`w-full text-left px-4 py-2.5 flex items-center justify-between hover:bg-[#F7F7F8] transition-colors cursor-pointer ${
+                  sede.id === activeSedeId ? 'bg-[#F7F7F8] font-bold text-[#075158]' : 'text-[#4B4636]'
                 }`}
               >
                 <div>
@@ -177,7 +177,7 @@ export const AdminHeader: React.FC = () => {
               setSearchQuery(e.target.value);
               setIsSearchFocused(true);
             }}
-            className="w-full pl-10 pr-10 py-2 rounded-xl bg-[#F7F6F2] border border-[#DEDBD1] text-sm text-[#26241F] placeholder:text-[#9A917A] focus:outline-none focus:border-[#B3803F] focus:bg-white transition-all shadow-2xs"
+            className="w-full pl-10 pr-10 py-2 rounded-xl bg-[#F7F7F8] border border-[#DEDBD1] text-sm text-[#292A24] placeholder:text-[#9A917A] focus:outline-none focus:border-[#C68A3D] focus:bg-white transition-all shadow-2xs"
           />
           {searchQuery && (
             <button
@@ -186,7 +186,7 @@ export const AdminHeader: React.FC = () => {
                 setSearchQuery('');
                 setIsSearchFocused(false);
               }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A745F] hover:text-[#182F28] p-1 rounded-full hover:bg-[#ECE7DB] transition-colors cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A745F] hover:text-[#075158] p-1 rounded-full hover:bg-[#EAE8DF] transition-colors cursor-pointer"
               title="Limpiar búsqueda"
             >
               <X className="w-3.5 h-3.5" />
@@ -204,12 +204,12 @@ export const AdminHeader: React.FC = () => {
             <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-[#DEDBD1] py-2 z-40 max-h-[75vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
               <div className="px-4 py-2 border-b border-[#DEDBD1]/60 flex items-center justify-between text-xs text-[#7A745F]">
                 <span className="font-mono font-bold uppercase">Resultados en {activeSede.nombre}</span>
-                <span className="font-semibold text-[#B3803F]">{totalResultsCount} encontrados</span>
+                <span className="font-semibold text-[#C68A3D]">{totalResultsCount} encontrados</span>
               </div>
 
               {totalResultsCount === 0 ? (
                 <div className="p-5 text-center text-sm text-[#7A745F]">
-                  <p className="font-semibold text-[#182F28]">Sin coincidencias</p>
+                  <p className="font-semibold text-[#075158]">Sin coincidencias</p>
                   <p className="text-xs mt-1 text-[#5C6058]">
                     No se encontró ningún residente, colaborador o familiar con "{searchQuery}"
                   </p>
@@ -219,7 +219,7 @@ export const AdminHeader: React.FC = () => {
                   {/* Categoría: Residentes */}
                   {matchedResidentes.length > 0 && (
                     <div className="py-1.5">
-                      <div className="px-4 py-1 text-[11px] font-bold text-[#B3803F] uppercase tracking-wider flex items-center gap-1.5">
+                      <div className="px-4 py-1 text-[11px] font-bold text-[#C68A3D] uppercase tracking-wider flex items-center gap-1.5">
                         <Users className="w-3 h-3" />
                         <span>Residentes ({matchedResidentes.length})</span>
                       </div>
@@ -231,7 +231,7 @@ export const AdminHeader: React.FC = () => {
                             setIsResidenteDetailOpen(true);
                             setIsSearchFocused(false);
                           }}
-                          className="px-4 py-2 hover:bg-[#F7F6F2] cursor-pointer flex items-center justify-between transition-colors"
+                          className="px-4 py-2 hover:bg-[#F7F7F8] cursor-pointer flex items-center justify-between transition-colors"
                         >
                           <div className="flex items-center gap-2.5">
                             <ResidentAvatar
@@ -244,7 +244,7 @@ export const AdminHeader: React.FC = () => {
                               textClass="text-[11px]"
                             />
                             <div>
-                              <div className="text-sm font-bold text-[#182F28]">{res.nombreCompleto}</div>
+                              <div className="text-sm font-bold text-[#075158]">{res.nombreCompleto}</div>
                               <div className="text-xs text-[#7A745F]">
                                 Hab. {res.habitacion} • Cama {res.cama} • CC {res.identificacion}
                               </div>
@@ -261,7 +261,7 @@ export const AdminHeader: React.FC = () => {
                   {/* Categoría: Talento Humano */}
                   {matchedTrabajadores.length > 0 && (
                     <div className="py-1.5">
-                      <div className="px-4 py-1 text-[11px] font-bold text-[#274A3F] uppercase tracking-wider flex items-center gap-1.5">
+                      <div className="px-4 py-1 text-[11px] font-bold text-[#068591] uppercase tracking-wider flex items-center gap-1.5">
                         <UserCheck className="w-3 h-3" />
                         <span>Talento Humano ({matchedTrabajadores.length})</span>
                       </div>
@@ -272,7 +272,7 @@ export const AdminHeader: React.FC = () => {
                             setActiveTab('trabajadores');
                             setIsSearchFocused(false);
                           }}
-                          className="px-4 py-2 hover:bg-[#F7F6F2] cursor-pointer flex items-center justify-between transition-colors"
+                          className="px-4 py-2 hover:bg-[#F7F7F8] cursor-pointer flex items-center justify-between transition-colors"
                         >
                           <div className="flex items-center gap-2.5">
                             <img
@@ -285,9 +285,9 @@ export const AdminHeader: React.FC = () => {
                               className="w-8 h-8 rounded-full object-cover border border-[#DEDBD1]"
                             />
                             <div>
-                              <div className="text-sm font-bold text-[#182F28]">{worker.nombreCompleto}</div>
+                              <div className="text-sm font-bold text-[#075158]">{worker.nombreCompleto}</div>
                               <div className="text-xs text-[#7A745F]">
-                                {worker.cargo} • <span className="text-[#274A3F]">{worker.area}</span>
+                                {worker.cargo} • <span className="text-[#068591]">{worker.area}</span>
                               </div>
                             </div>
                           </div>
@@ -313,10 +313,10 @@ export const AdminHeader: React.FC = () => {
                             setActiveTab('familiares');
                             setIsSearchFocused(false);
                           }}
-                          className="px-4 py-2 hover:bg-[#F7F6F2] cursor-pointer flex items-center justify-between transition-colors"
+                          className="px-4 py-2 hover:bg-[#F7F7F8] cursor-pointer flex items-center justify-between transition-colors"
                         >
                           <div>
-                            <div className="text-sm font-bold text-[#182F28]">{fam.nombreCompleto}</div>
+                            <div className="text-sm font-bold text-[#075158]">{fam.nombreCompleto}</div>
                             <div className="text-xs text-[#7A745F]">
                               Tel: {fam.telefonoPrincipal} • {fam.residentesAsociados?.[0]?.parentesco || 'Acudiente'}
                             </div>
@@ -341,25 +341,25 @@ export const AdminHeader: React.FC = () => {
             type="button"
             onClick={() => sincronizarTodoConOracle(false)}
             disabled={isSyncingGlobal}
-            title="Conectado a Oracle Autonomous DB. Clic para sincronizar en vivo."
+            title="Conectado al sistema. Clic para sincronizar en vivo."
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer shadow-2xs ${
               isSyncingGlobal
                 ? 'bg-[#FEF7EE] text-[#9A5B12] border-[#DCB87F]'
                 : isOracleLive
                 ? 'bg-[#DFF3E7] text-[#1E7A4C] border-[#1E7A4C]/30 hover:bg-[#cbebd6]'
-                : 'bg-[#F7F6F2] text-[#4B4636] border-[#DEDBD1] hover:bg-[#ECE7DB]'
+                : 'bg-[#F7F7F8] text-[#4B4636] border-[#DEDBD1] hover:bg-[#EAE8DF]'
             }`}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncingGlobal ? 'animate-spin text-[#9A5B12]' : isOracleLive ? 'text-[#1E7A4C]' : 'text-[#7A745F]'}`} />
             <span className="hidden sm:inline">
-              {isSyncingGlobal ? 'Sincronizando...' : isOracleLive ? 'Oracle Live' : 'Conectar Oracle'}
+              {isSyncingGlobal ? 'Sincronizando...' : isOracleLive ? 'En línea' : 'Sincronizar'}
             </span>
           </button>
 
           <button
             type="button"
             onClick={limpiarCacheYReconectarOracle}
-            title="Depurar caché local (localStorage) y consultar estado limpio desde Oracle"
+            title="Depurar caché local y recargar datos desde el servidor"
             className="p-1.5 rounded-xl text-[#7A745F] hover:text-[#A4453A] hover:bg-[#FBE8E6] border border-transparent hover:border-[#A4453A]/30 transition-all cursor-pointer"
           >
             <Database className="w-3.5 h-3.5" />
@@ -371,7 +371,7 @@ export const AdminHeader: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsQuickActionOpen(!isQuickActionOpen)}
-            className="flex items-center gap-2 px-3.5 py-2 bg-[#274A3F] hover:bg-[#182F28] text-white rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 bg-[#068591] hover:bg-[#075158] text-white rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Nuevo Registro</span>
@@ -386,9 +386,9 @@ export const AdminHeader: React.FC = () => {
                   setIsQuickActionOpen(false);
                   setIsRegisterResidentOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F6F2] flex items-center gap-2.5 text-[#182F28] font-medium cursor-pointer"
+                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F7F8] flex items-center gap-2.5 text-[#075158] font-medium cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#274A3F]/10 text-[#274A3F] flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-[#068591]/10 text-[#068591] flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
                 </div>
                 <div>
@@ -403,9 +403,9 @@ export const AdminHeader: React.FC = () => {
                   setIsQuickActionOpen(false);
                   setIsRegisterFamilyOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F6F2] flex items-center gap-2.5 text-[#182F28] font-medium cursor-pointer"
+                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F7F8] flex items-center gap-2.5 text-[#075158] font-medium cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#B3803F]/10 text-[#B3803F] flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-[#C68A3D]/10 text-[#C68A3D] flex items-center justify-center">
                   <HeartHandshake className="w-4 h-4" />
                 </div>
                 <div>
@@ -420,7 +420,7 @@ export const AdminHeader: React.FC = () => {
                   setIsQuickActionOpen(false);
                   setIsRegisterWorkerOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F6F2] flex items-center gap-2.5 text-[#182F28] font-medium cursor-pointer"
+                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F7F8] flex items-center gap-2.5 text-[#075158] font-medium cursor-pointer"
               >
                 <div className="w-7 h-7 rounded-lg bg-[#7A4F9E]/10 text-[#7A4F9E] flex items-center justify-center">
                   <UserCheck className="w-4 h-4" />
@@ -437,10 +437,10 @@ export const AdminHeader: React.FC = () => {
                   setIsQuickActionOpen(false);
                   setIsProgramarTurnosOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F6F2] flex items-center gap-2.5 text-[#182F28] font-medium cursor-pointer"
+                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F7F8] flex items-center gap-2.5 text-[#075158] font-medium cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#274A3F]/10 text-[#274A3F] flex items-center justify-center">
-                  <CalendarPlus className="w-4 h-4 text-[#B3803F]" />
+                <div className="w-7 h-7 rounded-lg bg-[#068591]/10 text-[#068591] flex items-center justify-center">
+                  <CalendarPlus className="w-4 h-4 text-[#C68A3D]" />
                 </div>
                 <div>
                   <div className="font-semibold">Programar Turnos</div>
@@ -456,7 +456,7 @@ export const AdminHeader: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsNotificationOpen(!isNotificationOpen)}
-            className="w-10 h-10 rounded-xl bg-[#F7F6F2] hover:bg-[#ECE7DB] border border-[#DEDBD1] flex items-center justify-center text-[#4B4636] relative transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-xl bg-[#F7F7F8] hover:bg-[#EAE8DF] border border-[#DEDBD1] flex items-center justify-center text-[#4B4636] relative transition-colors cursor-pointer"
             title="Notificaciones Operativas"
           >
             <Bell className="w-4 h-4" />
@@ -471,14 +471,27 @@ export const AdminHeader: React.FC = () => {
                 Avisos del Centro
               </div>
               <div className="space-y-2">
-                <div className="p-2.5 bg-[#FEF7EE] border border-[#DCB87F] rounded-xl text-xs text-[#26241F]">
-                  <div className="font-bold text-[#9A5B12]">Turno Tarde por iniciar</div>
-                  <p className="mt-0.5 text-[#4B4636]">Revisar cobertura de cuidadores asignados.</p>
-                </div>
-                <div className="p-2.5 bg-[#F7F6F2] border border-[#DEDBD1] rounded-xl text-xs text-[#26241F]">
-                  <div className="font-bold text-[#182F28]">2 Solicitudes de permiso</div>
-                  <p className="mt-0.5 text-[#4B4636]">Pendientes de aprobación por coordinación.</p>
-                </div>
+                {metrics.incidentesActivos > 0 && (
+                  <div className="p-2.5 bg-[#FBEAEA] border border-[#E5B8B8] rounded-xl text-xs text-[#292A24]">
+                    <div className="font-bold text-[#8C2E2E]">
+                      {metrics.incidentesActivos} {metrics.incidentesActivos === 1 ? 'Incidente clínico activo' : 'Incidentes clínicos activos'}
+                    </div>
+                    <p className="mt-0.5 text-[#5C6058]">Requiere seguimiento asistencial.</p>
+                  </div>
+                )}
+                {metrics.permisosPendientes > 0 && (
+                  <div className="p-2.5 bg-[#FEF7EE] border border-[#DCB87F] rounded-xl text-xs text-[#292A24]">
+                    <div className="font-bold text-[#9A5B12]">
+                      {metrics.permisosPendientes} {metrics.permisosPendientes === 1 ? 'Solicitud de permiso' : 'Solicitudes de permiso'}
+                    </div>
+                    <p className="mt-0.5 text-[#5C6058]">Pendientes de aprobación por coordinación.</p>
+                  </div>
+                )}
+                {metrics.incidentesActivos === 0 && metrics.permisosPendientes === 0 && (
+                  <div className="p-3 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl text-xs text-[#5C6058] text-center">
+                    Sin avisos ni alertas pendientes en este centro.
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -489,7 +502,7 @@ export const AdminHeader: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsUserProfileOpen(true)}
-            className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer group"
+            className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-[#F7F7F8] transition-colors text-left cursor-pointer group"
             title="Editar mi perfil y contraseña"
           >
             <div className="relative shrink-0">
@@ -498,22 +511,22 @@ export const AdminHeader: React.FC = () => {
                   src={resolverAvatarUrl(currentUser.avatarUrl)}
                   alt=""
                   onError={() => setAvatarError(true)}
-                  className="w-9 h-9 rounded-full object-cover border border-[#B3803F]/40 shadow-2xs group-hover:border-[#182F28] transition-colors"
+                  className="w-9 h-9 rounded-full object-cover border border-[#C68A3D]/40 shadow-2xs group-hover:border-[#075158] transition-colors"
                 />
               ) : (
                 <div
-                  className="w-9 h-9 rounded-full bg-[#182F28] border border-[#DCB87F]/60 text-[#DCB87F] flex items-center justify-center font-serif font-bold text-xs shadow-2xs tracking-wider select-none"
+                  className="w-9 h-9 rounded-full bg-[#075158] border border-[#DCB87F]/60 text-[#DCB87F] flex items-center justify-center font-serif font-bold text-xs shadow-2xs tracking-wider select-none"
                   title={currentUser?.nombreCompleto}
                 >
                   {obtenerIniciales(undefined, undefined, currentUser?.nombreCompleto || 'Admin Principal')}
                 </div>
               )}
-              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-[#182F28] text-white rounded-full flex items-center justify-center border border-white">
+              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-[#075158] text-white rounded-full flex items-center justify-center border border-white">
                 <UserCog className="w-2 h-2 text-[#DCB87F]" />
               </div>
             </div>
             <div className="hidden lg:block text-left leading-tight">
-              <div className="text-xs font-bold text-[#182F28] max-w-[150px] truncate group-hover:text-[#B3803F] transition-colors">
+              <div className="text-xs font-bold text-[#075158] max-w-[150px] truncate group-hover:text-[#C68A3D] transition-colors">
                 {currentUser?.nombreCompleto || 'Administrador Principal'}
               </div>
               <div className="text-[11px] text-[#7A745F]">
@@ -525,7 +538,7 @@ export const AdminHeader: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsUserProfileOpen(true)}
-            className="w-8 h-8 rounded-xl bg-[#F7F6F2] hover:bg-[#ECE7DB] text-[#4B4636] hover:text-[#182F28] border border-[#DEDBD1] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            className="w-8 h-8 rounded-xl bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#4B4636] hover:text-[#075158] border border-[#DEDBD1] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
             title="Editar perfil y cambiar contraseña"
           >
             <UserCog className="w-3.5 h-3.5 text-[#7A745F]" />
@@ -545,7 +558,7 @@ export const AdminHeader: React.FC = () => {
                 logout();
               }
             }}
-            className="w-8 h-8 rounded-xl bg-[#F7F6F2] hover:bg-[#FBE8E6] text-[#7A745F] hover:text-[#A4453A] border border-[#DEDBD1] hover:border-[#E9A8A0] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            className="w-8 h-8 rounded-xl bg-[#F7F7F8] hover:bg-[#FBE8E6] text-[#7A745F] hover:text-[#A4453A] border border-[#DEDBD1] hover:border-[#E9A8A0] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
             title="Cerrar Sesión"
           >
             <LogOut className="w-3.5 h-3.5" />

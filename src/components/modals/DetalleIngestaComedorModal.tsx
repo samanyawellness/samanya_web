@@ -96,9 +96,9 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl max-w-lg w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal */}
-        <div className="p-5 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-5 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#B3803F]/30 flex items-center justify-center text-[#DCB87F]">
+            <div className="w-10 h-10 rounded-xl bg-[#C68A3D]/30 flex items-center justify-center text-[#DCB87F]">
               <Utensils className="w-5 h-5" />
             </div>
             <div>
@@ -133,7 +133,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
           <div className="p-4 bg-[#FAF9F5] rounded-2xl border border-[#DEDBD1] space-y-2">
             <div className="flex items-start justify-between">
               <div>
-                <h4 className="font-serif font-bold text-sm text-[#182F28]">
+                <h4 className="font-serif font-bold text-sm text-[#075158]">
                   {registro.residenteNombre}
                 </h4>
                 <div className="text-xs text-[#7A745F]">
@@ -141,7 +141,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                 </div>
               </div>
 
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#182F28] text-[#DCB87F]">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#075158] text-[#DCB87F]">
                 {plan?.tipoDietaNombre || registro.tipoDieta || 'Normal'}
               </span>
             </div>
@@ -166,7 +166,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
           {/* Selector de Porcentaje Ingerido */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#182F28]">
+              <label className="text-xs font-bold text-[#075158]">
                 Porcentaje del Plato Consumido *
               </label>
               <span className={`text-sm font-black font-mono px-2 py-0.5 rounded-lg ${
@@ -193,7 +193,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                         : val >= 50
                         ? 'bg-amber-500 text-white shadow-xs'
                         : 'bg-rose-600 text-white shadow-xs'
-                      : 'bg-[#F7F6F2] text-[#7A745F] hover:bg-[#EAE7DC]'
+                      : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
                   }`}
                 >
                   {val}%
@@ -204,7 +204,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
 
           {/* Líquidos Ingeridos (ml) */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-[#182F28] flex items-center justify-between">
+            <label className="text-xs font-bold text-[#075158] flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <Droplets className="w-3.5 h-3.5 text-blue-600" />
                 <span>Líquidos Consumidos (ml)</span>
@@ -221,7 +221,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                   className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     liquidos === cant
                       ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-[#F7F6F2] text-[#4B4636] hover:bg-[#EAE7DC]'
+                      : 'bg-[#F7F7F8] text-[#4B4636] hover:bg-[#EAE7DC]'
                   }`}
                 >
                   {cant}ml
@@ -233,7 +233,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
           {/* Tolerancia y Asistencia */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1.5">
+              <label className="block text-xs font-bold text-[#075158] mb-1.5">
                 Tolerancia Digestiva
               </label>
               <div className="flex items-center gap-1.5">
@@ -249,7 +249,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                           : tol === 'REGULAR'
                           ? 'bg-amber-500 text-white shadow-xs'
                           : 'bg-rose-600 text-white shadow-xs'
-                        : 'bg-[#F7F6F2] text-[#7A745F] hover:bg-[#EAE7DC]'
+                        : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
                     }`}
                   >
                     {tol}
@@ -259,7 +259,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1.5">
+              <label className="block text-xs font-bold text-[#075158] mb-1.5">
                 Alimentación Asistida
               </label>
               <div className="flex items-center gap-1.5">
@@ -269,7 +269,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                   className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                     requiereAsistencia
                       ? 'bg-purple-600 text-white shadow-xs'
-                      : 'bg-[#F7F6F2] text-[#7A745F] hover:bg-[#EAE7DC]'
+                      : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
                   }`}
                 >
                   Sí (Asistida)
@@ -279,8 +279,8 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                   onClick={() => setRequiereAsistencia(false)}
                   className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                     !requiereAsistencia
-                      ? 'bg-[#182F28] text-white shadow-xs'
-                      : 'bg-[#F7F6F2] text-[#7A745F] hover:bg-[#EAE7DC]'
+                      ? 'bg-[#075158] text-white shadow-xs'
+                      : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
                   }`}
                 >
                   Autónomo
@@ -291,7 +291,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
 
           {/* Observaciones Clínicas */}
           <div>
-            <label className="block text-xs font-bold text-[#182F28] mb-1">
+            <label className="block text-xs font-bold text-[#075158] mb-1">
               Observaciones / Novedades de la Ingesta
             </label>
             <textarea
@@ -299,7 +299,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
               placeholder="Ej: Rechazó proteína, refiere inapetencia / Comió con agrado en posición erguida..."
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-medium text-[#182F28] focus:outline-none focus:border-[#B3803F] resize-none"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-medium text-[#075158] focus:outline-none focus:border-[#C68A3D] resize-none"
             />
           </div>
 
@@ -308,7 +308,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#182F28] rounded-xl cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] rounded-xl cursor-pointer"
             >
               Cancelar
             </button>
@@ -316,7 +316,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{submitting ? 'Guardando...' : 'Guardar Ingesta'}</span>

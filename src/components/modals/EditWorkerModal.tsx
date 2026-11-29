@@ -3,7 +3,7 @@ import { useAdmin } from '../../context/AdminContext';
 import { X, Save, UserCheck, Briefcase, Phone, Mail, Shield, Camera } from 'lucide-react';
 import { TrabajadorEmpleado } from '../../types';
 import { subirFotoTalentoHumano } from '../../services/driveService';
-import { resolverAvatarUrl, DEFAULT_AVATAR } from '../../utils/avatarUtils';
+import { resolverAvatarUrl, obtenerIniciales } from '../../utils/avatarUtils';
 import { limpiarIdentificacion } from '../../utils/formatters';
 
 export const EditWorkerModal: React.FC = () => {
@@ -20,21 +20,20 @@ export const EditWorkerModal: React.FC = () => {
 
   const [formData, setFormData] = useState<Partial<TrabajadorEmpleado>>({});
   const [fotoPreview, setFotoPreview] = useState<string | undefined>(undefined);
+  const [fotoError, setFotoError] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const [activeSection, setActiveSection] = useState<'identificacion' | 'operativa' | 'contacto'>('identificacion');
 
   useEffect(() => {
     if (editingTrabajador) {
-      const esAdmin =
-        editingTrabajador.id === 1 ||
-        editingTrabajador.id === currentUser?.id ||
-        editingTrabajador.area === 'Administrativo' ||
-        (currentUser && editingTrabajador.email?.toLowerCase() === currentUser.email?.toLowerCase());
+      const esUsuarioActual = Boolean(
+        currentUser &&
+        (editingTrabajador.id === currentUser.id ||
+          editingTrabajador.email?.toLowerCase() === currentUser.email?.toLowerCase())
+      );
 
-      const avatarFinal =
-        esAdmin && currentUser?.avatarUrl
-          ? currentUser.avatarUrl
-          : editingTrabajador.avatarUrl;
+      const avatarFinal = esUsuarioActual ? currentUser?.avatarUrl : editingTrabajador.avatarUrl;
 
       setFormData({
         nombres: editingTrabajador.nombres,
@@ -54,7 +53,9 @@ export const EditWorkerModal: React.FC = () => {
         avatarUrl: avatarFinal
       });
       setFotoPreview(avatarFinal);
+      setFotoError(false);
       setSelectedFile(null);
+      setActiveSection('identificacion');
     }
   }, [editingTrabajador, currentUser]);
 
@@ -70,6 +71,7 @@ export const EditWorkerModal: React.FC = () => {
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file);
+      setFotoError(false);
       const reader = new FileReader();
       reader.onloadend = () => {
         setFotoPreview(reader.result as string);
@@ -80,6 +82,21 @@ export const EditWorkerModal: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData.nombres?.trim() || !formData.apellidos?.trim() || !formData.identificacion?.trim()) {
+      setActiveSection('identificacion');
+      showToast('Complete los campos obligatorios de Identificación y Nombres.', 'alert');
+      return;
+    }
+    if (!formData.cargo?.trim()) {
+      setActiveSection('operativa');
+      showToast('El cargo del colaborador es obligatorio.', 'alert');
+      return;
+    }
+    if (!formData.telefono?.trim()) {
+      setActiveSection('contacto');
+      showToast('El teléfono móvil es obligatorio.', 'alert');
+      return;
+    }
     setLoading(true);
     try {
       let avatarFinalUrl = fotoPreview;
@@ -101,11 +118,11 @@ export const EditWorkerModal: React.FC = () => {
           if (uploadRes.avatarUrl) {
             avatarFinalUrl = uploadRes.avatarUrl;
             idArchivoFotoPerfilFinal = uploadRes.idArchivo;
-            showToast('Fotografía almacenada en Google Drive y registrada en Oracle exitosamente', 'success');
+            showToast('Fotografía almacenada y registrada exitosamente', 'success');
           }
         } catch (uploadErr: any) {
           console.error('Carga a Google Drive / PKGLN_ARCHIVOS falló:', uploadErr);
-          showToast(`Error al subir fotografía a Drive/Oracle: ${uploadErr.message || uploadErr}`, 'alert');
+          showToast(`Error al subir fotografía: ${uploadErr.message || uploadErr}`, 'alert');
           throw uploadErr;
         }
       }
@@ -128,9 +145,9 @@ export const EditWorkerModal: React.FC = () => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-2xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#274A3F] flex items-center justify-center text-[#DFF3E7]">
+            <div className="w-10 h-10 rounded-xl bg-[#068591] flex items-center justify-center text-[#DFF3E7]">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
@@ -155,36 +172,33 @@ export const EditWorkerModal: React.FC = () => {
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Foto del Trabajador (Opcional) */}
-          <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
+          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
             <div className="relative">
-              {fotoPreview ? (
+              {fotoPreview && !fotoError ? (
                 <img
                   src={resolverAvatarUrl(fotoPreview)}
                   alt={editingTrabajador.nombreCompleto}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = DEFAULT_AVATAR;
-                  }}
-                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#274A3F] shadow-xs"
+                  onError={() => setFotoError(true)}
+                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#068591] shadow-xs"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-2xl bg-[#E8E4D9] flex items-center justify-center text-[#7A745F] border border-[#DEDBD1]">
-                  <Camera className="w-7 h-7 text-[#9A917A]" />
+                <div className="w-16 h-16 rounded-2xl bg-[#075158] text-[#DCB87F] flex items-center justify-center font-serif font-bold text-xl border-2 border-[#C68A3D] shadow-xs select-none">
+                  {obtenerIniciales(formData.nombres, formData.apellidos, editingTrabajador.nombreCompleto)}
                 </div>
               )}
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs font-bold text-[#182F28] mb-1">
+              <label className="block text-xs font-bold text-[#075158] mb-1">
                 Foto del Colaborador <span className="text-[#7A745F] font-normal">(Opcional)</span>
               </label>
               <p className="text-[11px] text-[#7A745F] mb-2">
                 Actualice la foto de perfil para el carné institucional y asignación de turnos.
               </p>
               <div className="flex items-center gap-2">
-                <label className="px-3 py-1.5 bg-white hover:bg-[#ECE7DB] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#182F28] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
-                  <Camera className="w-3.5 h-3.5 text-[#274A3F]" />
-                  <span>{fotoPreview ? 'Cambiar Foto' : 'Seleccionar Archivo'}</span>
+                <label className="px-3 py-1.5 bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
+                  <Camera className="w-3.5 h-3.5 text-[#068591]" />
+                  <span>{fotoPreview && !fotoError ? 'Cambiar Foto' : 'Seleccionar Archivo'}</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -192,10 +206,14 @@ export const EditWorkerModal: React.FC = () => {
                     className="hidden"
                   />
                 </label>
-                {fotoPreview && (
+                {fotoPreview && !fotoError && (
                   <button
                     type="button"
-                    onClick={() => setFotoPreview(undefined)}
+                    onClick={() => {
+                      setFotoPreview(undefined);
+                      setFotoError(false);
+                      setSelectedFile(null);
+                    }}
                     className="px-2.5 py-1.5 text-xs text-[#A4453A] hover:bg-[#FBE8E6] rounded-xl transition-colors cursor-pointer"
                   >
                     Quitar
@@ -205,10 +223,38 @@ export const EditWorkerModal: React.FC = () => {
             </div>
           </div>
 
+          {/* Navegación por Pestañas */}
+          <div className="flex flex-wrap gap-1.5 p-1 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1]">
+            {[
+              { id: 'identificacion' as const, label: '1. Identificación y Nombres', icon: UserCheck },
+              { id: 'operativa' as const, label: '2. Asignación y Cargo', icon: Briefcase },
+              { id: 'contacto' as const, label: '3. Contacto y Seg. Social', icon: Phone },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeSection === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveSection(tab.id)}
+                  className={`flex-1 min-w-[150px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#068591] text-white shadow-xs'
+                      : 'text-[#5C6058] hover:bg-[#EAE8DF] hover:text-[#075158]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
           {/* 1. Datos Personales */}
+          {activeSection === 'identificacion' && (
           <div>
-            <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <UserCheck className="w-4 h-4 text-[#274A3F]" />
+            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <UserCheck className="w-4 h-4 text-[#068591]" />
               1. Identificación y Nombres
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -221,7 +267,7 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.nombres || ''}
                   onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#274A3F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
                 />
               </div>
 
@@ -234,7 +280,7 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.apellidos || ''}
                   onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#274A3F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
                 />
               </div>
 
@@ -245,7 +291,7 @@ export const EditWorkerModal: React.FC = () => {
                 <select
                   value={formData.tipoIdentificacion || 'CC'}
                   onChange={(e) => setFormData({ ...formData, tipoIdentificacion: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 >
                   <option value="CC">CC - Cédula de Ciudadanía</option>
                   <option value="CE">CE - Cédula de Extranjería</option>
@@ -262,16 +308,18 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.identificacion || ''}
                   onChange={(e) => setFormData({ ...formData, identificacion: limpiarIdentificacion(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#274A3F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
                 />
               </div>
             </div>
           </div>
+          )}
 
           {/* 2. Rol y Operación */}
-          <div className="pt-4 border-t border-[#DEDBD1]">
-            <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4 text-[#274A3F]" />
+          {activeSection === 'operativa' && (
+          <div>
+            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <Briefcase className="w-4 h-4 text-[#068591]" />
               2. Asignación Operativa y Cargo
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -284,7 +332,7 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.cargo || ''}
                   onChange={(e) => setFormData({ ...formData, cargo: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#274A3F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
                 />
               </div>
 
@@ -306,7 +354,7 @@ export const EditWorkerModal: React.FC = () => {
                         | 'Administrativo'
                     })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 >
                   <option value="Enfermería">Enfermería</option>
                   <option value="Cuidado Asistencial">Cuidado Asistencial</option>
@@ -326,7 +374,7 @@ export const EditWorkerModal: React.FC = () => {
                   value={formData.unidadAsignada || ''}
                   onChange={(e) => setFormData({ ...formData, unidadAsignada: e.target.value })}
                   placeholder="Ej. Piso 1, Torre A"
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#274A3F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
                 />
               </div>
 
@@ -337,7 +385,7 @@ export const EditWorkerModal: React.FC = () => {
                 <select
                   value={formData.estado || 'Activo'}
                   onChange={(e) => setFormData({ ...formData, estado: e.target.value as 'Activo' | 'En Permiso' | 'Inactivo' })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 >
                   <option value="Activo">Activo</option>
                   <option value="En Permiso">En Permiso</option>
@@ -360,7 +408,7 @@ export const EditWorkerModal: React.FC = () => {
                         | 'Prestación de Servicios'
                     })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 >
                   <option value="Término Indefinido">Término Indefinido</option>
                   <option value="Término Fijo">Término Fijo</option>
@@ -375,7 +423,7 @@ export const EditWorkerModal: React.FC = () => {
                 <select
                   value={formData.turnoHabitual || 'Rotativo'}
                   onChange={(e) => setFormData({ ...formData, turnoHabitual: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 >
                   <option value="Mañana (06:00 - 14:00)">Mañana (06:00 - 14:00)</option>
                   <option value="Tarde (14:00 - 22:00)">Tarde (14:00 - 22:00)</option>
@@ -386,11 +434,13 @@ export const EditWorkerModal: React.FC = () => {
               </div>
             </div>
           </div>
+          )}
 
           {/* 3. Contacto y Afiliaciones */}
-          <div className="pt-4 border-t border-[#DEDBD1]">
-            <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-[#274A3F]" />
+          {activeSection === 'contacto' && (
+          <div>
+            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <Phone className="w-4 h-4 text-[#068591]" />
               3. Contacto y Seguridad Social
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -403,7 +453,7 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.telefono || ''}
                   onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#274A3F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
                 />
               </div>
 
@@ -415,7 +465,7 @@ export const EditWorkerModal: React.FC = () => {
                   type="email"
                   value={formData.email || ''}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#274A3F]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
                 />
               </div>
 
@@ -427,7 +477,7 @@ export const EditWorkerModal: React.FC = () => {
                   type="text"
                   value={formData.eps || ''}
                   onChange={(e) => setFormData({ ...formData, eps: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 />
               </div>
 
@@ -439,18 +489,19 @@ export const EditWorkerModal: React.FC = () => {
                   type="text"
                   value={formData.arl || ''}
                   onChange={(e) => setFormData({ ...formData, arl: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                 />
               </div>
             </div>
           </div>
+          )}
 
           {/* Footer de Acciones */}
           <div className="pt-4 border-t border-[#DEDBD1] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#182F28] rounded-xl cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] rounded-xl cursor-pointer"
             >
               Cancelar
             </button>
@@ -458,7 +509,7 @@ export const EditWorkerModal: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#274A3F] hover:bg-[#182F28] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{loading ? 'Guardando...' : 'Guardar Cambios'}</span>

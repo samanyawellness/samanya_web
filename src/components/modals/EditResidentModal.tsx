@@ -291,9 +291,9 @@ export const EditResidentModal: React.FC = () => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-3xl lg:max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal */}
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#B3803F]/30 flex items-center justify-center text-[#DCB87F] border border-[#DCB87F]/30">
+            <div className="w-10 h-10 rounded-xl bg-[#C68A3D]/30 flex items-center justify-center text-[#DCB87F] border border-[#DCB87F]/30">
               <User className="w-5 h-5" />
             </div>
             <div>
@@ -316,12 +316,12 @@ export const EditResidentModal: React.FC = () => {
         </div>
 
         {/* Barra de Pestañas (Tabs) */}
-        <div className="flex border-b border-[#DEDBD1] bg-[#F7F6F2] px-6 py-2.5 text-xs font-semibold text-[#5C6058] overflow-x-auto gap-2">
+        <div className="flex border-b border-[#DEDBD1] bg-[#F7F7F8] px-6 py-2.5 text-xs font-semibold text-[#5C6058] overflow-x-auto gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('personales')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors ${
-              activeTab === 'personales' ? 'bg-[#274A3F] text-white font-bold shadow-2xs' : 'hover:text-[#182F28] hover:bg-white/60'
+              activeTab === 'personales' ? 'bg-[#068591] text-white font-bold shadow-2xs' : 'hover:text-[#075158] hover:bg-white/60'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -332,7 +332,7 @@ export const EditResidentModal: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('cuidado')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors ${
-              activeTab === 'cuidado' ? 'bg-[#274A3F] text-white font-bold shadow-2xs' : 'hover:text-[#182F28] hover:bg-white/60'
+              activeTab === 'cuidado' ? 'bg-[#068591] text-white font-bold shadow-2xs' : 'hover:text-[#075158] hover:bg-white/60'
             }`}
           >
             <Bed className="w-3.5 h-3.5" />
@@ -343,7 +343,7 @@ export const EditResidentModal: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('salud')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors ${
-              activeTab === 'salud' ? 'bg-[#274A3F] text-white font-bold shadow-2xs' : 'hover:text-[#182F28] hover:bg-white/60'
+              activeTab === 'salud' ? 'bg-[#068591] text-white font-bold shadow-2xs' : 'hover:text-[#075158] hover:bg-white/60'
             }`}
           >
             <HeartPulse className="w-3.5 h-3.5" />
@@ -354,14 +354,14 @@ export const EditResidentModal: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('medicamentos')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors ${
-              activeTab === 'medicamentos' ? 'bg-[#274A3F] text-white font-bold shadow-2xs' : 'hover:text-[#182F28] hover:bg-white/60'
+              activeTab === 'medicamentos' ? 'bg-[#068591] text-white font-bold shadow-2xs' : 'hover:text-[#075158] hover:bg-white/60'
             }`}
           >
             <Pill className="w-3.5 h-3.5" />
             <span>4. Farmacoterapia</span>
             {medicamentos.length > 0 && (
               <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                activeTab === 'medicamentos' ? 'bg-[#DCB87F] text-[#182F28]' : 'bg-[#DFF3E7] text-[#1E7A4C]'
+                activeTab === 'medicamentos' ? 'bg-[#DCB87F] text-[#075158]' : 'bg-[#DFF3E7] text-[#1E7A4C]'
               }`}>
                 {medicamentos.length}
               </span>
@@ -372,14 +372,14 @@ export const EditResidentModal: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('archivos')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors ${
-              activeTab === 'archivos' ? 'bg-[#274A3F] text-white font-bold shadow-2xs' : 'hover:text-[#182F28] hover:bg-white/60'
+              activeTab === 'archivos' ? 'bg-[#068591] text-white font-bold shadow-2xs' : 'hover:text-[#075158] hover:bg-white/60'
             }`}
           >
             <Paperclip className="w-3.5 h-3.5" />
             <span>5. Documentos & Archivos</span>
             {totalArchivos > 0 && (
               <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                activeTab === 'archivos' ? 'bg-[#DCB87F] text-[#182F28]' : 'bg-[#274A3F]/10 text-[#274A3F]'
+                activeTab === 'archivos' ? 'bg-[#DCB87F] text-[#075158]' : 'bg-[#068591]/10 text-[#068591]'
               }`}>
                 {totalArchivos}
               </span>
@@ -393,16 +393,16 @@ export const EditResidentModal: React.FC = () => {
           {activeTab === 'personales' && (
             <div className="space-y-6 animate-in fade-in duration-150">
               {/* Foto Opcional del Residente */}
-              <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
+              <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
                 <div className="relative">
                   {fotoPreview ? (
                     <img
                       src={fotoPreview}
                       alt={editingResidente.nombreCompleto}
-                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[#B3803F] shadow-xs"
+                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C68A3D] shadow-xs"
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded-2xl bg-[#182F28] text-[#DCB87F] border border-[#DCB87F]/40 font-serif font-bold text-xl flex items-center justify-center shrink-0 shadow-inner">
+                    <div className="w-16 h-16 rounded-2xl bg-[#075158] text-[#DCB87F] border border-[#DCB87F]/40 font-serif font-bold text-xl flex items-center justify-center shrink-0 shadow-inner">
                       {obtenerIniciales(
                         formData.nombres || editingResidente.nombres,
                         formData.apellidos || editingResidente.apellidos,
@@ -413,15 +413,15 @@ export const EditResidentModal: React.FC = () => {
                 </div>
 
                 <div className="flex-1">
-                  <label className="block text-xs font-bold text-[#182F28] mb-1">
+                  <label className="block text-xs font-bold text-[#075158] mb-1">
                     Foto del Residente <span className="text-[#7A745F] font-normal">(Opcional)</span>
                   </label>
                   <p className="text-[11px] text-[#7A745F] mb-2">
                     Actualice la foto de perfil o carné de identificación.
                   </p>
                   <div className="flex items-center gap-2">
-                    <label className="px-3 py-1.5 bg-white hover:bg-[#ECE7DB] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#182F28] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
-                      <Camera className="w-3.5 h-3.5 text-[#B3803F]" />
+                    <label className="px-3 py-1.5 bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
+                      <Camera className="w-3.5 h-3.5 text-[#C68A3D]" />
                       <span>{fotoPreview ? 'Cambiar Foto' : 'Seleccionar Archivo'}</span>
                       <input
                         type="file"
@@ -444,8 +444,8 @@ export const EditResidentModal: React.FC = () => {
               </div>
 
               <div>
-                <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                  <User className="w-4 h-4 text-[#B3803F]" />
+                <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <User className="w-4 h-4 text-[#C68A3D]" />
                   Identificación y Datos Personales
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -458,7 +458,7 @@ export const EditResidentModal: React.FC = () => {
                       required
                       value={formData.nombres || ''}
                       onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:bg-white"
                     />
                   </div>
 
@@ -471,7 +471,7 @@ export const EditResidentModal: React.FC = () => {
                       required
                       value={formData.apellidos || ''}
                       onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:bg-white"
                     />
                   </div>
 
@@ -483,7 +483,7 @@ export const EditResidentModal: React.FC = () => {
                       <select
                         value={formData.tipoIdentificacion || 'CC'}
                         onChange={(e) => setFormData({ ...formData, tipoIdentificacion: e.target.value })}
-                        className="w-full px-2 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                        className="w-full px-2 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                       >
                         <option value="CC">CC</option>
                         <option value="CE">CE</option>
@@ -500,7 +500,7 @@ export const EditResidentModal: React.FC = () => {
                         required
                         value={formData.identificacion || ''}
                         onChange={(e) => setFormData({ ...formData, identificacion: limpiarIdentificacion(e.target.value) })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:bg-white"
                       />
                     </div>
                   </div>
@@ -514,7 +514,7 @@ export const EditResidentModal: React.FC = () => {
                         type="date"
                         value={formData.fechaNacimiento || ''}
                         onChange={(e) => setFormData({ ...formData, fechaNacimiento: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                       />
                     </div>
                     <div>
@@ -524,7 +524,7 @@ export const EditResidentModal: React.FC = () => {
                       <select
                         value={formData.genero || 'F'}
                         onChange={(e) => setFormData({ ...formData, genero: e.target.value as 'M' | 'F' | 'OTRO' })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                       >
                         <option value="F">Femenino</option>
                         <option value="M">Masculino</option>
@@ -540,8 +540,8 @@ export const EditResidentModal: React.FC = () => {
           {/* TAB 2: CUIDADO & DIETA */}
           {activeTab === 'cuidado' && (
             <div className="space-y-5 animate-in fade-in duration-150 pb-20 min-h-[380px]">
-              <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                <Bed className="w-4 h-4 text-[#B3803F]" />
+              <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <Bed className="w-4 h-4 text-[#C68A3D]" />
                 Habitación y Cuidados Asistenciales
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -554,7 +554,7 @@ export const EditResidentModal: React.FC = () => {
                     required
                     value={formData.habitacion || ''}
                     onChange={(e) => setFormData({ ...formData, habitacion: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:bg-white"
                   />
                 </div>
 
@@ -567,13 +567,13 @@ export const EditResidentModal: React.FC = () => {
                     required
                     value={formData.cama || ''}
                     onChange={(e) => setFormData({ ...formData, cama: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:bg-white"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-[#4B4636] mb-1 flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#B3803F]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#C68A3D]" />
                     <span>Fecha de Ingreso *</span>
                   </label>
                   <input
@@ -581,7 +581,7 @@ export const EditResidentModal: React.FC = () => {
                     required
                     value={formData.fechaIngreso || ''}
                     onChange={(e) => setFormData({ ...formData, fechaIngreso: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                   />
                 </div>
 
@@ -599,7 +599,7 @@ export const EditResidentModal: React.FC = () => {
                   <select
                     value={formData.estado || 'Activo'}
                     onChange={(e) => setFormData({ ...formData, estado: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F] focus:ring-1 focus:ring-[#B3803F] cursor-pointer shadow-2xs"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:ring-1 focus:ring-[#C68A3D] cursor-pointer shadow-2xs"
                   >
                     <option value="Activo">🟢 Activo (Residente en sede)</option>
                     <option value="En Observación">🟡 En Observación (Monitoreo especial)</option>
@@ -624,7 +624,7 @@ export const EditResidentModal: React.FC = () => {
                           | 'Dependiente Total'
                       })
                     }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                   >
                     <option value="Independiente">Independiente</option>
                     <option value="Asistencia Leve">Asistencia Leve</option>
@@ -650,7 +650,7 @@ export const EditResidentModal: React.FC = () => {
                           | 'Licuada / Papilla'
                       })
                     }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                   >
                     <option value="Normal / General">Normal / General</option>
                     <option value="Blanda">Blanda</option>
@@ -669,17 +669,17 @@ export const EditResidentModal: React.FC = () => {
                       <Clock className="w-4 h-4" />
                     </div>
                     <div>
-                      <h5 className="text-xs font-bold text-[#182F28]">
+                      <h5 className="text-xs font-bold text-[#075158]">
                         Registro de Novedad por Cambio de Estado Administrativo
                       </h5>
                       <div className="flex items-center gap-2 mt-0.5 text-xs">
                         <span className="text-[#5C6058]">Estado previo:</span>
-                        <span className="font-bold px-2 py-0.5 rounded-full bg-white border border-[#DEDBD1] text-[#182F28]">
+                        <span className="font-bold px-2 py-0.5 rounded-full bg-white border border-[#DEDBD1] text-[#075158]">
                           {editingResidente.estado}
                         </span>
                         <span className="text-[#9A5B12] font-bold">➔</span>
                         <span className="text-[#5C6058]">Nuevo estado:</span>
-                        <span className="font-bold px-2 py-0.5 rounded-full bg-[#182F28] text-white">
+                        <span className="font-bold px-2 py-0.5 rounded-full bg-[#075158] text-white">
                           {formData.estado}
                         </span>
                       </div>
@@ -687,7 +687,7 @@ export const EditResidentModal: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#182F28] mb-1">
+                    <label className="block text-xs font-bold text-[#075158] mb-1">
                       Observación / Motivo del Cambio de Estado <span className="text-[#7A745F] font-normal">(Opcional)</span>
                     </label>
                     <textarea
@@ -695,7 +695,7 @@ export const EditResidentModal: React.FC = () => {
                       placeholder="Ej. Se traslada a centro hospitalario de urgencia por cuadro respiratorio / Residente regresa a sede tras hospitalización..."
                       value={observacionCambioEstado}
                       onChange={(e) => setObservacionCambioEstado(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#182F28] focus:outline-none focus:border-[#B3803F] placeholder:text-[#9A917A] shadow-inner"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#C68A3D] placeholder:text-[#9A917A] shadow-inner"
                     />
                     <p className="text-[11px] text-[#7A745F] mt-1">
                       ℹ️ Esta novedad quedará registrada automáticamente en la <strong>Bitácora Asistencial</strong> del residente con la notación de cambio de estado.
@@ -709,8 +709,8 @@ export const EditResidentModal: React.FC = () => {
           {/* TAB 3: SALUD & ALERTAS */}
           {activeTab === 'salud' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                <HeartPulse className="w-4 h-4 text-[#B3803F]" />
+              <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <HeartPulse className="w-4 h-4 text-[#C68A3D]" />
                 Cobertura de Salud y Alertas
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -722,7 +722,7 @@ export const EditResidentModal: React.FC = () => {
                     type="text"
                     value={formData.eps || ''}
                     onChange={(e) => setFormData({ ...formData, eps: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:bg-white"
                   />
                 </div>
 
@@ -734,7 +734,7 @@ export const EditResidentModal: React.FC = () => {
                     type="text"
                     value={formData.planComplementario || ''}
                     onChange={(e) => setFormData({ ...formData, planComplementario: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:bg-white"
                   />
                 </div>
 
@@ -745,7 +745,7 @@ export const EditResidentModal: React.FC = () => {
                   <select
                     value={formData.tipoSangre || 'O+'}
                     onChange={(e) => setFormData({ ...formData, tipoSangre: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                   >
                     <option value="O+">O+</option>
                     <option value="O-">O-</option>
@@ -760,7 +760,7 @@ export const EditResidentModal: React.FC = () => {
 
                 <div className="sm:col-span-3">
                   <label className="block text-xs font-bold text-[#4B4636] mb-1 flex items-center gap-1">
-                    <ShieldAlert className="w-3.5 h-3.5 text-[#B3803F]" />
+                    <ShieldAlert className="w-3.5 h-3.5 text-[#C68A3D]" />
                     <span>Alertas Clínicas y Alergias</span>
                   </label>
                   <textarea
@@ -768,7 +768,7 @@ export const EditResidentModal: React.FC = () => {
                     value={formData.alertasClinicas || ''}
                     onChange={(e) => setFormData({ ...formData, alertasClinicas: e.target.value })}
                     placeholder="Ej. Alergia a la penicilina, antecedentes de caídas, hipertenso controlado"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:bg-white"
                   />
                 </div>
               </div>
@@ -783,10 +783,10 @@ export const EditResidentModal: React.FC = () => {
                 <span>Farmacoterapia & Medicamentos Prescritos</span>
               </h4>
 
-              <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] space-y-3">
+              <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#182F28] mb-1">
+                    <label className="block text-xs font-bold text-[#075158] mb-1">
                       Medicamento
                     </label>
                     <input
@@ -794,12 +794,12 @@ export const EditResidentModal: React.FC = () => {
                       placeholder="Ej. Losartán 50mg, Enoxaparina..."
                       value={nuevoMed.medicamento}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, medicamento: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#B3803F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#182F28] mb-1">
+                    <label className="block text-xs font-bold text-[#075158] mb-1">
                       Cantidad / Dosis
                     </label>
                     <input
@@ -807,14 +807,14 @@ export const EditResidentModal: React.FC = () => {
                       placeholder="Ej. 1 tableta, 10 ml, 500 mg..."
                       value={nuevoMed.cantidad}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, cantidad: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#B3803F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#182F28] mb-1">
+                    <label className="block text-xs font-bold text-[#075158] mb-1">
                       Frecuencia
                     </label>
                     <input
@@ -823,7 +823,7 @@ export const EditResidentModal: React.FC = () => {
                       placeholder="Ej. Cada 8 horas, En el desayuno..."
                       value={nuevoMed.frecuencia}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, frecuencia: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#B3803F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
                     />
                     <datalist id="frecuencias-sugeridas-edit">
                       <option value="Cada 8 horas" />
@@ -837,20 +837,20 @@ export const EditResidentModal: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#182F28] mb-1">
+                    <label className="block text-xs font-bold text-[#075158] mb-1">
                       Hasta qué fecha <span className="text-[#7A745F] font-normal">(Vacío = Continuo)</span>
                     </label>
                     <input
                       type="date"
                       value={nuevoMed.fechaFin}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, fechaFin: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#B3803F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#182F28] mb-1">
+                  <label className="block text-xs font-bold text-[#075158] mb-1">
                     Indicaciones Especiales <span className="text-[#7A745F] font-normal">(Opcional)</span>
                   </label>
                   <input
@@ -858,7 +858,7 @@ export const EditResidentModal: React.FC = () => {
                     placeholder="Ej. Tomar en ayunas con abundante agua..."
                     value={nuevoMed.indicaciones}
                     onChange={(e) => setNuevoMed({ ...nuevoMed, indicaciones: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#B3803F]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
                   />
                 </div>
 
@@ -866,7 +866,7 @@ export const EditResidentModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleAgregarMedicamento}
-                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#274A3F] hover:bg-[#182F28] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-2xs"
+                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-2xs"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Agregar Medicamento</span>
@@ -881,7 +881,7 @@ export const EditResidentModal: React.FC = () => {
                 </span>
 
                 {medicamentos.length === 0 ? (
-                  <div className="p-3 bg-[#F7F6F2] rounded-xl text-center text-xs text-[#7A745F]">
+                  <div className="p-3 bg-[#F7F7F8] rounded-xl text-center text-xs text-[#7A745F]">
                     No tiene medicamentos prescritos registrados.
                   </div>
                 ) : (
@@ -895,7 +895,7 @@ export const EditResidentModal: React.FC = () => {
                           <Pill className="w-3.5 h-3.5" />
                         </div>
                         <div>
-                          <div className="text-xs font-bold text-[#182F28] flex items-center gap-2">
+                          <div className="text-xs font-bold text-[#075158] flex items-center gap-2">
                             <span>{m.medicamento}</span>
                             <span className="text-[10px] bg-[#FEF7EE] text-[#9A5B12] px-1.5 py-0.5 rounded font-medium border border-[#DCB87F]/30">
                               Dosis: {m.cantidad}
@@ -907,7 +907,7 @@ export const EditResidentModal: React.FC = () => {
                               {m.frecuencia}
                             </span>
                             <span className="flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-[#B3803F]" />
+                              <Calendar className="w-3 h-3 text-[#C68A3D]" />
                               Hasta: {m.fechaFin ? m.fechaFin : 'Continuo'}
                             </span>
                           </div>
@@ -937,31 +937,31 @@ export const EditResidentModal: React.FC = () => {
           {/* TAB 5: DOCUMENTOS & ARCHIVOS */}
           {activeTab === 'archivos' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-4 bg-[#F2F7F4] border border-[#274A3F]/20 rounded-2xl flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-[#274A3F] text-white shrink-0 mt-0.5">
+              <div className="p-4 bg-[#F2F7F4] border border-[#068591]/20 rounded-2xl flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-[#068591] text-white shrink-0 mt-0.5">
                   <Paperclip className="w-5 h-5 text-[#DCB87F]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#182F28]">
+                  <h4 className="text-sm font-bold text-[#075158]">
                     Expediente Digital y Archivos Adjuntos
                   </h4>
                   <p className="text-xs text-[#5C6058] mt-0.5 leading-relaxed">
                     Puede adjuntar o retirar documentos del residente (Historia clínica, epicrisis, exámenes médicos, documentos de identidad, consentimientos, etc.). 
-                    Al seleccionar un archivo se le solicitará indicar la <strong className="text-[#274A3F]">clase de archivo</strong> correspondiente.
+                    Al seleccionar un archivo se le solicitará indicar la <strong className="text-[#068591]">clase de archivo</strong> correspondiente.
                   </p>
                 </div>
               </div>
 
               {/* Formulario para Adjuntar Nuevo Archivo */}
-              <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] space-y-3">
-                <h5 className="text-xs font-bold text-[#182F28] flex items-center gap-1.5 uppercase font-mono tracking-wider">
-                  <FilePlus className="w-4 h-4 text-[#B3803F]" />
+              <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
+                <h5 className="text-xs font-bold text-[#075158] flex items-center gap-1.5 uppercase font-mono tracking-wider">
+                  <FilePlus className="w-4 h-4 text-[#C68A3D]" />
                   <span>Subir Nuevo Documento</span>
                 </h5>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#182F28] mb-1">
+                    <label className="block text-xs font-bold text-[#075158] mb-1">
                       Seleccionar Archivo (PDF, JPG, PNG, DOCX)
                     </label>
                     <input
@@ -969,23 +969,23 @@ export const EditResidentModal: React.FC = () => {
                       type="file"
                       accept=".pdf,image/*,.doc,.docx"
                       onChange={handleFileSelected}
-                      className="w-full text-xs text-[#5C6058] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-[#DEDBD1] file:text-xs file:font-bold file:bg-white file:text-[#182F28] hover:file:bg-[#ECE7DB] file:cursor-pointer cursor-pointer border border-[#DEDBD1] rounded-xl p-1 bg-white"
+                      className="w-full text-xs text-[#5C6058] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-[#DEDBD1] file:text-xs file:font-bold file:bg-white file:text-[#075158] hover:file:bg-[#EAE8DF] file:cursor-pointer cursor-pointer border border-[#DEDBD1] rounded-xl p-1 bg-white"
                     />
                     {archivoSeleccionado && (
-                      <span className="text-[11px] text-[#274A3F] font-semibold mt-1 block">
+                      <span className="text-[11px] text-[#068591] font-semibold mt-1 block">
                         ✓ Seleccionado: {archivoSeleccionado.name} ({(archivoSeleccionado.size / 1024).toFixed(1)} KB)
                       </span>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#182F28] mb-1">
+                    <label className="block text-xs font-bold text-[#075158] mb-1">
                       Clase de Archivo *
                     </label>
                     <select
                       value={nuevoArchivoClase}
                       onChange={(e) => setNuevoArchivoClase(e.target.value as ClaseArchivoResidente)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                     >
                       {CLASES_ARCHIVOS.map((c) => (
                         <option key={c} value={c}>{c}</option>
@@ -995,7 +995,7 @@ export const EditResidentModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#182F28] mb-1">
+                  <label className="block text-xs font-bold text-[#075158] mb-1">
                     Título o Descripción del Documento <span className="text-[#7A745F] font-normal">(Opcional)</span>
                   </label>
                   <input
@@ -1003,7 +1003,7 @@ export const EditResidentModal: React.FC = () => {
                     placeholder="Ej. Epicrisis reciente de hospitalización, Exámenes de sangre, Consentimiento firmado..."
                     value={nuevoArchivoDescripcion}
                     onChange={(e) => setNuevoArchivoDescripcion(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                   />
                 </div>
 
@@ -1012,7 +1012,7 @@ export const EditResidentModal: React.FC = () => {
                     type="button"
                     onClick={handleAgregarNuevoArchivo}
                     disabled={!archivoSeleccionado}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[#274A3F] hover:bg-[#182F28] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Agregar a la Lista</span>
@@ -1025,30 +1025,30 @@ export const EditResidentModal: React.FC = () => {
                 {/* Nuevos por Guardar */}
                 {nuevosArchivos.length > 0 && (
                   <div className="space-y-2">
-                    <span className="text-xs font-mono font-bold uppercase text-[#274A3F] flex items-center gap-1.5">
+                    <span className="text-xs font-mono font-bold uppercase text-[#068591] flex items-center gap-1.5">
                       <span>Nuevos Archivos por Subir ({nuevosArchivos.length})</span>
                     </span>
                     {nuevosArchivos.map((a) => (
                       <div
                         key={a.id}
-                        className="p-3 bg-[#F2F7F4] rounded-xl border border-[#274A3F]/30 flex items-center justify-between gap-3 shadow-2xs"
+                        className="p-3 bg-[#F2F7F4] rounded-xl border border-[#068591]/30 flex items-center justify-between gap-3 shadow-2xs"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-white border border-[#274A3F]/30 flex items-center justify-center shrink-0">
-                            <FileText className="w-4 h-4 text-[#274A3F]" />
+                          <div className="w-8 h-8 rounded-lg bg-white border border-[#068591]/30 flex items-center justify-center shrink-0">
+                            <FileText className="w-4 h-4 text-[#068591]" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold text-[#182F28] truncate max-w-[220px]">
+                              <span className="text-xs font-bold text-[#075158] truncate max-w-[220px]">
                                 {a.nombreArchivo}
                               </span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#274A3F] text-white">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#068591] text-white">
                                 {a.claseArchivo}
                               </span>
                               <span className="text-[10px] text-[#7A745F]">
                                 ({(a.tamanoBytes / 1024).toFixed(1)} KB)
                               </span>
-                              <span className="text-[10px] text-[#B3803F] font-bold">
+                              <span className="text-[10px] text-[#C68A3D] font-bold">
                                 • Pendiente de guardar
                               </span>
                             </div>
@@ -1080,25 +1080,25 @@ export const EditResidentModal: React.FC = () => {
                   </span>
 
                   {archivosExistentes.length === 0 ? (
-                    <div className="p-4 bg-[#F7F6F2] rounded-xl text-center text-xs text-[#7A745F]">
+                    <div className="p-4 bg-[#F7F7F8] rounded-xl text-center text-xs text-[#7A745F]">
                       El residente no tiene archivos registrados previamente.
                     </div>
                   ) : (
                     archivosExistentes.map((a, idx) => (
                       <div
                         key={a.id || idx}
-                        className="p-3 bg-white rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-3 shadow-2xs hover:border-[#274A3F]/50 transition-colors"
+                        className="p-3 bg-white rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-3 shadow-2xs hover:border-[#068591]/50 transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-[#F7F6F2] border border-[#DEDBD1] flex items-center justify-center shrink-0">
-                            <FileText className="w-4 h-4 text-[#274A3F]" />
+                          <div className="w-8 h-8 rounded-lg bg-[#F7F7F8] border border-[#DEDBD1] flex items-center justify-center shrink-0">
+                            <FileText className="w-4 h-4 text-[#068591]" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold text-[#182F28] truncate max-w-[220px]">
+                              <span className="text-xs font-bold text-[#075158] truncate max-w-[220px]">
                                 {a.nombreArchivo}
                               </span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#274A3F]/10 text-[#274A3F] border border-[#274A3F]/20">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#068591]/10 text-[#068591] border border-[#068591]/20">
                                 {a.claseArchivo}
                               </span>
                               {a.tamanoBytes && (
@@ -1121,7 +1121,7 @@ export const EditResidentModal: React.FC = () => {
                               href={a.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1.5 bg-[#F7F6F2] hover:bg-[#ECE7DB] border border-[#DEDBD1] rounded-lg text-[#274A3F] transition-colors flex items-center gap-1 text-[11px] font-bold"
+                              className="p-1.5 bg-[#F7F7F8] hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-lg text-[#068591] transition-colors flex items-center gap-1 text-[11px] font-bold"
                               title="Abrir documento"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -1152,7 +1152,7 @@ export const EditResidentModal: React.FC = () => {
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#182F28] rounded-xl cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] rounded-xl cursor-pointer"
               >
                 Cancelar
               </button>
@@ -1162,10 +1162,10 @@ export const EditResidentModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
-                <span>{loading ? 'Guardando en Base de Datos...' : 'Guardar Cambios'}</span>
+                <span>{loading ? 'Guardando...' : 'Guardar Cambios'}</span>
               </button>
             </div>
           </div>

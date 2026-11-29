@@ -33,27 +33,6 @@ import {
   MinutaItem,
   RegistroAlimentacion
 } from '../types';
-import {
-  SEED_RESIDENTES,
-  SEED_FAMILIARES,
-  SEED_TRABAJADORES,
-  SEED_TURNOS,
-  SEED_PERMISOS,
-  SEED_INCIDENTES,
-  SEED_CATALOGO_DOTACION,
-  SEED_DOTACIONES_RESIDENTES,
-  SEED_CATEGORIAS_ARTICULOS,
-  SEED_ARTICULOS_CATALOGO,
-  SEED_BODEGAS_SEDE,
-  SEED_INVENTARIO_STOCK,
-  SEED_MOVIMIENTOS_INVENTARIO,
-  SEED_TRASLADOS_SEDES,
-  SEED_TIEMPOS_COMIDA,
-  SEED_NIVELES_ESPESANTE,
-  SEED_PLANES_NUTRICIONALES,
-  SEED_MINUTAS_SEMANALES,
-  SEED_REGISTROS_ALIMENTACION
-} from '../data/seedData';
 import { adminApi } from '../services/api';
 import { limpiarIdentificacion } from '../utils/formatters';
 
@@ -380,66 +359,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [trabajadores, setTrabajadores] = useState<TrabajadorEmpleado[]>(() => {
     const saved = localStorage.getItem('samanya_admin_trabajadores');
-    let lista: TrabajadorEmpleado[] = [];
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          lista = parsed;
-        }
+        if (Array.isArray(parsed)) return parsed;
       } catch {}
     }
-    if (lista.length === 0) {
-      lista = [...SEED_TRABAJADORES];
-    }
-    // Asegurar que el Administrador siempre forme parte de la nómina con su foto real de perfil
-    let userAvatar = '/uploads/usuarios/usuario_1.jpg';
-    try {
-      const savedAuth = localStorage.getItem('samanya_auth_user');
-      if (savedAuth) {
-        const parsedAuth = JSON.parse(savedAuth);
-        if (parsedAuth?.avatarUrl) userAvatar = parsedAuth.avatarUrl;
-      }
-    } catch {}
-
-    const adminIndex = lista.findIndex(
-      (t) => t.id === 1 || t.area === 'Administrativo' || (t.email && t.email.toLowerCase().includes('admin'))
-    );
-
-    if (adminIndex === -1) {
-      const adminWorker = SEED_TRABAJADORES.find((t) => t.id === 1) || {
-        id: 1,
-        idCentro: 1,
-        tipoIdentificacion: 'CC',
-        identificacion: '1010123456',
-        nombres: 'Orlando Arturo',
-        apellidos: 'Valverde',
-        nombreCompleto: 'Orlando Arturo Valverde',
-        cargo: 'Administrador General del Centro',
-        area: 'Administrativo',
-        unidadAsignada: 'Dirección General & Operaciones',
-        telefono: '310 123 4567',
-        email: 'admin@samanya.com.co',
-        fechaContratacion: '2022-01-15',
-        tipoContrato: 'Término Indefinido',
-        eps: 'Sura EPS',
-        arl: 'Sura ARL',
-        estado: 'Activo',
-        avatarUrl: userAvatar,
-        turnoHabitual: 'Jornada Administrativa (08:00 - 17:00)'
-      };
-      lista = [adminWorker, ...lista];
-    } else {
-      // Si el administrador existente en caché local tiene una foto desactualizada o de prueba, sincronizarla
-      const currentAdmin = lista[adminIndex];
-      if (
-        !currentAdmin.avatarUrl ||
-        currentAdmin.avatarUrl.includes('photo-1534528741775-53994a69daeb')
-      ) {
-        lista[adminIndex] = { ...currentAdmin, avatarUrl: userAvatar };
-      }
-    }
-    return lista;
+    return [];
   });
 
   const [turnos, setTurnos] = useState<TurnoAsignado[]>(() => {
@@ -454,7 +380,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [incidentes, setIncidentes] = useState<IncidenteOperativo[]>(() => {
     const saved = localStorage.getItem('samanya_admin_incidentes');
-    return saved ? JSON.parse(saved) : SEED_INCIDENTES;
+    return saved ? JSON.parse(saved) : [];
   });
 
   // Catálogo y Dotación de Residentes (se sincroniza en vivo desde SMY_DOTACION_CATALOGO)
@@ -478,58 +404,58 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Módulo de Inventario y Almacén Multisede
   const [categoriasArticulos, setCategoriasArticulos] = useState<CategoriaArticulo[]>(() => {
     const saved = localStorage.getItem('samanya_admin_categorias_inv');
-    return saved ? JSON.parse(saved) : SEED_CATEGORIAS_ARTICULOS;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [articulosCatalogo, setArticulosCatalogo] = useState<ArticuloCatalogo[]>(() => {
     const saved = localStorage.getItem('samanya_admin_articulos_inv');
-    return saved ? JSON.parse(saved) : SEED_ARTICULOS_CATALOGO;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [bodegasSede, setBodegasSede] = useState<BodegaSede[]>(() => {
     const saved = localStorage.getItem('samanya_admin_bodegas_inv');
-    return saved ? JSON.parse(saved) : SEED_BODEGAS_SEDE;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [inventarioStock, setInventarioStock] = useState<InventarioStockSede[]>(() => {
     const saved = localStorage.getItem('samanya_admin_stock_inv');
-    return saved ? JSON.parse(saved) : SEED_INVENTARIO_STOCK;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [movimientosInventario, setMovimientosInventario] = useState<MovimientoInventario[]>(() => {
     const saved = localStorage.getItem('samanya_admin_movimientos_inv');
-    return saved ? JSON.parse(saved) : SEED_MOVIMIENTOS_INVENTARIO;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [trasladosSedes, setTrasladosSedes] = useState<TrasladoSedes[]>(() => {
     const saved = localStorage.getItem('samanya_admin_traslados_inv');
-    return saved ? JSON.parse(saved) : SEED_TRASLADOS_SEDES;
+    return saved ? JSON.parse(saved) : [];
   });
 
   // Módulo de Alimentación y Nutrición Multisede (Fase 2)
   const [tiemposComida, setTiemposComida] = useState<TiempoComida[]>(() => {
     const saved = localStorage.getItem('samanya_admin_tiempos_comida');
-    return saved ? JSON.parse(saved) : SEED_TIEMPOS_COMIDA;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [nivelesEspesante, setNivelesEspesante] = useState<NivelEspesante[]>(() => {
     const saved = localStorage.getItem('samanya_admin_niveles_espesante');
-    return saved ? JSON.parse(saved) : SEED_NIVELES_ESPESANTE;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [planesNutricionales, setPlanesNutricionales] = useState<PlanNutricional[]>(() => {
     const saved = localStorage.getItem('samanya_admin_planes_nutricionales');
-    return saved ? JSON.parse(saved) : SEED_PLANES_NUTRICIONALES;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [minutasSemanales, setMinutasSemanales] = useState<MinutaSemanal[]>(() => {
     const saved = localStorage.getItem('samanya_admin_minutas_semanales');
-    return saved ? JSON.parse(saved) : SEED_MINUTAS_SEMANALES;
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [registrosAlimentacion, setRegistrosAlimentacion] = useState<RegistroAlimentacion[]>(() => {
     const saved = localStorage.getItem('samanya_admin_registros_alimentacion');
-    return saved ? JSON.parse(saved) : SEED_REGISTROS_ALIMENTACION;
+    return saved ? JSON.parse(saved) : [];
   });
 
   useEffect(() => {
@@ -702,13 +628,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setResidentes(mapped);
         localStorage.setItem('samanya_admin_residentes', JSON.stringify(mapped));
         if (!silencioso) {
-          showToast(`✅ Sincronizados ${mapped.length} residentes desde la base de datos Oracle`, 'success');
+          showToast(`✅ Sincronizados ${mapped.length} residentes desde el servidor`, 'success');
         }
       }
     } catch (err: any) {
       console.error('[AdminContext] Error al sincronizar residentes con Oracle:', err);
       if (!silencioso) {
-        showToast(`❌ Error al conectar con Oracle: ${err.message || 'Error de conexión'}`, 'alert');
+        showToast(`❌ Error al conectar con el servidor: ${err.message || 'Error de conexión'}`, 'alert');
       }
     }
   };
@@ -758,37 +684,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const tieneAdmin = mapped.some(
           (t) => t.id === 1 || t.area === 'Administrativo' || (currentUser && t.id === currentUser.id)
         );
-        if (!tieneAdmin) {
+        if (!tieneAdmin && currentUser) {
           const adminExistente = trabajadores.find(
-            (t) => t.id === 1 || t.area === 'Administrativo' || (currentUser && t.id === currentUser.id)
-          ) || {
-            id: currentUser?.id || 1,
-            idCentro: activeSede.id,
-            tipoIdentificacion: 'CC',
-            identificacion: '1010123456',
-            nombres: currentUser?.nombreCompleto?.split(' ')[0] || 'Orlando Arturo',
-            apellidos: currentUser?.nombreCompleto?.split(' ').slice(1).join(' ') || 'Valverde',
-            nombreCompleto: currentUser?.nombreCompleto || 'Orlando Arturo Valverde',
-            cargo: currentUser?.nombreRol || 'Administrador General del Centro',
-            area: 'Administrativo',
-            unidadAsignada: 'Dirección General & Operaciones',
-            telefono: currentUser?.telefono || '310 123 4567',
-            email: currentUser?.email || 'admin@samanya.com.co',
-            fechaContratacion: '2022-01-15',
-            tipoContrato: 'Término Indefinido',
-            eps: 'Sura EPS',
-            arl: 'Sura ARL',
-            estado: 'Activo',
-            avatarUrl: currentUser?.avatarUrl || '/uploads/usuarios/usuario_1.jpg',
-            turnoHabitual: 'Jornada Administrativa (08:00 - 17:00)'
-          };
-          mapped.unshift(adminExistente);
+            (t) => t.id === currentUser.id || t.area === 'Administrativo'
+          );
+          if (adminExistente) {
+            mapped.unshift(adminExistente);
+          }
         }
 
         setTrabajadores(mapped);
         localStorage.setItem('samanya_admin_trabajadores', JSON.stringify(mapped));
         if (!silencioso) {
-          showToast(`✅ Sincronizados ${mapped.length} colaboradores desde Oracle`, 'success');
+          showToast(`✅ Sincronizados ${mapped.length} colaboradores`, 'success');
         }
       }
     } catch (err: any) {
@@ -841,7 +749,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setFamiliares(mapped);
         localStorage.setItem('samanya_admin_familiares', JSON.stringify(mapped));
         if (!silencioso) {
-          showToast(`✅ Sincronizados ${mapped.length} familiares desde Oracle`, 'success');
+          showToast(`✅ Sincronizados ${mapped.length} familiares`, 'success');
         }
       }
     } catch (err: any) {
@@ -943,12 +851,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ]);
       setIsOracleLive(true);
       if (!silencioso) {
-        showToast('✅ Sincronización completa con Oracle Cloud Database exitosa', 'success');
+        showToast('✅ Sincronización completa completa exitosa', 'success');
       }
     } catch (err: any) {
       setIsOracleLive(false);
       if (!silencioso) {
-        showToast('⚠️ No se pudo sincronizar completamente con Oracle', 'alert');
+        showToast('⚠️ No se pudo sincronizar completamente con el servidor', 'alert');
       }
     } finally {
       setIsSyncingGlobal(false);
@@ -980,7 +888,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     await sincronizarSedes(currentUser?.idOrganizacion);
     await sincronizarTodoConOracle(false);
-    showToast('🧹 Caché local depurada y datos restablecidos en vivo desde Oracle', 'info');
+    showToast('🧹 Caché local depurada y datos restablecidos desde el servidor', 'info');
   };
 
   // Sincronizar automáticamente con Oracle al cargar o cambiar sede
@@ -1065,7 +973,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       const resp = await adminApi.residentes.guardarFichaIngreso(payload);
       if (resp && resp.success) {
-        showToast('✅ Ficha Técnica y Valoración de Ingreso guardada exitosamente en Oracle', 'success');
+        showToast('✅ Ficha Técnica y Valoración de Ingreso guardada exitosamente', 'success');
         if (payload.idResidente) {
           await sincronizarResidentes(true);
         }
@@ -1074,7 +982,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     } catch (err: any) {
       console.error('[AdminContext] Error en guardarFichaIngreso:', err);
-      showToast(`❌ Error al guardar valoración: ${err.message || 'Error en base de datos'}`, 'alert');
+      showToast(`❌ Error al guardar valoración: ${err.message || 'Error al procesar la solicitud'}`, 'alert');
       throw err;
     }
   };
@@ -1125,29 +1033,29 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         );
 
         if (index === -1) {
-          const parts = (currentUser.nombreCompleto || 'Orlando Arturo Valverde').trim().split(' ');
-          const nombres = parts.length > 1 ? parts.slice(0, Math.ceil(parts.length / 2)).join(' ') : parts[0];
+          const parts = (currentUser.nombreCompleto || '').trim().split(' ');
+          const nombres = parts.length > 1 ? parts.slice(0, Math.ceil(parts.length / 2)).join(' ') : (parts[0] || '');
           const apellidos = parts.length > 1 ? parts.slice(Math.ceil(parts.length / 2)).join(' ') : '';
           const nuevoAdmin: TrabajadorEmpleado = {
-            id: currentUser.id || 1,
+            id: currentUser.id,
             idCentro: activeSedeId,
             tipoIdentificacion: 'CC',
-            identificacion: '1010123456',
+            identificacion: '',
             nombres,
             apellidos,
-            nombreCompleto: currentUser.nombreCompleto || 'Orlando Arturo Valverde',
-            cargo: currentUser.nombreRol || 'Administrador General del Centro',
+            nombreCompleto: currentUser.nombreCompleto || '',
+            cargo: currentUser.nombreRol || 'Administrador',
             area: 'Administrativo',
-            unidadAsignada: 'Dirección General & Operaciones',
-            telefono: currentUser.telefono || '310 123 4567',
-            email: currentUser.email || 'admin@samanya.com.co',
-            fechaContratacion: '2022-01-15',
+            unidadAsignada: '',
+            telefono: currentUser.telefono || '',
+            email: currentUser.email || '',
+            fechaContratacion: new Date().toISOString().slice(0, 10),
             tipoContrato: 'Término Indefinido',
-            eps: 'Sura EPS',
-            arl: 'Sura ARL',
+            eps: '',
+            arl: '',
             estado: 'Activo',
-            avatarUrl: currentUser.avatarUrl || '/uploads/usuarios/usuario_1.jpg',
-            turnoHabitual: 'Jornada Administrativa (08:00 - 17:00)'
+            avatarUrl: currentUser.avatarUrl,
+            turnoHabitual: 'Diurno Administrativo'
           };
           return [nuevoAdmin, ...prev];
         } else {
@@ -1309,7 +1217,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return false;
       }
     } catch (err: any) {
-      showToast(err.message || 'Error al actualizar perfil en Oracle', 'alert');
+      showToast(err.message || 'Error al actualizar perfil', 'alert');
       return false;
     }
   };
@@ -1330,7 +1238,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return false;
       }
     } catch (err: any) {
-      showToast(err.message || 'Error al cambiar contraseña en Oracle', 'alert');
+      showToast(err.message || 'Error al cambiar contraseña', 'alert');
       return false;
     }
   };
@@ -1629,10 +1537,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         await registrarDotacionResidente(realId, data.dotacionInicial);
       }
 
-      showToast(`✅ Residente ${data.nombres} ${data.apellidos} guardado exitosamente en la base de datos Oracle`, 'success');
+      showToast(`✅ Residente ${data.nombres} ${data.apellidos} guardado exitosamente`, 'success');
     } catch (err: any) {
       console.error('[Error registrarResidente Oracle]:', err);
-      showToast(`❌ Error al guardar en base de datos Oracle: ${err.message || 'No se pudo completar la operación'}`, 'alert');
+      showToast(`❌ Error al guardar en el sistema: ${err.message || 'No se pudo completar la operación'}`, 'alert');
       throw err;
     }
   };
@@ -2096,10 +2004,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         );
       }
 
-      showToast(`✅ Familiar ${nombreCompleto} registrado exitosamente en la base de datos Oracle`, 'success');
+      showToast(`✅ Familiar ${nombreCompleto} registrado exitosamente`, 'success');
     } catch (err: any) {
       console.error('[Error registrarFamiliar Oracle]:', err);
-      showToast(`❌ Error al registrar familiar en Oracle: ${err.message || 'Fallo de inserción'}`, 'alert');
+      showToast(`❌ Error al registrar familiar: ${err.message || 'Fallo de inserción'}`, 'alert');
       throw err;
     }
   };
@@ -2633,11 +2541,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return { ...prev, ...data, id: idReal, nombreCompleto, bitacora: bitacoraActualizada };
       });
 
-      showToast('✅ Cambios del residente guardados exitosamente en Oracle', 'success');
+      showToast('✅ Cambios del residente guardados exitosamente', 'success');
       sincronizarResidentes(true).catch(() => {});
     } catch (err: any) {
       console.error('[Error actualizarResidente Oracle]:', err);
-      showToast(`❌ Error al actualizar en base de datos Oracle: ${err.message || 'Fallo de actualización'}`, 'alert');
+      showToast(`❌ Error al actualizar en el sistema: ${err.message || 'Fallo de actualización'}`, 'alert');
       throw err;
     }
   };

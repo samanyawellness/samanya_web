@@ -120,7 +120,7 @@ export const ResidentsView: React.FC = () => {
       {/* Header Sección */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-bold text-[#182F28]">
+          <h2 className="font-serif text-2xl font-bold text-[#075158]">
             Directorio y Admisión de Residentes
           </h2>
           <p className="text-xs text-[#5C6058] mt-0.5">
@@ -140,27 +140,27 @@ export const ResidentsView: React.FC = () => {
                 setIsSyncing(false);
               }
             }}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-[#F2EFE9] text-[#182F28] border border-[#DEDBD1] font-semibold rounded-xl text-sm shadow-2xs transition-all cursor-pointer disabled:opacity-50"
-            title="Consultar y sincronizar censo real desde la base de datos Oracle"
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-[#F2EFE9] text-[#075158] border border-[#DEDBD1] font-semibold rounded-xl text-sm shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+            title="Consultar y sincronizar censo real desde el servidor"
           >
-            <RefreshCw className={`w-4 h-4 text-[#274A3F] ${isSyncing ? 'animate-spin' : ''}`} />
-            <span>{isSyncing ? 'Sincronizando...' : 'Sincronizar con Oracle'}</span>
+            <RefreshCw className={`w-4 h-4 text-[#068591] ${isSyncing ? 'animate-spin' : ''}`} />
+            <span>{isSyncing ? 'Sincronizando...' : 'Sincronizar'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsGestionDotacionOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-[#F2EFE9] text-[#182F28] border border-[#DEDBD1] font-semibold rounded-xl text-sm shadow-2xs transition-all cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-[#F2EFE9] text-[#075158] border border-[#DEDBD1] font-semibold rounded-xl text-sm shadow-2xs transition-all cursor-pointer"
             title="Administrar plantilla genérica y catálogo de dotación de ingreso"
           >
-            <Package className="w-4 h-4 text-[#B3803F]" />
+            <Package className="w-4 h-4 text-[#C68A3D]" />
             <span>Catálogo Dotación</span>
           </button>
 
           <button
             type="button"
             onClick={() => abrirSolicitarDotacion()}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-[#182F28] hover:bg-[#274A3F] text-[#DCB87F] border border-[#DCB87F]/40 font-bold rounded-xl text-sm shadow-2xs transition-all cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/40 font-bold rounded-xl text-sm shadow-2xs transition-all cursor-pointer"
             title="Ingresar solicitud de dotación, lencería o insumos para cualquier residente"
           >
             <ClipboardList className="w-4 h-4 text-[#DCB87F]" />
@@ -170,7 +170,7 @@ export const ResidentsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsRegisterResidentOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             <span>Admitir Nuevo Residente</span>
@@ -189,7 +189,7 @@ export const ResidentsView: React.FC = () => {
               placeholder="Buscar por nombre, documento, habitación o expediente..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+              className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
             />
             {searchTerm && (
               <button
@@ -205,11 +205,11 @@ export const ResidentsView: React.FC = () => {
 
           {/* Filtro por Estado */}
           <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-[#B3803F]" />
+            <Filter className="w-3.5 h-3.5 text-[#C68A3D]" />
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#26241F] focus:outline-none focus:border-[#B3803F]"
+              className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#292A24] focus:outline-none focus:border-[#C68A3D]"
             >
               <option value="TODOS">Todos los Estados</option>
               <option value="Activo">Activos</option>
@@ -223,7 +223,7 @@ export const ResidentsView: React.FC = () => {
           <select
             value={filterMobility}
             onChange={(e) => setFilterMobility(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#26241F] focus:outline-none focus:border-[#B3803F]"
+            className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#292A24] focus:outline-none focus:border-[#C68A3D]"
           >
             <option value="TODOS">Toda Movilidad</option>
             <option value="Independiente">Independiente</option>
@@ -253,7 +253,7 @@ export const ResidentsView: React.FC = () => {
             return (
               <div
                 key={res.id}
-                className="admin-card p-5 space-y-4 hover:border-[#B3803F] transition-all flex flex-col justify-between"
+                className="admin-card p-5 space-y-4 hover:border-[#C68A3D] transition-all flex flex-col justify-between"
               >
                 <div>
                   {/* Cabecera Tarjeta */}
@@ -269,7 +269,7 @@ export const ResidentsView: React.FC = () => {
                         textClass="text-base"
                       />
                       <div>
-                        <h4 className="font-serif font-bold text-base text-[#182F28] leading-snug">
+                        <h4 className="font-serif font-bold text-base text-[#075158] leading-snug">
                           {res.nombreCompleto}
                         </h4>
                         <div className="flex items-center gap-2 mt-0.5">
@@ -299,7 +299,7 @@ export const ResidentsView: React.FC = () => {
                   {/* Info Cuidado */}
                   <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-[#DEDBD1]/60 text-xs text-[#4B4636]">
                     <div className="flex items-center gap-1.5">
-                      <Bed className="w-3.5 h-3.5 text-[#B3803F]" />
+                      <Bed className="w-3.5 h-3.5 text-[#C68A3D]" />
                       <span>Hab. <strong>{res.habitacion}</strong> ({res.cama})</span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -339,7 +339,7 @@ export const ResidentsView: React.FC = () => {
 
                   {/* Familiar Responsable */}
                   {mainAcudiente && (
-                    <div className="mt-3 p-2.5 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] text-xs space-y-0.5">
+                    <div className="mt-3 p-2.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] text-xs space-y-0.5">
                       <div className="flex items-center justify-between">
                         <div className="text-[10px] font-mono uppercase text-[#7A745F] font-bold">
                           Familiar Contacto ({mainAcudiente.parentesco})
@@ -361,7 +361,7 @@ export const ResidentsView: React.FC = () => {
                           <span>Editar</span>
                         </button>
                       </div>
-                      <div className="font-bold text-[#182F28]">
+                      <div className="font-bold text-[#075158]">
                         {mainAcudiente.nombreCompleto}
                       </div>
                       <div className="text-[11px] text-[#5C6058] flex items-center gap-1">
@@ -380,9 +380,9 @@ export const ResidentsView: React.FC = () => {
 
                     if (resDot.length === 0) {
                       return (
-                        <div className="mt-2.5 p-2 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] flex items-center justify-between text-xs">
+                        <div className="mt-2.5 p-2 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between text-xs">
                           <div className="flex items-center gap-1.5 text-[#7A745F]">
-                            <Package className="w-3.5 h-3.5 text-[#B3803F]" />
+                            <Package className="w-3.5 h-3.5 text-[#C68A3D]" />
                             <span>Sin dotación asignada</span>
                           </div>
                           <button
@@ -401,9 +401,9 @@ export const ResidentsView: React.FC = () => {
                     }
 
                     return (
-                      <div className="mt-2.5 p-2 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5 text-[#182F28] font-semibold">
-                          <Package className="w-3.5 h-3.5 text-[#B3803F]" />
+                      <div className="mt-2.5 p-2 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-1.5 text-[#075158] font-semibold">
+                          <Package className="w-3.5 h-3.5 text-[#C68A3D]" />
                           <span>{resDot.length} artículo(s)</span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -464,10 +464,10 @@ export const ResidentsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenDetail(res)}
-                      className="py-2 px-3 bg-[#F7F6F2] hover:bg-[#ECE7DB] text-[#182F28] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
+                      className="py-2 px-3 bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
                       title="Ver expediente clínico y bitácora diaria"
                     >
-                      <Eye className="w-3.5 h-3.5 text-[#B3803F]" />
+                      <Eye className="w-3.5 h-3.5 text-[#C68A3D]" />
                       <span>Expediente</span>
                     </button>
 
@@ -500,7 +500,7 @@ export const ResidentsView: React.FC = () => {
                         className="py-1.5 px-2 bg-white hover:bg-[#F2EFE9] text-[#4B4636] font-semibold rounded-xl text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer border border-[#DEDBD1]"
                         title="Solicitar dotación para este residente"
                       >
-                        <ClipboardList className="w-3.5 h-3.5 text-[#B3803F]" />
+                        <ClipboardList className="w-3.5 h-3.5 text-[#C68A3D]" />
                         <span>Solicitar</span>
                       </button>
 
@@ -522,7 +522,7 @@ export const ResidentsView: React.FC = () => {
                         className="py-1.5 px-2.5 bg-white hover:bg-[#F2EFE9] text-[#4B4636] font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
                         title="Solicitar dotación para este residente"
                       >
-                        <ClipboardList className="w-3.5 h-3.5 text-[#B3803F]" />
+                        <ClipboardList className="w-3.5 h-3.5 text-[#C68A3D]" />
                         <span>Solicitar</span>
                       </button>
 
@@ -555,7 +555,7 @@ export const ResidentsView: React.FC = () => {
             return (
               <div
                 key={res.id}
-                className="bg-white rounded-2xl border border-[#DEDBD1] p-4 shadow-xs hover:border-[#B3803F] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-white rounded-2xl border border-[#DEDBD1] p-4 shadow-xs hover:border-[#C68A3D] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 {/* Info Identificación & Avatar */}
                 <div className="flex items-center gap-3 min-w-[260px]">
@@ -569,7 +569,7 @@ export const ResidentsView: React.FC = () => {
                     textClass="text-sm"
                   />
                   <div>
-                    <h4 className="font-serif font-bold text-sm text-[#182F28] leading-tight">
+                    <h4 className="font-serif font-bold text-sm text-[#075158] leading-tight">
                       {res.nombreCompleto}
                     </h4>
                     <div className="flex items-center gap-2 mt-0.5 text-xs text-[#7A745F]">
@@ -584,17 +584,17 @@ export const ResidentsView: React.FC = () => {
 
                 {/* Ubicación y Cuidado */}
                 <div className="flex flex-wrap items-center gap-3 text-xs text-[#4B4636]">
-                  <div className="flex items-center gap-1 bg-[#F7F6F2] px-2.5 py-1 rounded-lg border border-[#DEDBD1]">
-                    <Bed className="w-3.5 h-3.5 text-[#B3803F]" />
+                  <div className="flex items-center gap-1 bg-[#F7F7F8] px-2.5 py-1 rounded-lg border border-[#DEDBD1]">
+                    <Bed className="w-3.5 h-3.5 text-[#C68A3D]" />
                     <span>Hab. <strong>{res.habitacion}</strong> ({res.cama})</span>
                   </div>
 
-                  <div className="flex items-center gap-1 bg-[#F7F6F2] px-2.5 py-1 rounded-lg border border-[#DEDBD1]">
+                  <div className="flex items-center gap-1 bg-[#F7F7F8] px-2.5 py-1 rounded-lg border border-[#DEDBD1]">
                     <Activity className="w-3.5 h-3.5 text-[#068591]" />
                     <span>{res.nivelMovilidad}</span>
                   </div>
 
-                  <div className="flex items-center gap-1 bg-[#F7F6F2] px-2.5 py-1 rounded-lg border border-[#DEDBD1]">
+                  <div className="flex items-center gap-1 bg-[#F7F7F8] px-2.5 py-1 rounded-lg border border-[#DEDBD1]">
                     <Utensils className="w-3.5 h-3.5 text-[#7A4F9E]" />
                     <span>Dieta: {res.tipoDieta}</span>
                   </div>
@@ -604,7 +604,7 @@ export const ResidentsView: React.FC = () => {
                 <div className="text-xs text-[#5C6058] min-w-[180px]">
                   {mainAcudiente ? (
                     <div>
-                      <div className="font-bold text-[#182F28] truncate">{mainAcudiente.nombreCompleto}</div>
+                      <div className="font-bold text-[#075158] truncate">{mainAcudiente.nombreCompleto}</div>
                       <div className="text-[11px] flex items-center gap-1 text-[#7A745F]">
                         <Phone className="w-3 h-3 text-[#068591]" />
                         <span>{mainAcudiente.telefono} ({mainAcudiente.parentesco})</span>
@@ -635,10 +635,10 @@ export const ResidentsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleOpenDetail(res)}
-                    className="p-2 bg-[#F7F6F2] hover:bg-[#ECE7DB] text-[#182F28] rounded-xl border border-[#DEDBD1] transition-colors cursor-pointer"
+                    className="p-2 bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] rounded-xl border border-[#DEDBD1] transition-colors cursor-pointer"
                     title="Ver Expediente Clínico"
                   >
-                    <Eye className="w-4 h-4 text-[#B3803F]" />
+                    <Eye className="w-4 h-4 text-[#C68A3D]" />
                   </button>
 
                   <button
@@ -683,7 +683,7 @@ export const ResidentsView: React.FC = () => {
         <div className="bg-white rounded-2xl border border-[#DEDBD1] shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F6F2] border-b border-[#DEDBD1] text-[#7A745F] font-mono uppercase tracking-wider font-semibold">
+              <thead className="bg-[#F7F7F8] border-b border-[#DEDBD1] text-[#7A745F] font-mono uppercase tracking-wider font-semibold">
                 <tr>
                   <th className="py-3.5 px-4">Residente</th>
                   <th className="py-3.5 px-4">Documento</th>
@@ -713,7 +713,7 @@ export const ResidentsView: React.FC = () => {
                             textClass="text-xs"
                           />
                           <div>
-                            <div className="font-bold text-[#182F28]">{res.nombreCompleto}</div>
+                            <div className="font-bold text-[#075158]">{res.nombreCompleto}</div>
                             <div className="text-[11px] text-[#7A745F] font-mono">
                               Exp: {res.codigoExpediente} • {res.edad} años
                             </div>
@@ -722,14 +722,14 @@ export const ResidentsView: React.FC = () => {
                       </td>
 
                       {/* Identificación */}
-                      <td className="py-3 px-4 font-mono font-semibold text-[#182F28]">
+                      <td className="py-3 px-4 font-mono font-semibold text-[#075158]">
                         {res.tipoIdentificacion} {res.identificacion}
                       </td>
 
                       {/* Habitación & Cama */}
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-[#182F28] flex items-center gap-1.5">
-                          <Bed className="w-3.5 h-3.5 text-[#B3803F]" />
+                        <div className="font-semibold text-[#075158] flex items-center gap-1.5">
+                          <Bed className="w-3.5 h-3.5 text-[#C68A3D]" />
                           <span>Hab. {res.habitacion}</span>
                         </div>
                         <div className="text-[11px] text-[#7A745F] font-mono">
@@ -739,7 +739,7 @@ export const ResidentsView: React.FC = () => {
 
                       {/* Movilidad & Dieta */}
                       <td className="py-3 px-4">
-                        <div className="font-medium text-[#182F28]">{res.nivelMovilidad}</div>
+                        <div className="font-medium text-[#075158]">{res.nivelMovilidad}</div>
                         <div className="text-[11px] text-[#7A745F]">Dieta: {res.tipoDieta}</div>
                       </td>
 
@@ -747,7 +747,7 @@ export const ResidentsView: React.FC = () => {
                       <td className="py-3 px-4">
                         {mainAcudiente ? (
                           <div>
-                            <div className="font-bold text-[#182F28]">{mainAcudiente.nombreCompleto}</div>
+                            <div className="font-bold text-[#075158]">{mainAcudiente.nombreCompleto}</div>
                             <div className="text-[11px] text-[#5C6058] flex items-center gap-1">
                               <Phone className="w-3 h-3 text-[#068591]" />
                               <span>{mainAcudiente.telefono} ({mainAcudiente.parentesco})</span>
@@ -779,10 +779,10 @@ export const ResidentsView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleOpenDetail(res)}
-                            className="p-1.5 rounded-lg bg-[#F7F6F2] hover:bg-[#ECE7DB] text-[#182F28] transition-colors cursor-pointer border border-[#DEDBD1]"
+                            className="p-1.5 rounded-lg bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] transition-colors cursor-pointer border border-[#DEDBD1]"
                             title="Ver Expediente Clínico"
                           >
-                            <Eye className="w-3.5 h-3.5 text-[#B3803F]" />
+                            <Eye className="w-3.5 h-3.5 text-[#C68A3D]" />
                           </button>
 
                           <button
@@ -842,14 +842,14 @@ export const ResidentsView: React.FC = () => {
             <Users className="w-7 h-7" />
           </div>
           <div className="space-y-1">
-            <h4 className="font-serif font-bold text-lg text-[#182F28]">
+            <h4 className="font-serif font-bold text-lg text-[#075158]">
               {residentes.length === 0
-                ? 'Base de Datos Oracle Conectada (Sin Residentes)'
+                ? 'Sin Residentes Registrados'
                 : 'No se encontraron residentes con los filtros aplicados'}
             </h4>
             <p className="text-xs text-[#7A745F] max-w-md mx-auto leading-relaxed">
               {residentes.length === 0
-                ? 'El censo en Oracle Autonomous Database está actualmente vacío o recién inicializado. Puedes admitir el primer residente o sincronizar en cualquier momento.'
+                ? 'El censo de esta sede está actualmente vacío. Puedes admitir el primer residente o sincronizar en cualquier momento.'
                 : 'Ajusta los criterios de búsqueda o limpia los filtros para ver todos los residentes.'}
             </p>
           </div>
@@ -857,7 +857,7 @@ export const ResidentsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsRegisterResidentOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Admitir Primer Residente</span>

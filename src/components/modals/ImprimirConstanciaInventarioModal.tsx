@@ -119,15 +119,15 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
         {/* Header no imprimible */}
-        <div className="p-4 sm:p-5 bg-[#182F28] text-white flex items-center justify-between print:hidden">
+        <div className="p-4 sm:p-5 bg-[#075158] text-white flex items-center justify-between print:hidden">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#274A3F] border border-[#DCB87F]/40 flex items-center justify-center text-[#DCB87F]">
+            <div className="w-10 h-10 rounded-2xl bg-[#068591] border border-[#DCB87F]/40 flex items-center justify-center text-[#DCB87F]">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
               <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
                 <span>Constancia de Insumos en Custodia</span>
-                <span className="text-[11px] font-mono font-normal px-2 py-0.5 rounded-full bg-[#274A3F] text-[#DCB87F]">
+                <span className="text-[11px] font-mono font-normal px-2 py-0.5 rounded-full bg-[#068591] text-[#DCB87F]">
                   {radicado}
                 </span>
               </h3>
@@ -141,7 +141,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
             <button
               type="button"
               onClick={handleCopiarWhatsApp}
-              className="flex items-center gap-1.5 px-3 py-2 bg-[#274A3F] hover:bg-[#346052] text-[#DCB87F] text-xs font-bold rounded-xl transition-colors cursor-pointer border border-[#DCB87F]/30"
+              className="flex items-center gap-1.5 px-3 py-2 bg-[#068591] hover:bg-[#346052] text-[#DCB87F] text-xs font-bold rounded-xl transition-colors cursor-pointer border border-[#DCB87F]/30"
               title="Copiar resumen en formato texto para WhatsApp"
             >
               {copiadoTexto ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
@@ -151,7 +151,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#DCB87F] hover:bg-[#c9a56c] text-[#182F28] text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#DCB87F] hover:bg-[#c9a56c] text-[#075158] text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs"
               title="Imprimir constancia o guardar en PDF"
             >
               <Printer className="w-4 h-4" />
@@ -181,13 +181,13 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
           <div className="border border-[#DEDBD1] rounded-2xl p-6 sm:p-8 bg-white shadow-2xs print:border-none print:shadow-none print:p-0 space-y-6">
             
             {/* Membrete Oficial */}
-            <div className="flex items-start justify-between border-b-2 border-[#182F28] pb-4">
+            <div className="flex items-start justify-between border-b-2 border-[#075158] pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xl font-serif font-black tracking-wide text-[#182F28]">
+                  <span className="text-xl font-serif font-black tracking-wide text-[#075158]">
                     SAMANYA WELLNESS
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest bg-[#182F28] text-[#DCB87F] px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold uppercase tracking-widest bg-[#075158] text-[#DCB87F] px-2 py-0.5 rounded">
                     Almacén e Inventarios
                   </span>
                 </div>
@@ -196,7 +196,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
                 </p>
                 <div className="flex items-center gap-3 text-[11px] text-[#7A745F] mt-1.5 flex-wrap">
                   <span className="flex items-center gap-1">
-                    <Building2 className="w-3.5 h-3.5 text-[#182F28]" />
+                    <Building2 className="w-3.5 h-3.5 text-[#075158]" />
                     {activeSede.nombre} — {activeSede.ciudad}
                   </span>
                   <span>•</span>
@@ -205,7 +205,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
               </div>
 
               <div className="text-right">
-                <div className="text-xs font-mono font-bold text-[#182F28] bg-[#F7F6F2] px-3 py-1 rounded-lg border border-[#DEDBD1] inline-block">
+                <div className="text-xs font-mono font-bold text-[#075158] bg-[#F7F7F8] px-3 py-1 rounded-lg border border-[#DEDBD1] inline-block">
                   {radicado}
                 </div>
                 <div className="text-[11px] text-[#7A745F] mt-1 flex items-center justify-end gap-1">
@@ -216,26 +216,26 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
             </div>
 
             {/* Datos del Residente y Acudiente */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] text-xs">
               <div className="space-y-1.5">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[#7A745F]">
                   Información del Residente
                 </div>
-                <div className="font-bold text-sm text-[#182F28]">
+                <div className="font-bold text-sm text-[#075158]">
                   {residente.nombreCompleto}
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-[#5C6058]">
                   <div>
-                    <span className="font-semibold text-[#182F28]">Expediente:</span> {residente.codigoExpediente}
+                    <span className="font-semibold text-[#075158]">Expediente:</span> {residente.codigoExpediente}
                   </div>
                   <div>
-                    <span className="font-semibold text-[#182F28]">Documento:</span> {residente.identificacion}
+                    <span className="font-semibold text-[#075158]">Documento:</span> {residente.identificacion}
                   </div>
                   <div>
-                    <span className="font-semibold text-[#182F28]">Habitación:</span> {residente.habitacion}
+                    <span className="font-semibold text-[#075158]">Habitación:</span> {residente.habitacion}
                   </div>
                   <div>
-                    <span className="font-semibold text-[#182F28]">Edad:</span> {residente.edad} años
+                    <span className="font-semibold text-[#075158]">Edad:</span> {residente.edad} años
                   </div>
                 </div>
               </div>
@@ -244,14 +244,14 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[#7A745F]">
                   Acudiente / Contacto Principal
                 </div>
-                <div className="font-bold text-sm text-[#182F28]">
+                <div className="font-bold text-sm text-[#075158]">
                   {acudientePrincipal ? acudientePrincipal.nombreCompleto : 'No registrado'}
                 </div>
                 <div className="space-y-1 text-[#5C6058]">
                   {acudientePrincipal && (
                     <>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-[#182F28]">Parentesco:</span> {acudientePrincipal.parentesco || 'Familiar'}
+                        <span className="font-semibold text-[#075158]">Parentesco:</span> {acudientePrincipal.parentesco || 'Familiar'}
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Phone className="w-3 h-3 text-[#068591]" />
@@ -293,7 +293,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
             {/* Tabla 1: Saldos Actuales por Insumo */}
             <div className="space-y-2">
               <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-1">
-                <h4 className="font-serif font-bold text-sm text-[#182F28] flex items-center gap-2">
+                <h4 className="font-serif font-bold text-sm text-[#075158] flex items-center gap-2">
                   <Boxes className="w-4 h-4 text-[#1E7A4C]" />
                   <span>1. Estado de Existencias Actuales en Custodia</span>
                 </h4>
@@ -302,7 +302,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border border-[#DEDBD1] rounded-xl overflow-hidden">
-                  <thead className="bg-[#182F28] text-white font-serif">
+                  <thead className="bg-[#075158] text-white font-serif">
                     <tr>
                       <th className="py-2 px-3">Código</th>
                       <th className="py-2 px-3">Artículo / Insumo</th>
@@ -322,12 +322,12 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
                       </tr>
                     ) : (
                       insumos.map((it) => (
-                        <tr key={it.idArticulo} className="hover:bg-[#F7F6F2]">
-                          <td className="py-2.5 px-3 font-mono font-bold text-[11px] text-[#182F28]">
+                        <tr key={it.idArticulo} className="hover:bg-[#F7F7F8]">
+                          <td className="py-2.5 px-3 font-mono font-bold text-[11px] text-[#075158]">
                             {it.codigoArticulo}
                           </td>
                           <td className="py-2.5 px-3">
-                            <div className="font-bold text-[#182F28]">{it.nombreArticulo}</div>
+                            <div className="font-bold text-[#075158]">{it.nombreArticulo}</div>
                             <div className="text-[10px] text-[#7A745F]">{it.categoria}</div>
                           </td>
                           <td className="py-2.5 px-3 text-[#5C6058]">{it.bodegaNombre}</td>
@@ -340,7 +340,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
                           <td className="py-2.5 px-3 text-center font-mono font-bold text-emerald-800 bg-emerald-50">
                             {it.saldoDisponible} {it.unidadMedida}s
                           </td>
-                          <td className="py-2.5 px-3 text-right font-medium text-[#182F28]">
+                          <td className="py-2.5 px-3 text-right font-medium text-[#075158]">
                             {it.empaquesEquivalentes || `${it.saldoDisponible} uds`}
                           </td>
                         </tr>
@@ -354,7 +354,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
             {/* Tabla 2: Histórico Reciente de Movimientos */}
             <div className="space-y-2">
               <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-1">
-                <h4 className="font-serif font-bold text-sm text-[#182F28]">
+                <h4 className="font-serif font-bold text-sm text-[#075158]">
                   2. Histórico de Movimientos (Entradas y Salidas)
                 </h4>
                 <span className="text-[11px] text-[#7A745F] font-mono">{movimientos.length} registro(s)</span>
@@ -362,7 +362,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border border-[#DEDBD1] rounded-xl overflow-hidden">
-                  <thead className="bg-[#F7F6F2] text-[#182F28] font-bold border-b border-[#DEDBD1]">
+                  <thead className="bg-[#F7F7F8] text-[#075158] font-bold border-b border-[#DEDBD1]">
                     <tr>
                       <th className="py-2 px-3">Fecha y Hora</th>
                       <th className="py-2 px-3">Documento</th>
@@ -384,11 +384,11 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
                         const esEntrada = mov.tipoMovimiento.startsWith('ENTRADA') || mov.tipoMovimiento === 'AJUSTE_FISICO_POSITIVO';
                         const primerDetalle = mov.detalles[0];
                         return (
-                          <tr key={mov.id} className="hover:bg-[#F7F6F2]">
+                          <tr key={mov.id} className="hover:bg-[#F7F7F8]">
                             <td className="py-2 px-3 text-[11px] text-[#5C6058] whitespace-nowrap">
                               {mov.fechaMovimiento}
                             </td>
-                            <td className="py-2 px-3 font-mono font-bold text-[11px] text-[#182F28]">
+                            <td className="py-2 px-3 font-mono font-bold text-[11px] text-[#075158]">
                               {mov.numeroDocumento}
                             </td>
                             <td className="py-2 px-3">
@@ -403,7 +403,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
                                 {esEntrada ? 'Aporte Familiar' : 'Dispensación'}
                               </span>
                             </td>
-                            <td className="py-2 px-3 font-semibold text-[#182F28]">
+                            <td className="py-2 px-3 font-semibold text-[#075158]">
                               {primerDetalle?.nombreArticulo || 'Insumo'}
                               {primerDetalle?.cantidadEmpaques && primerDetalle?.unidadesPorEmpaque && (
                                 <span className="text-[10px] text-[#7A745F] block font-normal">
@@ -417,7 +417,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
                               </span>
                             </td>
                             <td className="py-2 px-3 text-[11px] text-[#5C6058]">
-                              <div className="font-semibold text-[#182F28]">
+                              <div className="font-semibold text-[#075158]">
                                 {mov.nombreUsuarioRegistra}
                               </div>
                               {mov.observaciones && (
@@ -439,19 +439,19 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
             <div className="grid grid-cols-3 gap-6 pt-10 border-t border-[#DEDBD1] text-center text-xs">
               <div className="space-y-1">
                 <div className="border-b border-black w-4/5 mx-auto mb-2"></div>
-                <div className="font-bold text-[#182F28]">Responsable de Almacén / Farmacia</div>
+                <div className="font-bold text-[#075158]">Responsable de Almacén / Farmacia</div>
                 <div className="text-[11px] text-[#7A745F]">Samanya Wellness — {activeSede.nombre}</div>
               </div>
 
               <div className="space-y-1">
                 <div className="border-b border-black w-4/5 mx-auto mb-2"></div>
-                <div className="font-bold text-[#182F28]">Enfermera(o) Jefe / Asistencial</div>
+                <div className="font-bold text-[#075158]">Enfermera(o) Jefe / Asistencial</div>
                 <div className="text-[11px] text-[#7A745F]">Verificación de Custodia y Suministro</div>
               </div>
 
               <div className="space-y-1">
                 <div className="border-b border-black w-4/5 mx-auto mb-2"></div>
-                <div className="font-bold text-[#182F28]">Familiar / Acudiente Receptor</div>
+                <div className="font-bold text-[#075158]">Familiar / Acudiente Receptor</div>
                 <div className="text-[11px] text-[#7A745F]">
                   {acudientePrincipal ? acudientePrincipal.nombreCompleto : 'C.C. ___________________'}
                 </div>
@@ -459,7 +459,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
             </div>
 
             {/* Cláusula de Transparencia */}
-            <div className="p-3 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1] text-[10px] text-[#7A745F] text-center">
+            <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] text-[10px] text-[#7A745F] text-center">
               Constancia oficial generada automáticamente por el módulo de inventarios de Samanya Wellness OS. Los insumos custodiados son de uso exclusivo y confidencial para la atención integral y digna de {residente.nombreCompleto}.
             </div>
 
@@ -467,14 +467,14 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
         </div>
 
         {/* Footer no imprimible */}
-        <div className="p-4 bg-[#F7F6F2] border-t border-[#DEDBD1] flex items-center justify-between print:hidden">
+        <div className="p-4 bg-[#F7F7F8] border-t border-[#DEDBD1] flex items-center justify-between print:hidden">
           <div className="text-xs text-[#7A745F]">
             Fecha y hora de corte: {hoy}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-[#182F28] hover:bg-[#274A3F] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
+            className="px-5 py-2 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
           >
             Cerrar Constancia
           </button>

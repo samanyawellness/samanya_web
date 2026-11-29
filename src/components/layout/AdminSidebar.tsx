@@ -121,11 +121,11 @@ export const AdminSidebar: React.FC = () => {
   ];
 
   return (
-    <aside className="w-64 bg-[#182F28] text-[#ECE7DB] flex flex-col shrink-0 h-screen sticky top-0 border-r border-[#0E1F1A] select-none">
+    <aside className="w-64 bg-[#075158] text-[#EAE8DF] flex flex-col shrink-0 h-screen sticky top-0 border-r border-[#0E1F1A] select-none">
       {/* Brand Header */}
       <div className="p-5 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#274A3F] flex items-center justify-center text-[#DCB87F] shadow-sm border border-[#DCB87F]/30">
+          <div className="w-10 h-10 rounded-xl bg-[#068591] flex items-center justify-center text-[#DCB87F] shadow-sm border border-[#DCB87F]/30">
             <Building2 className="w-6 h-6" />
           </div>
           <div>
@@ -156,7 +156,7 @@ export const AdminSidebar: React.FC = () => {
               onClick={() => setActiveTab(item.tab)}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-[#274A3F] text-white shadow-xs font-bold border-l-4 border-[#B3803F]'
+                  ? 'bg-[#068591] text-white shadow-xs font-bold border-l-4 border-[#C68A3D]'
                   : 'text-[#CFC9B8] hover:bg-white/5 hover:text-white'
               }`}
             >
@@ -170,7 +170,7 @@ export const AdminSidebar: React.FC = () => {
               {item.badge !== undefined && (
                 <span
                   className={`text-xs px-2 py-0.5 rounded-full font-mono font-semibold ${
-                    item.badgeColor || 'bg-white/10 text-[#ECE7DB]'
+                    item.badgeColor || 'bg-white/10 text-[#EAE8DF]'
                   }`}
                 >
                   {item.badge}
@@ -201,14 +201,14 @@ export const AdminSidebar: React.FC = () => {
                   />
                 ) : (
                   <div
-                    className="w-8 h-8 rounded-full bg-[#182F28] border border-[#DCB87F]/60 text-[#DCB87F] flex items-center justify-center font-serif font-bold text-[11px] shadow-2xs tracking-wider select-none shrink-0"
+                    className="w-8 h-8 rounded-full bg-[#075158] border border-[#DCB87F]/60 text-[#DCB87F] flex items-center justify-center font-serif font-bold text-[11px] shadow-2xs tracking-wider select-none shrink-0"
                     title={currentUser.nombreCompleto}
                   >
                     {obtenerIniciales(undefined, undefined, currentUser.nombreCompleto || 'Admin')}
                   </div>
                 )}
                 <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#DCB87F] rounded-full flex items-center justify-center">
-                  <UserCog className="w-2 h-2 text-[#182F28]" />
+                  <UserCog className="w-2 h-2 text-[#075158]" />
                 </div>
               </div>
               <div className="min-w-0 flex-1">

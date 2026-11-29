@@ -95,9 +95,9 @@ export const EditSedeModal: React.FC = () => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-lg w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#B3803F]/30 flex items-center justify-center text-[#DCB87F]">
+            <div className="w-10 h-10 rounded-xl bg-[#C68A3D]/30 flex items-center justify-center text-[#DCB87F]">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
@@ -131,26 +131,26 @@ export const EditSedeModal: React.FC = () => {
           {/* Ocupación actual info */}
           <div className="p-4 bg-[#FEF7EE] rounded-2xl border border-[#DCB87F] flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#B3803F]/20 flex items-center justify-center text-[#9A5B12]">
+              <div className="w-9 h-9 rounded-xl bg-[#C68A3D]/20 flex items-center justify-center text-[#9A5B12]">
                 <Bed className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xs font-bold text-[#182F28]">Ocupación Actual de la Sede</div>
+                <div className="text-xs font-bold text-[#075158]">Ocupación Actual de la Sede</div>
                 <div className="text-[11px] text-[#7A745F]">
                   {residentesEnSede} camas ocupadas por residentes activos
                 </div>
               </div>
             </div>
             <div className="text-right">
-              <span className="text-xl font-bold font-serif text-[#182F28]">{residentesEnSede}</span>
+              <span className="text-xl font-bold font-serif text-[#075158]">{residentesEnSede}</span>
               <span className="text-xs text-[#7A745F]"> / {formData.capacidadTotal}</span>
             </div>
           </div>
 
           {/* Campo Principal: Capacidad Total de Camas */}
-          <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1]">
-            <label className="block text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <Bed className="w-4 h-4 text-[#B3803F]" />
+          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1]">
+            <label className="block text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <Bed className="w-4 h-4 text-[#C68A3D]" />
               Número Total de Camas Habilitadas *
             </label>
             <p className="text-[11px] text-[#7A745F] mb-3">
@@ -164,7 +164,7 @@ export const EditSedeModal: React.FC = () => {
                 required
                 value={formData.capacidadTotal}
                 onChange={(e) => setFormData({ ...formData, capacidadTotal: Number(e.target.value) })}
-                className="w-36 px-4 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-base font-bold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                className="w-36 px-4 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-base font-bold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
               />
               <span className="text-xs font-semibold text-[#5C6058]">
                 camas censables totales
@@ -174,8 +174,8 @@ export const EditSedeModal: React.FC = () => {
 
           {/* Datos Generales de la Sede */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold font-mono text-[#182F28] uppercase tracking-wider flex items-center gap-1.5">
-              <Building2 className="w-4 h-4 text-[#B3803F]" />
+            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider flex items-center gap-1.5">
+              <Building2 className="w-4 h-4 text-[#C68A3D]" />
               Información de la Sede
             </h4>
 
@@ -188,14 +188,14 @@ export const EditSedeModal: React.FC = () => {
                 required
                 value={formData.nombre}
                 onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-[#4B4636] mb-1 flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-[#B3803F]" />
+                  <MapPin className="w-3 h-3 text-[#C68A3D]" />
                   Dirección
                 </label>
                 <input
@@ -203,7 +203,7 @@ export const EditSedeModal: React.FC = () => {
                   required
                   value={formData.direccion}
                   onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
 
@@ -216,14 +216,14 @@ export const EditSedeModal: React.FC = () => {
                   required
                   value={formData.ciudad}
                   onChange={(e) => setFormData({ ...formData, ciudad: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-[#4B4636] mb-1 flex items-center gap-1">
-                <Phone className="w-3 h-3 text-[#B3803F]" />
+                <Phone className="w-3 h-3 text-[#C68A3D]" />
                 Teléfono de Contacto
               </label>
               <input
@@ -231,22 +231,22 @@ export const EditSedeModal: React.FC = () => {
                 required
                 value={formData.telefono}
                 onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none focus:border-[#B3803F]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
               />
             </div>
           </div>
 
           {/* Módulos Opcionales / Feature Flags */}
-          <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] space-y-3">
+          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                  formData.manejaInventario ? 'bg-[#182F28] text-[#DCB87F]' : 'bg-[#E5E0D8] text-[#7A745F]'
+                  formData.manejaInventario ? 'bg-[#075158] text-[#DCB87F]' : 'bg-[#E5E0D8] text-[#7A745F]'
                 }`}>
                   <Boxes className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-[#182F28]">
+                  <h4 className="text-xs font-bold text-[#075158]">
                     Módulo de Inventario y Almacén
                   </h4>
                   <p className="text-[11px] text-[#7A745F]">
@@ -264,7 +264,7 @@ export const EditSedeModal: React.FC = () => {
                 aria-checked={formData.manejaInventario}
                 onClick={() => setFormData(prev => ({ ...prev, manejaInventario: !prev.manejaInventario }))}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  formData.manejaInventario ? 'bg-[#182F28]' : 'bg-gray-300'
+                  formData.manejaInventario ? 'bg-[#075158]' : 'bg-gray-300'
                 }`}
               >
                 <span
@@ -280,12 +280,12 @@ export const EditSedeModal: React.FC = () => {
               <div className="pt-3 border-t border-[#DEDBD1] flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                    formData.manejaCostosInventario ? 'bg-[#B3803F]/20 text-[#B3803F]' : 'bg-[#E5E0D8] text-[#7A745F]'
+                    formData.manejaCostosInventario ? 'bg-[#C68A3D]/20 text-[#C68A3D]' : 'bg-[#E5E0D8] text-[#7A745F]'
                   }`}>
                     <DollarSign className="w-4 h-4" />
                   </div>
                   <div>
-                    <h5 className="text-xs font-bold text-[#182F28]">
+                    <h5 className="text-xs font-bold text-[#075158]">
                       Gestión de Precios y Costos Monetarios
                     </h5>
                     <p className="text-[11px] text-[#7A745F]">
@@ -302,7 +302,7 @@ export const EditSedeModal: React.FC = () => {
                   aria-checked={formData.manejaCostosInventario}
                   onClick={() => setFormData(prev => ({ ...prev, manejaCostosInventario: !prev.manejaCostosInventario }))}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    formData.manejaCostosInventario ? 'bg-[#B3803F]' : 'bg-gray-300'
+                    formData.manejaCostosInventario ? 'bg-[#C68A3D]' : 'bg-gray-300'
                   }`}
                 >
                   <span
@@ -318,12 +318,12 @@ export const EditSedeModal: React.FC = () => {
             <div className="pt-3 border-t border-[#DEDBD1] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                  formData.manejaAlimentacion ? 'bg-[#182F28] text-[#DCB87F]' : 'bg-[#E5E0D8] text-[#7A745F]'
+                  formData.manejaAlimentacion ? 'bg-[#075158] text-[#DCB87F]' : 'bg-[#E5E0D8] text-[#7A745F]'
                 }`}>
                   <UtensilsCrossed className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-[#182F28]">
+                  <h4 className="text-xs font-bold text-[#075158]">
                     Módulo de Alimentación y Nutrición
                   </h4>
                   <p className="text-[11px] text-[#7A745F]">
@@ -341,7 +341,7 @@ export const EditSedeModal: React.FC = () => {
                 aria-checked={formData.manejaAlimentacion}
                 onClick={() => setFormData(prev => ({ ...prev, manejaAlimentacion: !prev.manejaAlimentacion }))}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  formData.manejaAlimentacion ? 'bg-[#182F28]' : 'bg-gray-300'
+                  formData.manejaAlimentacion ? 'bg-[#075158]' : 'bg-gray-300'
                 }`}
               >
                 <span
@@ -358,7 +358,7 @@ export const EditSedeModal: React.FC = () => {
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#182F28] rounded-xl cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] rounded-xl cursor-pointer"
             >
               Cancelar
             </button>
@@ -366,7 +366,7 @@ export const EditSedeModal: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{loading ? 'Guardando...' : 'Guardar Configuración'}</span>

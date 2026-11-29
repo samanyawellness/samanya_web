@@ -108,9 +108,9 @@ export const RegisterFamilyModal: React.FC = () => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl max-w-xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
-        <div className="p-6 bg-[#182F28] text-white flex items-center justify-between">
+        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#B3803F]/20 flex items-center justify-center text-[#DCB87F] border border-[#DCB87F]/30">
+            <div className="w-10 h-10 rounded-xl bg-[#C68A3D]/20 flex items-center justify-center text-[#DCB87F] border border-[#DCB87F]/30">
               <HeartHandshake className="w-5 h-5" />
             </div>
             <div>
@@ -140,13 +140,13 @@ export const RegisterFamilyModal: React.FC = () => {
           className="p-6 overflow-y-auto flex-1 space-y-4"
         >
           {/* Foto del Familiar (Opcional) */}
-          <div className="p-4 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
+          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
             <div className="relative">
               {fotoPreview ? (
                 <img
                   src={fotoPreview}
                   alt="Vista previa"
-                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#B3803F] shadow-xs"
+                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C68A3D] shadow-xs"
                 />
               ) : (
                 <div className="w-16 h-16 rounded-2xl bg-[#E8E4D9] flex items-center justify-center text-[#7A745F] border border-[#DEDBD1]">
@@ -156,15 +156,15 @@ export const RegisterFamilyModal: React.FC = () => {
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs font-bold text-[#182F28] mb-1">
+              <label className="block text-xs font-bold text-[#075158] mb-1">
                 Foto del Familiar / Acudiente <span className="text-[#7A745F] font-normal">(Opcional)</span>
               </label>
               <p className="text-[11px] text-[#7A745F] mb-2">
                 Suba una foto clara para facilitar la identificación y seguridad en recepción.
               </p>
               <div className="flex items-center gap-2">
-                <label className="px-3 py-1.5 bg-white hover:bg-[#ECE7DB] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#182F28] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
-                  <Camera className="w-3.5 h-3.5 text-[#B3803F]" />
+                <label className="px-3 py-1.5 bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
+                  <Camera className="w-3.5 h-3.5 text-[#C68A3D]" />
                   <span>{fotoPreview ? 'Cambiar Foto' : 'Seleccionar Archivo'}</span>
                   <input
                     type="file"
@@ -189,7 +189,7 @@ export const RegisterFamilyModal: React.FC = () => {
           {/* 1. Nombres y Documento */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">
+              <label className="block text-xs font-bold text-[#075158] mb-1">
                 Nombres *
               </label>
               <input
@@ -198,11 +198,11 @@ export const RegisterFamilyModal: React.FC = () => {
                 placeholder="Ej. Mauricio Andrés"
                 value={formData.nombres}
                 onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-sm focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">
+              <label className="block text-xs font-bold text-[#075158] mb-1">
                 Apellidos *
               </label>
               <input
@@ -211,20 +211,20 @@ export const RegisterFamilyModal: React.FC = () => {
                 placeholder="Ej. Restrepo Gómez"
                 value={formData.apellidos}
                 onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-sm focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">
+              <label className="block text-xs font-bold text-[#075158] mb-1">
                 Tipo Doc.
               </label>
               <select
                 value={formData.tipoIdentificacion}
                 onChange={(e) => setFormData({ ...formData, tipoIdentificacion: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-sm focus:outline-none focus:border-[#B3803F]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
               >
                 <option value="CC">CC</option>
                 <option value="CE">CE</option>
@@ -232,7 +232,7 @@ export const RegisterFamilyModal: React.FC = () => {
               </select>
             </div>
             <div className="col-span-2">
-              <label className="block text-xs font-bold text-[#182F28] mb-1">
+              <label className="block text-xs font-bold text-[#075158] mb-1">
                 Documento de Identidad
               </label>
               <input
@@ -240,7 +240,7 @@ export const RegisterFamilyModal: React.FC = () => {
                 placeholder="Ej. 79345889"
                 value={formData.identificacion}
                 onChange={(e) => setFormData({ ...formData, identificacion: limpiarIdentificacion(e.target.value) })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-sm focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
               />
             </div>
           </div>
@@ -248,7 +248,7 @@ export const RegisterFamilyModal: React.FC = () => {
           {/* 2. Contacto */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">
+              <label className="block text-xs font-bold text-[#075158] mb-1">
                 Teléfono Principal / WhatsApp *
               </label>
               <input
@@ -257,11 +257,11 @@ export const RegisterFamilyModal: React.FC = () => {
                 placeholder="315 678 1234"
                 value={formData.telefonoPrincipal}
                 onChange={(e) => setFormData({ ...formData, telefonoPrincipal: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-sm focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#182F28] mb-1">
+              <label className="block text-xs font-bold text-[#075158] mb-1">
                 Teléfono Secundario
               </label>
               <input
@@ -269,15 +269,15 @@ export const RegisterFamilyModal: React.FC = () => {
                 placeholder="601 345 6789"
                 value={formData.telefonoSecundario}
                 onChange={(e) => setFormData({ ...formData, telefonoSecundario: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-sm focus:outline-none focus:border-[#B3803F] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#182F28] mb-1 flex items-center justify-between">
+            <label className="block text-xs font-bold text-[#075158] mb-1 flex items-center justify-between">
               <span>Correo Electrónico *</span>
-              <span className="text-[10px] text-[#B3803F] font-semibold">Obligatorio</span>
+              <span className="text-[10px] text-[#C68A3D] font-semibold">Obligatorio</span>
             </label>
             <input
               type="email"
@@ -287,19 +287,19 @@ export const RegisterFamilyModal: React.FC = () => {
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none ${
                 !formData.email?.trim()
-                  ? 'border-amber-300 bg-amber-50/20 focus:border-[#B3803F]'
-                  : 'border-[#DEDBD1] bg-[#F7F6F2] focus:border-[#B3803F] focus:bg-white'
+                  ? 'border-amber-300 bg-amber-50/20 focus:border-[#C68A3D]'
+                  : 'border-[#DEDBD1] bg-[#F7F7F8] focus:border-[#C68A3D] focus:bg-white'
               }`}
             />
             <span className="text-[10px] text-[#5C6058] mt-1 block">
-              Obligatorio por base de datos para la cuenta y notificaciones del familiar.
+              Obligatorio para la cuenta y notificaciones del familiar.
             </span>
           </div>
 
           {/* 3. Dirección de Residencia */}
-          <div className="p-4 bg-[#F7F6F2] border border-[#DEDBD1] rounded-2xl space-y-3">
-            <div className="text-xs font-mono font-bold text-[#182F28] uppercase flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#B3803F]" />
+          <div className="p-4 bg-[#F7F7F8] border border-[#DEDBD1] rounded-2xl space-y-3">
+            <div className="text-xs font-mono font-bold text-[#075158] uppercase flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-[#C68A3D]" />
               Dirección de Residencia
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -312,7 +312,7 @@ export const RegisterFamilyModal: React.FC = () => {
                   placeholder="Ej. Calle 127 # 19-45 Apto 302"
                   value={formData.direccion}
                   onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
               <div>
@@ -324,27 +324,27 @@ export const RegisterFamilyModal: React.FC = () => {
                   placeholder="Bogotá D.C."
                   value={formData.ciudad}
                   onChange={(e) => setFormData({ ...formData, ciudad: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#C68A3D]"
                 />
               </div>
             </div>
           </div>
 
           {/* 4. Vinculación y Contacto Principal */}
-          <div className="p-4 bg-[#F7F6F2] border border-[#DEDBD1] rounded-2xl space-y-3">
-            <div className="text-xs font-mono font-bold text-[#182F28] uppercase">
+          <div className="p-4 bg-[#F7F7F8] border border-[#DEDBD1] rounded-2xl space-y-3">
+            <div className="text-xs font-mono font-bold text-[#075158] uppercase">
               Vinculación a Residente y Rol
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#182F28] mb-1">
+                <label className="block text-xs font-bold text-[#075158] mb-1">
                   Residente Vinculado *
                 </label>
                 <select
                   value={formData.idResidenteVinculado}
                   onChange={(e) => setFormData({ ...formData, idResidenteVinculado: Number(e.target.value) })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#C68A3D]"
                 >
                   <option value={0}>Seleccione un residente...</option>
                   {residentes.map((res) => (
@@ -356,13 +356,13 @@ export const RegisterFamilyModal: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#182F28] mb-1">
+                <label className="block text-xs font-bold text-[#075158] mb-1">
                   Parentesco / Relación
                 </label>
                 <select
                   value={formData.parentesco}
                   onChange={(e) => setFormData({ ...formData, parentesco: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#C68A3D]"
                 >
                   <option value="Hijo/a">Hijo / Hija</option>
                   <option value="Cónyuge">Cónyuge / Pareja</option>
@@ -376,13 +376,13 @@ export const RegisterFamilyModal: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div>
-                <label className="block text-xs font-bold text-[#182F28] mb-1">
+                <label className="block text-xs font-bold text-[#075158] mb-1">
                   Canal de Notificación Preferido
                 </label>
                 <select
                   value={formData.canalNotificacionPref}
                   onChange={(e) => setFormData({ ...formData, canalNotificacionPref: e.target.value as any })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#B3803F]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-sm focus:outline-none focus:border-[#C68A3D]"
                 >
                   <option value="WhatsApp">WhatsApp (Inmediato)</option>
                   <option value="Correo">Correo Electrónico</option>
@@ -393,35 +393,35 @@ export const RegisterFamilyModal: React.FC = () => {
 
               {/* Indicador de Contacto Principal */}
               <div className="flex items-center pt-5">
-                <label className="flex items-center gap-2.5 text-xs font-bold text-[#182F28] cursor-pointer bg-white px-3 py-2 rounded-xl border border-[#DEDBD1] w-full">
+                <label className="flex items-center gap-2.5 text-xs font-bold text-[#075158] cursor-pointer bg-white px-3 py-2 rounded-xl border border-[#DEDBD1] w-full">
                   <input
                     type="checkbox"
                     checked={formData.esPrincipal}
                     onChange={(e) => setFormData({ ...formData, esPrincipal: e.target.checked })}
-                    className="w-4 h-4 accent-[#274A3F] rounded"
+                    className="w-4 h-4 accent-[#068591] rounded"
                   />
-                  <Star className={`w-4 h-4 ${formData.esPrincipal ? 'text-[#B3803F] fill-[#B3803F]' : 'text-[#9A917A]'}`} />
+                  <Star className={`w-4 h-4 ${formData.esPrincipal ? 'text-[#C68A3D] fill-[#C68A3D]' : 'text-[#9A917A]'}`} />
                   <span>Contacto / Acudiente Principal</span>
                 </label>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-4 pt-2 border-t border-[#DEDBD1]/60">
-              <label className="flex items-center gap-2 text-xs font-semibold text-[#182F28] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#075158] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.autorizadoSalidas}
                   onChange={(e) => setFormData({ ...formData, autorizadoSalidas: e.target.checked })}
-                  className="w-4 h-4 accent-[#274A3F] rounded"
+                  className="w-4 h-4 accent-[#068591] rounded"
                 />
                 <span>Autorizado para retirar al residente</span>
               </label>
-              <label className="flex items-center gap-2 text-xs font-semibold text-[#182F28] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#075158] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.responsablePago}
                   onChange={(e) => setFormData({ ...formData, responsablePago: e.target.checked })}
-                  className="w-4 h-4 accent-[#274A3F] rounded"
+                  className="w-4 h-4 accent-[#068591] rounded"
                 />
                 <span>Responsable de pagos/facturación</span>
               </label>
@@ -433,14 +433,14 @@ export const RegisterFamilyModal: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsRegisterFamilyOpen(false)}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#5C6058] hover:bg-[#F7F6F2] transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#5C6058] hover:bg-[#F7F7F8] transition-colors cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? 'Guardando...' : 'Registrar Familiar'}
             </button>

@@ -274,7 +274,7 @@ export const AlimentacionView: React.FC = () => {
       case 'CEN':
         return <Moon className="w-4 h-4 text-indigo-500" />;
       default:
-        return <UtensilsCrossed className="w-4 h-4 text-[#B3803F]" />;
+        return <UtensilsCrossed className="w-4 h-4 text-[#C68A3D]" />;
     }
   };
 
@@ -346,12 +346,12 @@ export const AlimentacionView: React.FC = () => {
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 uppercase tracking-wider font-mono">
             Módulo Desactivado por Feature Flag
           </span>
-          <h2 className="font-serif text-2xl font-bold text-[#182F28]">
+          <h2 className="font-serif text-2xl font-bold text-[#075158]">
             Alimentación Deshabilitada en {activeSede.nombre}
           </h2>
           <p className="text-xs text-[#7A745F] max-w-lg mx-auto">
             La sede seleccionada ({activeSede.codigo} • {activeSede.ciudad}) tiene configurada la opción
-            de alimentación inactiva en la base de datos Oracle. Puedes activarla en cualquier momento
+            de alimentación inactiva en el sistema. Puedes activarla en cualquier momento
             desde la configuración de la sede.
           </p>
         </div>
@@ -360,7 +360,7 @@ export const AlimentacionView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsEditSedeOpen(true)}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#B3803F] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
           >
             <Settings className="w-4 h-4" />
             <span>Configurar Sede y Activar Módulo</span>
@@ -376,15 +376,15 @@ export const AlimentacionView: React.FC = () => {
       <div className="bg-white rounded-3xl p-6 border border-[#DEDBD1] shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#182F28] flex items-center justify-center text-[#DCB87F] shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#075158] flex items-center justify-center text-[#DCB87F] shadow-xs">
               <UtensilsCrossed className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-serif text-2xl font-bold text-[#182F28]">
+                <h1 className="font-serif text-2xl font-bold text-[#075158]">
                   Alimentación & Nutrición
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#B3803F]/15 text-[#9A5B12] border border-[#DCB87F]">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#C68A3D]/15 text-[#9A5B12] border border-[#DCB87F]">
                   {activeSede.nombre}
                 </span>
                 <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
@@ -398,14 +398,14 @@ export const AlimentacionView: React.FC = () => {
           </div>
 
           {/* Subpestañas principales */}
-          <div className="flex items-center gap-1.5 p-1 bg-[#F7F6F2] rounded-2xl border border-[#DEDBD1]">
+          <div className="flex items-center gap-1.5 p-1 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1]">
             <button
               type="button"
               onClick={() => setSubTab('comedor')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 subTab === 'comedor'
-                  ? 'bg-[#182F28] text-white shadow-xs'
-                  : 'text-[#7A745F] hover:text-[#182F28]'
+                  ? 'bg-[#075158] text-white shadow-xs'
+                  : 'text-[#7A745F] hover:text-[#075158]'
               }`}
             >
               Comedor del Día
@@ -415,8 +415,8 @@ export const AlimentacionView: React.FC = () => {
               onClick={() => setSubTab('planes')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 subTab === 'planes'
-                  ? 'bg-[#182F28] text-white shadow-xs'
-                  : 'text-[#7A745F] hover:text-[#182F28]'
+                  ? 'bg-[#075158] text-white shadow-xs'
+                  : 'text-[#7A745F] hover:text-[#075158]'
               }`}
             >
               Planes Nutricionales
@@ -426,8 +426,8 @@ export const AlimentacionView: React.FC = () => {
               onClick={() => setSubTab('minuta')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 subTab === 'minuta'
-                  ? 'bg-[#182F28] text-white shadow-xs'
-                  : 'text-[#7A745F] hover:text-[#182F28]'
+                  ? 'bg-[#075158] text-white shadow-xs'
+                  : 'text-[#7A745F] hover:text-[#075158]'
               }`}
             >
               Minuta Semanal
@@ -444,11 +444,11 @@ export const AlimentacionView: React.FC = () => {
           {/* Tarjetas KPI de Resumen */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="bg-white p-4 rounded-2xl border border-[#DEDBD1] flex items-center gap-3.5 shadow-2xs">
-              <div className="w-10 h-10 rounded-xl bg-[#182F28]/10 text-[#182F28] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-[#075158]/10 text-[#075158] flex items-center justify-center font-bold">
                 <UserCheck className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xl font-bold font-serif text-[#182F28]">{estadisticas.totalComensales}</div>
+                <div className="text-xl font-bold font-serif text-[#075158]">{estadisticas.totalComensales}</div>
                 <div className="text-[11px] text-[#7A745F] font-semibold">
                   Comensales ({estadisticas.registradosCount} eval.)
                 </div>
@@ -460,7 +460,7 @@ export const AlimentacionView: React.FC = () => {
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xl font-bold font-serif text-[#182F28]">{estadisticas.promedioIngesta}%</div>
+                <div className="text-xl font-bold font-serif text-[#075158]">{estadisticas.promedioIngesta}%</div>
                 <div className="text-[11px] text-[#7A745F] font-semibold">Ingesta Promedio</div>
               </div>
             </div>
@@ -472,7 +472,7 @@ export const AlimentacionView: React.FC = () => {
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <div className={`text-xl font-bold font-serif ${estadisticas.ingestaBaja > 0 ? 'text-[#A4453A]' : 'text-[#182F28]'}`}>
+                <div className={`text-xl font-bold font-serif ${estadisticas.ingestaBaja > 0 ? 'text-[#A4453A]' : 'text-[#075158]'}`}>
                   {estadisticas.ingestaBaja}
                 </div>
                 <div className="text-[11px] text-[#7A745F] font-semibold">Baja Ingesta (≤50%)</div>
@@ -484,7 +484,7 @@ export const AlimentacionView: React.FC = () => {
                 <Droplets className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xl font-bold font-serif text-[#182F28]">{estadisticas.promedioLiquidos} ml</div>
+                <div className="text-xl font-bold font-serif text-[#075158]">{estadisticas.promedioLiquidos} ml</div>
                 <div className="text-[11px] text-[#7A745F] font-semibold">Líquidos Promedio</div>
               </div>
             </div>
@@ -494,7 +494,7 @@ export const AlimentacionView: React.FC = () => {
                 <HeartPulse className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xl font-bold font-serif text-[#182F28]">{estadisticas.requiereAsistenciaCount}</div>
+                <div className="text-xl font-bold font-serif text-[#075158]">{estadisticas.requiereAsistenciaCount}</div>
                 <div className="text-[11px] text-[#7A745F] font-semibold">Requieren Asistencia</div>
               </div>
             </div>
@@ -516,8 +516,8 @@ export const AlimentacionView: React.FC = () => {
                     }}
                     className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#B3803F] text-white shadow-xs'
-                        : 'bg-[#F7F6F2] text-[#4B4636] hover:bg-[#EAE7DC]'
+                        ? 'bg-[#C68A3D] text-white shadow-xs'
+                        : 'bg-[#F7F7F8] text-[#4B4636] hover:bg-[#EAE7DC]'
                     }`}
                   >
                     {getTiempoIcon(tc.codigo)}
@@ -530,8 +530,8 @@ export const AlimentacionView: React.FC = () => {
 
             {/* Fecha, Filtros, Selector de Vista y Buscador */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
-                <Calendar className="w-4 h-4 text-[#B3803F]" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
+                <Calendar className="w-4 h-4 text-[#C68A3D]" />
                 <input
                   type="date"
                   value={selectedFecha}
@@ -539,12 +539,12 @@ export const AlimentacionView: React.FC = () => {
                     setSelectedFecha(e.target.value);
                     setPaginaComedor(1);
                   }}
-                  className="bg-transparent text-xs font-bold text-[#182F28] focus:outline-none"
+                  className="bg-transparent text-xs font-bold text-[#075158] focus:outline-none"
                 />
               </div>
 
               {/* Filtro por Tipo de Dieta */}
-              <div className="flex items-center gap-1 px-2.5 py-1.5 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+              <div className="flex items-center gap-1 px-2.5 py-1.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                 <Filter className="w-3.5 h-3.5 text-[#7A745F]" />
                 <select
                   value={filtroDieta}
@@ -552,7 +552,7 @@ export const AlimentacionView: React.FC = () => {
                     setFiltroDieta(e.target.value);
                     setPaginaComedor(1);
                   }}
-                  className="bg-transparent text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="bg-transparent text-xs font-semibold text-[#075158] focus:outline-none"
                 >
                   <option value="TODAS">Todas las Dietas</option>
                   <option value="Normal">Normal / General</option>
@@ -574,7 +574,7 @@ export const AlimentacionView: React.FC = () => {
                     setFiltroTexto(e.target.value);
                     setPaginaComedor(1);
                   }}
-                  className="pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-[#182F28] focus:outline-none focus:border-[#B3803F] w-44"
+                  className="pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-[#075158] focus:outline-none focus:border-[#C68A3D] w-44"
                 />
               </div>
 
@@ -591,7 +591,7 @@ export const AlimentacionView: React.FC = () => {
               <button
                 type="button"
                 onClick={handlePrecargarComedor}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-[#182F28] hover:bg-[#274A3F] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-[#075158] hover:bg-[#068591] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
                 title="Genera asistencia para todos los residentes activos que no tengan registro en este horario"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#DCB87F]" />
@@ -605,21 +605,21 @@ export const AlimentacionView: React.FC = () => {
           {/* ===================================================================== */}
           {viewModeComedor === 'table' && (
             <div className="bg-white rounded-3xl border border-[#DEDBD1] overflow-hidden shadow-xs">
-              <div className="p-4 bg-[#F7F6F2] border-b border-[#DEDBD1] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <h3 className="font-serif text-sm font-bold text-[#182F28] flex items-center gap-2">
+              <div className="p-4 bg-[#F7F7F8] border-b border-[#DEDBD1] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 className="font-serif text-sm font-bold text-[#075158] flex items-center gap-2">
                   <span>Comensales Registrados</span>
                   <span className="text-xs text-[#7A745F] font-sans font-normal">
                     ({tiemposComida.find(t => t.id === selectedTiempoComida)?.nombre} • {selectedFecha})
                   </span>
                 </h3>
-                <span className="text-xs text-[#B3803F] font-semibold">
+                <span className="text-xs text-[#C68A3D] font-semibold">
                   Click en los porcentajes para evaluar al instante o en el lápiz para detalle clínico
                 </span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#182F28] text-white uppercase text-[10px] tracking-wider font-mono">
+                  <thead className="bg-[#075158] text-white uppercase text-[10px] tracking-wider font-mono">
                     <tr>
                       <th className="py-3 px-4">Residente & Ubicación</th>
                       <th className="py-3 px-4">Plan & Dieta</th>
@@ -659,7 +659,7 @@ export const AlimentacionView: React.FC = () => {
                                   textClass="text-[11px]"
                                 />
                                 <div>
-                                  <div className="font-bold text-[#182F28] text-xs">
+                                  <div className="font-bold text-[#075158] text-xs">
                                     {res.nombres} {res.apellidos}
                                   </div>
                                   <div className="text-[11px] text-[#7A745F]">
@@ -670,7 +670,7 @@ export const AlimentacionView: React.FC = () => {
                             </td>
 
                             <td className="py-3.5 px-4">
-                              <span className="font-semibold text-[#182F28]">
+                              <span className="font-semibold text-[#075158]">
                                 {plan?.tipoDietaNombre || res.tipoDieta || 'Normal / General'}
                               </span>
                               {plan?.restriccionesAlergias && (
@@ -719,7 +719,7 @@ export const AlimentacionView: React.FC = () => {
                                           : val >= 50
                                           ? 'bg-amber-500 text-white shadow-xs'
                                           : 'bg-rose-600 text-white shadow-xs'
-                                        : 'bg-[#F7F6F2] text-[#7A745F] hover:bg-[#EAE7DC]'
+                                        : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
                                     }`}
                                   >
                                     {val}%
@@ -729,7 +729,7 @@ export const AlimentacionView: React.FC = () => {
                             </td>
 
                             <td className="py-3.5 px-4 text-center">
-                              <span className="font-mono font-bold text-xs text-[#182F28]">
+                              <span className="font-mono font-bold text-xs text-[#075158]">
                                 {reg?.liquidosMl || 200} ml
                               </span>
                             </td>
@@ -754,7 +754,7 @@ export const AlimentacionView: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleOpenDetalleIngesta(res.id)}
-                                className="p-1.5 text-[#7A745F] hover:text-[#B3803F] hover:bg-[#F7F6F2] rounded-xl transition-colors cursor-pointer"
+                                className="p-1.5 text-[#7A745F] hover:text-[#C68A3D] hover:bg-[#F7F7F8] rounded-xl transition-colors cursor-pointer"
                                 title="Editar detalle completo de ingesta"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
@@ -799,7 +799,7 @@ export const AlimentacionView: React.FC = () => {
                     return (
                       <div
                         key={res.id}
-                        className="bg-white rounded-3xl p-5 border border-[#DEDBD1] hover:border-[#B3803F] transition-all shadow-xs flex flex-col justify-between space-y-4"
+                        className="bg-white rounded-3xl p-5 border border-[#DEDBD1] hover:border-[#C68A3D] transition-all shadow-xs flex flex-col justify-between space-y-4"
                       >
                         <div className="space-y-3">
                           {/* Cabecera Tarjeta */}
@@ -815,7 +815,7 @@ export const AlimentacionView: React.FC = () => {
                                 textClass="text-sm"
                               />
                               <div>
-                                <h4 className="font-bold text-sm text-[#182F28] leading-tight">
+                                <h4 className="font-bold text-sm text-[#075158] leading-tight">
                                   {res.nombres} {res.apellidos}
                                 </h4>
                                 <div className="text-[11px] text-[#7A745F] mt-0.5">
@@ -824,7 +824,7 @@ export const AlimentacionView: React.FC = () => {
                               </div>
                             </div>
 
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#182F28] text-[#DCB87F] shrink-0">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#075158] text-[#DCB87F] shrink-0">
                               {plan?.tipoDietaNombre || res.tipoDieta || 'Normal'}
                             </span>
                           </div>
@@ -833,7 +833,7 @@ export const AlimentacionView: React.FC = () => {
                           <div className="p-3 bg-[#FAF9F5] rounded-2xl border border-[#DEDBD1]/60 text-xs space-y-1.5">
                             <div className="flex items-center justify-between">
                               <span className="text-[#7A745F] text-[11px]">Consistencia:</span>
-                              <span className="font-bold text-[#182F28]">{plan?.consistenciaNombre || 'Sólida Regular'}</span>
+                              <span className="font-bold text-[#075158]">{plan?.consistenciaNombre || 'Sólida Regular'}</span>
                             </div>
 
                             {plan?.nivelEspesanteNombre && (
@@ -865,9 +865,9 @@ export const AlimentacionView: React.FC = () => {
 
                           {/* Botones de Registro Rápido */}
                           <div className="space-y-1.5 pt-1">
-                            <div className="flex items-center justify-between text-[11px] font-bold text-[#182F28]">
+                            <div className="flex items-center justify-between text-[11px] font-bold text-[#075158]">
                               <span>Evaluación de Ingesta:</span>
-                              <span className="font-mono text-xs text-[#B3803F]">{porcentaje}%</span>
+                              <span className="font-mono text-xs text-[#C68A3D]">{porcentaje}%</span>
                             </div>
 
                             <div className="grid grid-cols-5 gap-1">
@@ -883,7 +883,7 @@ export const AlimentacionView: React.FC = () => {
                                         : val >= 50
                                         ? 'bg-amber-500 text-white shadow-xs'
                                         : 'bg-rose-600 text-white shadow-xs'
-                                      : 'bg-[#F7F6F2] text-[#7A745F] hover:bg-[#EAE7DC]'
+                                      : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
                                   }`}
                                 >
                                   {val}%
@@ -915,9 +915,9 @@ export const AlimentacionView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleOpenDetalleIngesta(res.id)}
-                            className="w-full py-2 px-3 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#182F28] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
+                            className="w-full py-2 px-3 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
                           >
-                            <Pencil className="w-3.5 h-3.5 text-[#B3803F]" />
+                            <Pencil className="w-3.5 h-3.5 text-[#C68A3D]" />
                             <span>Detalle Clínico de Ingesta</span>
                           </button>
                         </div>
@@ -974,10 +974,10 @@ export const AlimentacionView: React.FC = () => {
                           />
                           <div>
                             <div className="flex items-center gap-2">
-                              <h4 className="font-bold text-xs text-[#182F28]">
+                              <h4 className="font-bold text-xs text-[#075158]">
                                 {res.nombres} {res.apellidos}
                               </h4>
-                              <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[#182F28] text-[#DCB87F]">
+                              <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[#075158] text-[#DCB87F]">
                                 {plan?.tipoDietaNombre || res.tipoDieta || 'Normal'}
                               </span>
                               {plan?.requiereAsistencia && (
@@ -1008,7 +1008,7 @@ export const AlimentacionView: React.FC = () => {
                                       : val >= 50
                                       ? 'bg-amber-500 text-white shadow-xs'
                                       : 'bg-rose-600 text-white shadow-xs'
-                                    : 'bg-[#F7F6F2] text-[#7A745F] hover:bg-[#EAE7DC]'
+                                    : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
                                 }`}
                               >
                                 {val}%
@@ -1016,14 +1016,14 @@ export const AlimentacionView: React.FC = () => {
                             ))}
                           </div>
 
-                          <span className="font-mono text-xs font-bold text-[#182F28] px-2 py-1 bg-[#F7F6F2] rounded-lg border border-[#DEDBD1]">
+                          <span className="font-mono text-xs font-bold text-[#075158] px-2 py-1 bg-[#F7F7F8] rounded-lg border border-[#DEDBD1]">
                             {reg?.liquidosMl || 200} ml
                           </span>
 
                           <button
                             type="button"
                             onClick={() => handleOpenDetalleIngesta(res.id)}
-                            className="p-2 text-[#7A745F] hover:text-[#B3803F] hover:bg-[#FAF9F5] rounded-xl border border-[#DEDBD1] transition-colors cursor-pointer"
+                            className="p-2 text-[#7A745F] hover:text-[#C68A3D] hover:bg-[#FAF9F5] rounded-xl border border-[#DEDBD1] transition-colors cursor-pointer"
                             title="Editar detalle clínico"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -1056,7 +1056,7 @@ export const AlimentacionView: React.FC = () => {
           <div className="bg-white rounded-3xl p-6 border border-[#DEDBD1] shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
-                <h3 className="font-serif text-lg font-bold text-[#182F28]">
+                <h3 className="font-serif text-lg font-bold text-[#075158]">
                   Directorio de Planes Nutricionales por Residente
                 </h3>
                 <p className="text-xs text-[#7A745F]">
@@ -1073,7 +1073,7 @@ export const AlimentacionView: React.FC = () => {
                     placeholder="Buscar residente..."
                     value={filtroPlanesTexto}
                     onChange={(e) => setFiltroPlanesTexto(e.target.value)}
-                    className="pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-[#182F28] focus:outline-none focus:border-[#B3803F] w-44"
+                    className="pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-[#075158] focus:outline-none focus:border-[#C68A3D] w-44"
                   />
                 </div>
 
@@ -1081,7 +1081,7 @@ export const AlimentacionView: React.FC = () => {
                 <select
                   value={filtroPlanesDieta}
                   onChange={(e) => setFiltroPlanesDieta(e.target.value)}
-                  className="px-3 py-1.5 bg-[#F7F6F2] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#182F28] focus:outline-none"
+                  className="px-3 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] focus:outline-none"
                 >
                   <option value="TODAS">Todas las Dietas</option>
                   <option value="Normal">Normal / General</option>
@@ -1108,7 +1108,7 @@ export const AlimentacionView: React.FC = () => {
                     setResidenteIdInicialParaPlan(undefined);
                     setIsPlanModalOpen(true);
                   }}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-[#B3803F] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Nuevo Plan Clínico</span>
@@ -1131,7 +1131,7 @@ export const AlimentacionView: React.FC = () => {
                       return (
                         <div
                           key={res.id}
-                          className="bg-[#FAF9F5] rounded-2xl p-4 border border-[#DEDBD1] hover:border-[#B3803F] transition-all space-y-3 flex flex-col justify-between"
+                          className="bg-[#FAF9F5] rounded-2xl p-4 border border-[#DEDBD1] hover:border-[#C68A3D] transition-all space-y-3 flex flex-col justify-between"
                         >
                           <div className="space-y-3">
                             <div className="flex items-start justify-between">
@@ -1146,7 +1146,7 @@ export const AlimentacionView: React.FC = () => {
                                   textClass="text-xs"
                                 />
                                 <div>
-                                  <h4 className="font-bold text-sm text-[#182F28]">
+                                  <h4 className="font-bold text-sm text-[#075158]">
                                     {res.nombres} {res.apellidos}
                                   </h4>
                                   <div className="text-[11px] text-[#7A745F]">
@@ -1156,7 +1156,7 @@ export const AlimentacionView: React.FC = () => {
                               </div>
 
                               <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                plan ? 'bg-[#182F28] text-[#DCB87F]' : 'bg-gray-200 text-gray-700'
+                                plan ? 'bg-[#075158] text-[#DCB87F]' : 'bg-gray-200 text-gray-700'
                               }`}>
                                 {plan?.estado || 'SIN PLAN'}
                               </span>
@@ -1165,7 +1165,7 @@ export const AlimentacionView: React.FC = () => {
                             <div className="pt-2 border-t border-[#DEDBD1]/60 space-y-2 text-xs">
                               <div>
                                 <span className="text-[#7A745F] text-[11px]">Tipo de Dieta: </span>
-                                <span className="font-bold text-[#182F28]">
+                                <span className="font-bold text-[#075158]">
                                   {plan?.tipoDietaNombre || res.tipoDieta || 'Normal / General'}
                                 </span>
                               </div>
@@ -1216,9 +1216,9 @@ export const AlimentacionView: React.FC = () => {
                                 }
                                 setIsPlanModalOpen(true);
                               }}
-                              className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#EAE7DC] text-[#182F28] border border-[#DEDBD1] rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                              className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] rounded-xl text-xs font-bold transition-colors cursor-pointer"
                             >
-                              <Pencil className="w-3.5 h-3.5 text-[#B3803F]" />
+                              <Pencil className="w-3.5 h-3.5 text-[#C68A3D]" />
                               <span>{plan ? 'Editar Plan' : 'Prescribir Plan'}</span>
                             </button>
                           </div>
@@ -1268,10 +1268,10 @@ export const AlimentacionView: React.FC = () => {
                             />
                             <div>
                               <div className="flex items-center gap-2">
-                                <h4 className="font-bold text-xs text-[#182F28]">
+                                <h4 className="font-bold text-xs text-[#075158]">
                                   {res.nombres} {res.apellidos}
                                 </h4>
-                                <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[#182F28] text-[#DCB87F]">
+                                <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[#075158] text-[#DCB87F]">
                                   {plan?.tipoDietaNombre || res.tipoDieta || 'Normal'}
                                 </span>
                                 {plan?.requiereAsistencia && (
@@ -1288,7 +1288,7 @@ export const AlimentacionView: React.FC = () => {
                           </div>
 
                           <div className="flex items-center gap-3">
-                            <span className="text-xs font-mono font-bold text-[#182F28] px-2.5 py-1 bg-[#F7F6F2] rounded-xl border border-[#DEDBD1]">
+                            <span className="text-xs font-mono font-bold text-[#075158] px-2.5 py-1 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
                               {plan?.requerimientoCaloricoKcal || 1800} kcal/día
                             </span>
 
@@ -1299,9 +1299,9 @@ export const AlimentacionView: React.FC = () => {
                                 setResidenteIdInicialParaPlan(res.id);
                                 setIsPlanModalOpen(true);
                               }}
-                              className="flex items-center gap-1 px-3 py-1.5 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#182F28] font-bold rounded-xl text-xs border border-[#DEDBD1] transition-colors cursor-pointer"
+                              className="flex items-center gap-1 px-3 py-1.5 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] font-bold rounded-xl text-xs border border-[#DEDBD1] transition-colors cursor-pointer"
                             >
-                              <Pencil className="w-3.5 h-3.5 text-[#B3803F]" />
+                              <Pencil className="w-3.5 h-3.5 text-[#C68A3D]" />
                               <span>{plan ? 'Editar' : 'Prescribir'}</span>
                             </button>
                           </div>
@@ -1327,7 +1327,7 @@ export const AlimentacionView: React.FC = () => {
               <div className="bg-white rounded-3xl border border-[#DEDBD1] overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#182F28] text-white uppercase text-[10px] tracking-wider font-mono">
+                    <thead className="bg-[#075158] text-white uppercase text-[10px] tracking-wider font-mono">
                       <tr>
                         <th className="py-3 px-4">Residente & Ubicación</th>
                         <th className="py-3 px-4">Tipo Dieta</th>
@@ -1353,7 +1353,7 @@ export const AlimentacionView: React.FC = () => {
                           return (
                             <tr key={res.id} className="hover:bg-[#FAF9F5] transition-colors">
                               <td className="py-3.5 px-4">
-                                <div className="font-bold text-[#182F28] text-xs">
+                                <div className="font-bold text-[#075158] text-xs">
                                   {res.nombres} {res.apellidos}
                                 </div>
                                 <div className="text-[11px] text-[#7A745F]">
@@ -1361,7 +1361,7 @@ export const AlimentacionView: React.FC = () => {
                                 </div>
                               </td>
 
-                              <td className="py-3.5 px-4 font-bold text-[#182F28]">
+                              <td className="py-3.5 px-4 font-bold text-[#075158]">
                                 {plan?.tipoDietaNombre || res.tipoDieta || 'Normal / General'}
                               </td>
 
@@ -1410,7 +1410,7 @@ export const AlimentacionView: React.FC = () => {
                                     setResidenteIdInicialParaPlan(res.id);
                                     setIsPlanModalOpen(true);
                                   }}
-                                  className="px-3 py-1.5 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#182F28] font-bold rounded-xl text-xs border border-[#DEDBD1] transition-colors cursor-pointer"
+                                  className="px-3 py-1.5 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] font-bold rounded-xl text-xs border border-[#DEDBD1] transition-colors cursor-pointer"
                                 >
                                   {plan ? 'Editar' : 'Prescribir'}
                                 </button>
@@ -1446,7 +1446,7 @@ export const AlimentacionView: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-serif text-lg font-bold text-[#182F28]">
+                  <h3 className="font-serif text-lg font-bold text-[#075158]">
                     {minutaActiva ? minutaActiva.nombre : 'Sin Minuta Configurada'}
                   </h3>
                   {minutaActiva && (
@@ -1467,7 +1467,7 @@ export const AlimentacionView: React.FC = () => {
                   <select
                     value={minutaActiva?.id}
                     onChange={(e) => setMinutaActivaId(Number(e.target.value))}
-                    className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F6F2] text-xs font-semibold text-[#182F28] focus:outline-none"
+                    className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
                   >
                     {minutasSede.map(m => (
                       <option key={m.id} value={m.id}>
@@ -1489,9 +1489,9 @@ export const AlimentacionView: React.FC = () => {
                     setMinutaSeleccionada(null);
                     setIsMinutaModalOpen(true);
                   }}
-                  className="flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#182F28] border border-[#DEDBD1] rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 text-[#B3803F]" />
+                  <Plus className="w-4 h-4 text-[#C68A3D]" />
                   <span>Nueva Minuta</span>
                 </button>
 
@@ -1502,9 +1502,9 @@ export const AlimentacionView: React.FC = () => {
                       setMinutaSeleccionada(minutaActiva);
                       setIsMinutaModalOpen(true);
                     }}
-                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#182F28] border border-[#DEDBD1] rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
                   >
-                    <Pencil className="w-4 h-4 text-[#B3803F]" />
+                    <Pencil className="w-4 h-4 text-[#C68A3D]" />
                     <span>Editar Minuta</span>
                   </button>
                 )}
@@ -1513,7 +1513,7 @@ export const AlimentacionView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsImprimirMinutaOpen(true)}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[#182F28] hover:bg-[#274A3F] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[#075158] hover:bg-[#068591] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
                   >
                     <FileSpreadsheet className="w-4 h-4 text-[#DCB87F]" />
                     <span>Exportar Menú</span>
@@ -1531,10 +1531,10 @@ export const AlimentacionView: React.FC = () => {
 
                   return (
                     <div key={dia} className="border border-[#DEDBD1] rounded-2xl overflow-hidden">
-                      <div className="bg-[#F7F6F2] px-4 py-2.5 flex items-center justify-between border-b border-[#DEDBD1]">
+                      <div className="bg-[#F7F7F8] px-4 py-2.5 flex items-center justify-between border-b border-[#DEDBD1]">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-[#B3803F]" />
-                          <span className="font-serif font-bold text-sm text-[#182F28]">{dia}</span>
+                          <Calendar className="w-4 h-4 text-[#C68A3D]" />
+                          <span className="font-serif font-bold text-sm text-[#075158]">{dia}</span>
                         </div>
                         <span className="text-[11px] text-[#7A745F]">
                           {itemsDia.length} preparaciones programadas
@@ -1546,7 +1546,7 @@ export const AlimentacionView: React.FC = () => {
                           itemsDia.map(item => (
                             <div key={item.id} className="bg-white p-3.5 rounded-xl border border-[#DEDBD1] space-y-2">
                               <div className="flex items-center justify-between text-xs">
-                                <span className="font-bold text-[#B3803F] uppercase tracking-wider text-[10px] font-mono">
+                                <span className="font-bold text-[#C68A3D] uppercase tracking-wider text-[10px] font-mono">
                                   {item.tiempoComidaNombre}
                                 </span>
                                 <span className="text-[10px] text-[#7A745F] font-mono">
@@ -1554,7 +1554,7 @@ export const AlimentacionView: React.FC = () => {
                                 </span>
                               </div>
 
-                              <div className="text-xs font-semibold text-[#182F28]">
+                              <div className="text-xs font-semibold text-[#075158]">
                                 {item.platoPrincipal}
                               </div>
 
@@ -1600,7 +1600,7 @@ export const AlimentacionView: React.FC = () => {
               <div className="border border-[#DEDBD1] rounded-2xl overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#182F28] text-white uppercase text-[10px] tracking-wider font-mono">
+                    <thead className="bg-[#075158] text-white uppercase text-[10px] tracking-wider font-mono">
                       <tr>
                         <th className="py-3 px-3 w-28">Día</th>
                         <th className="py-3 px-3">Desayuno</th>
@@ -1620,14 +1620,14 @@ export const AlimentacionView: React.FC = () => {
 
                         return (
                           <tr key={dia} className="hover:bg-[#FAF9F5] transition-colors">
-                            <td className="py-3 px-3 font-serif font-bold text-[#182F28] bg-[#F7F6F2]">
+                            <td className="py-3 px-3 font-serif font-bold text-[#075158] bg-[#F7F7F8]">
                               {dia}
                             </td>
 
                             <td className="py-3 px-3 align-top">
                               {des ? (
                                 <div className="space-y-0.5">
-                                  <div className="font-bold text-[#182F28]">{des.platoPrincipal}</div>
+                                  <div className="font-bold text-[#075158]">{des.platoPrincipal}</div>
                                   <div className="text-[10px] text-[#7A745F]">
                                     {des.bebida} {des.postre ? `• ${des.postre}` : ''}
                                   </div>
@@ -1640,7 +1640,7 @@ export const AlimentacionView: React.FC = () => {
                             <td className="py-3 px-3 align-top">
                               {alm ? (
                                 <div className="space-y-0.5">
-                                  <div className="font-bold text-[#182F28]">{alm.platoPrincipal}</div>
+                                  <div className="font-bold text-[#075158]">{alm.platoPrincipal}</div>
                                   <div className="text-[10px] text-[#7A745F]">
                                     {alm.acompanamiento} • {alm.bebida}
                                   </div>
@@ -1653,7 +1653,7 @@ export const AlimentacionView: React.FC = () => {
                             <td className="py-3 px-3 align-top">
                               {mer ? (
                                 <div className="space-y-0.5">
-                                  <div className="font-bold text-[#182F28]">{mer.platoPrincipal}</div>
+                                  <div className="font-bold text-[#075158]">{mer.platoPrincipal}</div>
                                   <div className="text-[10px] text-[#7A745F]">{mer.bebida}</div>
                                 </div>
                               ) : (
@@ -1664,7 +1664,7 @@ export const AlimentacionView: React.FC = () => {
                             <td className="py-3 px-3 align-top">
                               {cen ? (
                                 <div className="space-y-0.5">
-                                  <div className="font-bold text-[#182F28]">{cen.platoPrincipal}</div>
+                                  <div className="font-bold text-[#075158]">{cen.platoPrincipal}</div>
                                   <div className="text-[10px] text-[#7A745F]">
                                     {cen.acompanamiento} • {cen.bebida}
                                   </div>
@@ -1697,17 +1697,17 @@ export const AlimentacionView: React.FC = () => {
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-serif font-bold text-[#182F28]">
+                          <span className="font-serif font-bold text-[#075158]">
                             {item.nombreDia || diasSemana[item.diaSemana - 1]}
                           </span>
-                          <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[#182F28] text-[#DCB87F] font-mono">
+                          <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[#075158] text-[#DCB87F] font-mono">
                             {item.tiempoComidaNombre}
                           </span>
                           <span className="text-[#7A745F] font-mono text-[11px]">
                             ~{item.caloriasEstimadas} kcal
                           </span>
                         </div>
-                        <div className="font-bold text-[#182F28] text-sm">
+                        <div className="font-bold text-[#075158] text-sm">
                           {item.platoPrincipal}
                         </div>
                         <div className="text-[11px] text-[#7A745F] flex flex-wrap gap-2">

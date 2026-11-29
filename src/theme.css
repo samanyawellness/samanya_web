@@ -1,0 +1,120 @@
+/* ==========================================================================
+   SAMANYA - ARCHIVO CENTRAL DE VARIABLES DE DISEÑO (TEMA OFICIAL)
+   Alineado con el estándar visual de Samanya Celular.
+   ========================================================================== */
+
+@theme {
+  /* Tipografía oficial */
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* Paleta de marca oficial */
+  --color-primary: #068591;
+  --color-primary-dark: #075158;
+  --color-accent: #C68A3D;
+
+  /* Estados oficiales */
+  --color-success-bg: #DFF3E7;
+  --color-success-text: #1E7A4C;
+
+  --color-pending-bg: #FBE9D2;
+  --color-pending-text: #9A5B12;
+
+  --color-alert-bg: #FBEAEA;
+  --color-alert-text: #8C2E2E;
+
+  --color-special-bg: #D9F0F1;
+  --color-special-text: #075158;
+
+  /* Superficies y Neutros oficiales */
+  --color-page-bg: #F7F7F8;
+  --color-card-bg: #FFFFFF;
+  --color-surface-muted: #F7F7F8;
+  --color-surface-subtle: #EAE8DF;
+  --color-text-main: #292A24;
+  --color-text-sec: #5C6058;
+  --color-text-placeholder: #8A8E85;
+  --color-border: #DEDBD1;
+
+  /* Variantes de estado (hover / accesibilidad) */
+  --color-accent-strong: #96682A;
+  --color-surface-hover: #ECECEC;
+  --color-special-bg-hover: #C6E6E8;
+  --color-success-bg-hover: #C8E6C9;
+  --color-pending-bg-hover: #FDE68A;
+  --color-pending-border: #F2C94C;
+  --color-alert-strong: #6B2222;
+
+  /* Categorías de apoyo */
+  --color-cat-actividades-bg: #E8F0E4;
+  --color-cat-actividades-text: #4F6B44;
+
+  --color-cat-higiene-bg: #EAF3FA;
+  --color-cat-higiene-text: #2C6ECB;
+
+  --color-cat-medica-bg: #F2EBE3;
+  --color-cat-medica-text: #7A5C46;
+}
+
+:root {
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: var(--font-heading);
+  --font-sans: var(--font-body);
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --color-primary: #068591;
+  --color-primary-dark: #075158;
+  --color-accent: #C68A3D;
+
+  --color-success-bg: #DFF3E7;
+  --color-success-text: #1E7A4C;
+
+  --color-pending-bg: #FBE9D2;
+  --color-pending-text: #9A5B12;
+
+  --color-alert-bg: #FBEAEA;
+  --color-alert-text: #8C2E2E;
+
+  --color-special-bg: #D9F0F1;
+  --color-special-text: #075158;
+
+  --color-page-bg: #F7F7F8;
+  --color-card-bg: #FFFFFF;
+  --color-surface-muted: #F7F7F8;
+  --color-surface-subtle: #EAE8DF;
+  --color-text-main: #292A24;
+  --color-text-sec: #5C6058;
+  --color-text-placeholder: #8A8E85;
+  --color-border: #DEDBD1;
+
+  --color-accent-strong: #96682A;
+  --color-surface-hover: #ECECEC;
+  --color-special-bg-hover: #C6E6E8;
+  --color-success-bg-hover: #C8E6C9;
+  --color-pending-bg-hover: #FDE68A;
+  --color-pending-border: #F2C94C;
+  --color-alert-strong: #6B2222;
+
+  --color-cat-actividades-bg: #E8F0E4;
+  --color-cat-actividades-text: #4F6B44;
+
+  --color-cat-higiene-bg: #EAF3FA;
+  --color-cat-higiene-text: #2C6ECB;
+
+  --color-cat-medica-bg: #F2EBE3;
+  --color-cat-medica-text: #7A5C46;
+
+  /* Compatibilidad con variables previas */
+  --forest: var(--color-primary);
+  --forest-deep: var(--color-primary-dark);
+  --ochre: var(--color-accent);
+  --ochre-soft: #dcb87f;
+  --paper: var(--color-page-bg);
+  --paper-card: var(--color-card-bg);
+  --paper-soft: var(--color-surface-subtle);
+  --line-color: var(--color-border);
+}
