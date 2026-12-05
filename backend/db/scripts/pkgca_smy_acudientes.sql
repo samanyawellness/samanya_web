@@ -54,6 +54,8 @@ AS
                 a.identificacion,
                 a.nombres,
                 a.apellidos,
+                a.id_usuario,
+                u.username,
                 a.nombres || ' ' || a.apellidos AS nombre_completo,
                 a.telefono_principal,
                 a.telefono_secundario,

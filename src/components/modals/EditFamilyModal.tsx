@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
-import { X, Save, HeartHandshake, Phone, Mail, MapPin, Trash2, Camera, Star } from 'lucide-react';
+import { X, Save, HeartHandshake, Phone, Mail, MapPin, Trash2, Camera, Star, KeyRound } from 'lucide-react';
 import { FamiliarAcudiente } from '../../types';
 import { limpiarIdentificacion } from '../../utils/formatters';
+import { AdminResetPasswordPanel } from '../common/AdminResetPasswordPanel';
 
 export const EditFamilyModal: React.FC = () => {
   const {
@@ -13,7 +14,9 @@ export const EditFamilyModal: React.FC = () => {
     actualizarFamiliar,
     eliminarFamiliar,
     showConfirm,
-    showAlert
+    showAlert,
+    currentUser,
+    sincronizarTodoConOracle
   } = useAdmin();
 
   const [formData, setFormData] = useState<Partial<FamiliarAcudiente>>({});
@@ -388,6 +391,31 @@ export const EditFamilyModal: React.FC = () => {
                 />
               </div>
             </div>
+          </div>
+
+          {/* 4. Acceso y Contraseña */}
+          <div className="pt-4 border-t border-[#DEDBD1]">
+            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <KeyRound className="w-4 h-4 text-[#068591]" />
+              Acceso y Contraseña
+            </h4>
+            <AdminResetPasswordPanel
+              idUsuario={editingFamiliar.idUsuario}
+              username={editingFamiliar.username}
+              nombreCompleto={editingFamiliar.nombreCompleto}
+              idOrganizacion={currentUser?.idOrganizacion}
+              tipoEntidad="ACUDIENTE"
+              idEntidad={editingFamiliar.id}
+              idUsuarioAdmin={currentUser?.id}
+              onAccesoCreado={(newIdUsuario, newUsername) => {
+                setEditingFamiliar({
+                  ...editingFamiliar,
+                  idUsuario: newIdUsuario,
+                  username: newUsername
+                });
+                sincronizarTodoConOracle(true);
+              }}
+            />
           </div>
 
           {/* Footer de Acciones con Botón de Eliminar */}

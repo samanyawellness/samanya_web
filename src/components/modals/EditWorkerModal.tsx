@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
-import { X, Save, UserCheck, Briefcase, Phone, Mail, Shield, Camera } from 'lucide-react';
+import { X, Save, UserCheck, Briefcase, Phone, Mail, Shield, Camera, KeyRound } from 'lucide-react';
 import { TrabajadorEmpleado } from '../../types';
 import { subirFotoTalentoHumano } from '../../services/driveService';
 import { resolverAvatarUrl, obtenerIniciales } from '../../utils/avatarUtils';
 import { limpiarIdentificacion } from '../../utils/formatters';
+import { AdminResetPasswordPanel } from '../common/AdminResetPasswordPanel';
 
 export const EditWorkerModal: React.FC = () => {
   const {
@@ -15,7 +16,8 @@ export const EditWorkerModal: React.FC = () => {
     actualizarTrabajador,
     activeSede,
     showToast,
-    currentUser
+    currentUser,
+    sincronizarTodoConOracle
   } = useAdmin();
 
   const [formData, setFormData] = useState<Partial<TrabajadorEmpleado>>({});
@@ -23,7 +25,7 @@ export const EditWorkerModal: React.FC = () => {
   const [fotoError, setFotoError] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
-  const [activeSection, setActiveSection] = useState<'identificacion' | 'operativa' | 'contacto'>('identificacion');
+  const [activeSection, setActiveSection] = useState<'identificacion' | 'operativa' | 'contacto' | 'acceso'>('identificacion');
 
   useEffect(() => {
     if (editingTrabajador) {
@@ -143,7 +145,7 @@ export const EditWorkerModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-2xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-white rounded-3xl max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
         <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -224,11 +226,12 @@ export const EditWorkerModal: React.FC = () => {
           </div>
 
           {/* Navegación por Pestañas */}
-          <div className="flex flex-wrap gap-1.5 p-1 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1]">
             {[
-              { id: 'identificacion' as const, label: '1. Identificación y Nombres', icon: UserCheck },
+              { id: 'identificacion' as const, label: '1. Identificación', icon: UserCheck },
               { id: 'operativa' as const, label: '2. Asignación y Cargo', icon: Briefcase },
               { id: 'contacto' as const, label: '3. Contacto y Seg. Social', icon: Phone },
+              { id: 'acceso' as const, label: '4. Acceso y Clave', icon: KeyRound },
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = activeSection === tab.id;
@@ -237,7 +240,7 @@ export const EditWorkerModal: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveSection(tab.id)}
-                  className={`flex-1 min-w-[150px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'bg-[#068591] text-white shadow-xs'
                       : 'text-[#5C6058] hover:bg-[#EAE8DF] hover:text-[#075158]'
@@ -494,6 +497,33 @@ export const EditWorkerModal: React.FC = () => {
               </div>
             </div>
           </div>
+          )}
+
+          {/* 4. Acceso y Clave */}
+          {activeSection === 'acceso' && (
+            <div>
+              <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <KeyRound className="w-4 h-4 text-[#068591]" />
+                4. Acceso y Contraseña del Sistema
+              </h4>
+              <AdminResetPasswordPanel
+                idUsuario={editingTrabajador.idUsuario}
+                username={editingTrabajador.username}
+                nombreCompleto={editingTrabajador.nombreCompleto}
+                idOrganizacion={currentUser?.idOrganizacion}
+                tipoEntidad="EMPLEADO"
+                idEntidad={editingTrabajador.id}
+                idUsuarioAdmin={currentUser?.id}
+                onAccesoCreado={(newIdUsuario, newUsername) => {
+                  setEditingTrabajador({
+                    ...editingTrabajador,
+                    idUsuario: newIdUsuario,
+                    username: newUsername
+                  });
+                  sincronizarTodoConOracle(true);
+                }}
+              />
+            </div>
           )}
 
           {/* Footer de Acciones */}

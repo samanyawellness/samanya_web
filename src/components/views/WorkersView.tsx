@@ -13,7 +13,8 @@ import {
   Edit3,
   Search,
   X,
-  Filter
+  Filter,
+  Trash2
 } from 'lucide-react';
 import { resolverAvatarUrl, obtenerIniciales } from '../../utils/avatarUtils';
 import { ViewModeSelector, ViewMode } from '../common/ViewModeSelector';
@@ -69,6 +70,8 @@ export const WorkersView: React.FC = () => {
     searchQuery,
     setIsRegisterWorkerOpen,
     actualizarEstadoTrabajador,
+    ocultarTrabajador,
+    showConfirm,
     activeSede,
     setEditingTrabajador,
     setIsEditTrabajadorOpen
@@ -81,6 +84,29 @@ export const WorkersView: React.FC = () => {
   const [paginaActual, setPaginaActual] = useState(1);
 
   const itemsPorPagina = viewMode === 'grid' ? 9 : 10;
+
+  const handleConfirmarEliminar = async (id: number, nombreCompleto: string) => {
+    const confirmado = await showConfirm({
+      title: 'Eliminar colaborador',
+      message: `¿Está seguro de eliminar a ${nombreCompleto}? El colaborador dejará de mostrarse en el aplicativo.`,
+      type: 'danger',
+      confirmText: 'Eliminar',
+      cancelText: 'Cancelar'
+    });
+    if (confirmado) {
+      await ocultarTrabajador(id);
+    }
+  };
+
+  const totalAdminsSede = useMemo(() => {
+    return trabajadores.filter(
+      (w) =>
+        w.idCentro === activeSede.id &&
+        (w.id === 1 ||
+          w.area === 'Administrativo' ||
+          Boolean(currentUser && (w.id === currentUser.id || w.email === currentUser.email)))
+    ).length;
+  }, [trabajadores, activeSede.id, currentUser]);
 
   // Reset pagination on filter or view mode changes
   useEffect(() => {
@@ -363,6 +389,17 @@ export const WorkersView: React.FC = () => {
                         Activar
                       </button>
                     )}
+                    {!esUsuarioActual && !(esAdmin && totalAdminsSede <= 1) && (
+                      <button
+                        type="button"
+                        onClick={() => handleConfirmarEliminar(worker.id, worker.nombreCompleto)}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#8C2E2E] hover:underline cursor-pointer"
+                        title="Eliminar colaborador"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Eliminar</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -495,6 +532,17 @@ export const WorkersView: React.FC = () => {
                       className="px-3 py-2 bg-[#DFF3E7] hover:bg-[#d0ebd9] text-[#1E7A4C] font-bold rounded-xl text-xs transition-colors cursor-pointer"
                     >
                       Activar
+                    </button>
+                  )}
+                  {!esUsuarioActual && !(esAdmin && totalAdminsSede <= 1) && (
+                    <button
+                      type="button"
+                      onClick={() => handleConfirmarEliminar(worker.id, worker.nombreCompleto)}
+                      className="inline-flex items-center gap-1 px-3 py-2 bg-[#FBEAEA] hover:bg-[#f5d5d5] text-[#8C2E2E] font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                      title="Eliminar colaborador"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Eliminar</span>
                     </button>
                   )}
                 </div>
@@ -672,6 +720,17 @@ export const WorkersView: React.FC = () => {
                               className="px-2 py-1 bg-[#DFF3E7] hover:bg-[#d0ebd9] text-[#1E7A4C] font-bold rounded-lg text-[10px] transition-colors cursor-pointer"
                             >
                               Activar
+                            </button>
+                          )}
+                          {!esUsuarioActual && !(esAdmin && totalAdminsSede <= 1) && (
+                            <button
+                              type="button"
+                              onClick={() => handleConfirmarEliminar(worker.id, worker.nombreCompleto)}
+                              className="inline-flex items-center gap-1 px-2 py-1 bg-[#FBEAEA] hover:bg-[#f5d5d5] text-[#8C2E2E] font-bold rounded-lg text-[10px] transition-colors cursor-pointer"
+                              title="Eliminar colaborador"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Eliminar</span>
                             </button>
                           )}
                         </div>

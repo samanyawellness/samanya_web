@@ -55,6 +55,11 @@ AS
         pcl_json IN CLOB
     );
 
+    -- Crea usuario de acceso para un colaborador o familiar sin usuario vinculado y asigna clave
+    PROCEDURE pr_asignar_acceso_usuario (
+        pcl_json IN CLOB
+    );
+
 END PKGLN_AUTH;
 /
 
@@ -370,6 +375,144 @@ AS
             uti_ge_excepciones_pkg.p_grabar_log(vro_error);
             RAISE_APPLICATION_ERROR(-20000, 'Se presento un error comunicarse con soporte. Número error: ' || vro_error.id || ' - ' || SQLERRM);
     END pr_cambiar_clave;
+
+    PROCEDURE pr_asignar_acceso_usuario (
+        pcl_json IN CLOB
+    ) IS
+        v_tipo_entidad    VARCHAR2(30);
+        v_id_entidad      NUMBER(10);
+        v_username        VARCHAR2(60);
+        v_password_hash   VARCHAR2(255);
+        v_id_organizacion NUMBER(10);
+        v_id_admin        NUMBER(10);
+        v_email           VARCHAR2(120);
+        v_nombre_completo VARCHAR2(150);
+        v_telefono        VARCHAR2(30);
+        v_codigo_rol      VARCHAR2(30);
+        v_id_rol          smy_roles.id%TYPE;
+        v_id_tipo_usuario smy_tipos_usuarios.id%TYPE;
+        v_id_canal        smy_canales_notificacion.id%TYPE;
+        v_id_estado       smy_estados_usuarios.id%TYPE;
+        vro_emp           smy_empleados%ROWTYPE;
+        vro_acu           smy_acudientes%ROWTYPE;
+        vro_centro        smy_centros%ROWTYPE;
+        vro_usuario       smy_usuarios%ROWTYPE;
+        vro_auditoria     smy_auditoria_accesos%ROWTYPE;
+    BEGIN
+        v_tipo_entidad    := UPPER(TRIM(JSON_VALUE(pcl_json, '$.tipo_entidad')));
+        v_id_entidad      := TO_NUMBER(JSON_VALUE(pcl_json, '$.id_entidad'));
+        v_username        := LOWER(TRIM(JSON_VALUE(pcl_json, '$.username')));
+        v_password_hash   := TRIM(JSON_VALUE(pcl_json, '$.password_hash'));
+        v_id_organizacion := TO_NUMBER(JSON_VALUE(pcl_json, '$.id_organizacion'));
+        v_id_admin        := TO_NUMBER(JSON_VALUE(pcl_json, '$.id_usuario_admin'));
+
+        IF v_tipo_entidad NOT IN ('EMPLEADO', 'ACUDIENTE') OR v_id_entidad IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20001, 'Debe indicar la entidad válida para asignar el usuario.');
+        END IF;
+
+        IF v_username IS NULL OR LENGTH(v_username) < 3 OR INSTR(v_username, ' ') > 0 THEN
+            RAISE_APPLICATION_ERROR(-20001, 'El nombre de usuario debe tener al menos 3 caracteres y sin espacios.');
+        END IF;
+
+        IF v_password_hash IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20001, 'La contraseña es obligatoria.');
+        END IF;
+
+        -- Validar que el nombre de usuario no esté repetido
+        IF PKGCA_SMY_USUARIOS.fn_buscar_por_username_email(v_username) IS NOT NULL THEN
+            RAISE_APPLICATION_ERROR(-20001, 'El nombre de usuario "' || v_username || '" ya está en uso.');
+        END IF;
+
+        IF v_tipo_entidad = 'EMPLEADO' THEN
+            IF NOT pkgsmy_empleados_dao.f_existe(v_id_entidad, vro_emp) THEN
+                RAISE_APPLICATION_ERROR(-20001, 'El colaborador no existe en el sistema.');
+            END IF;
+            IF vro_emp.id_usuario IS NOT NULL THEN
+                RAISE_APPLICATION_ERROR(-20001, 'Este colaborador ya tiene una cuenta de usuario asignada.');
+            END IF;
+            IF v_id_organizacion IS NULL AND pkgsmy_centros_dao.f_existe(vro_emp.id_centro, vro_centro) THEN
+                v_id_organizacion := vro_centro.id_organizacion;
+            END IF;
+            v_email           := LOWER(TRIM(NVL(vro_emp.email_corp, v_username || '@samanya.local')));
+            v_nombre_completo := TRIM(vro_emp.nombres || ' ' || vro_emp.apellidos);
+            v_telefono        := vro_emp.telefono;
+            v_codigo_rol      := 'CUIDADOR';
+        ELSE
+            IF NOT pkgsmy_acudientes_dao.f_existe(v_id_entidad, vro_acu) THEN
+                RAISE_APPLICATION_ERROR(-20001, 'El familiar/acudiente no existe en el sistema.');
+            END IF;
+            IF vro_acu.id_usuario IS NOT NULL THEN
+                RAISE_APPLICATION_ERROR(-20001, 'Este familiar ya tiene una cuenta de usuario asignada.');
+            END IF;
+            v_email           := LOWER(TRIM(NVL(vro_acu.email, v_username || '@samanya.local')));
+            v_nombre_completo := TRIM(vro_acu.nombres || ' ' || vro_acu.apellidos);
+            v_telefono        := vro_acu.telefono_principal;
+            v_codigo_rol      := 'FAMILIAR';
+        END IF;
+
+        -- Evitar colisión de correo electrónico único en SMY_USUARIOS
+        IF PKGCA_SMY_USUARIOS.fn_buscar_por_username_email(v_email) IS NOT NULL THEN
+            v_email := v_username || '_' || v_id_entidad || '@samanya.local';
+        END IF;
+
+        PKGCA_SMY_USUARIOS.pr_obtener_defaults_acceso(
+            p_id_organizacion => v_id_organizacion,
+            p_codigo_rol      => v_codigo_rol,
+            p_id_rol          => v_id_rol,
+            p_id_tipo_usuario => v_id_tipo_usuario,
+            p_id_canal        => v_id_canal,
+            p_id_estado       => v_id_estado
+        );
+
+        vro_usuario.id                             := SEQ_SMY_USUARIOS.NEXTVAL;
+        vro_usuario.id_rol                         := v_id_rol;
+        vro_usuario.id_tipo_usuario                := v_id_tipo_usuario;
+        vro_usuario.username                       := v_username;
+        vro_usuario.email                          := SUBSTR(v_email, 1, 120);
+        vro_usuario.password_hash                  := v_password_hash;
+        vro_usuario.nombre_completo                := SUBSTR(v_nombre_completo, 1, 150);
+        vro_usuario.telefono                       := SUBSTR(v_telefono, 1, 30);
+        vro_usuario.id_canal_notif_pref            := v_id_canal;
+        vro_usuario.id_estado_usuario              := v_id_estado;
+        vro_usuario.id_organizacion                := v_id_organizacion;
+        vro_usuario.fecha_creacion                 := f_fecha_actual;
+        vro_usuario.id_usuario_ultima_modificacion := v_id_admin;
+
+        pkgsmy_usuarios_dao.p_insertar(vro_usuario);
+
+        IF v_tipo_entidad = 'EMPLEADO' THEN
+            vro_emp.id_usuario                     := vro_usuario.id;
+            vro_emp.id_usuario_ultima_modificacion := v_id_admin;
+            pkgsmy_empleados_dao.p_actualizar(vro_emp);
+        ELSE
+            vro_acu.id_usuario                     := vro_usuario.id;
+            vro_acu.id_usuario_ultima_modificacion := v_id_admin;
+            pkgsmy_acudientes_dao.p_actualizar(vro_acu);
+        END IF;
+
+        vro_auditoria.id             := SEQ_SMY_AUDITORIA_ACCESOS.NEXTVAL;
+        vro_auditoria.id_usuario     := NVL(v_id_admin, vro_usuario.id);
+        vro_auditoria.accion         := 'ASIGNAR_ACCESO_USUARIO';
+        vro_auditoria.direccion_ip   := '127.0.0.1';
+        vro_auditoria.detalles       := 'Creación y asignación de usuario ' || v_username || ' para ' || v_tipo_entidad || ' ID ' || v_id_entidad;
+        vro_auditoria.fecha_creacion := f_fecha_actual;
+
+        pkgsmy_auditoria_accesos_dao.p_insertar(vro_auditoria);
+
+        p_do_commit('pkgln_auth.pr_asignar_acceso_usuario');
+    EXCEPTION
+        WHEN OTHERS THEN
+            ROLLBACK;
+            IF SQLCODE BETWEEN -20999 AND -20001 THEN
+                RAISE;
+            END IF;
+            vro_error.nombre_programa     := 'PKGLN_AUTH';
+            vro_error.nombre_metodo       := 'PR_ASIGNAR_ACCESO_USUARIO';
+            vro_error.parametros          := pcl_json;
+            vro_error.id_usuario_creacion := v_id_admin;
+            uti_ge_excepciones_pkg.p_grabar_log(vro_error);
+            RAISE_APPLICATION_ERROR(-20000, 'Se presento un error comunicarse con soporte. Número error: ' || vro_error.id || ' - ' || SQLERRM);
+    END pr_asignar_acceso_usuario;
 
 END PKGLN_AUTH;
 /

@@ -166,7 +166,12 @@ AS
                 vro_res_acu.autorizado_salidas  := 'N';
             END IF;
 
-            vro_res_acu.fecha_creacion     := f_fecha_actual;
+            vro_res_acu.es_cercania_afectiva      := 'N';
+            vro_res_acu.asume_acompanamiento      := 'N';
+            vro_res_acu.autorizado_info_medica    := 'S';
+            vro_res_acu.autorizado_acompanar_citas:= 'S';
+            vro_res_acu.autorizado_tramites       := 'S';
+            vro_res_acu.fecha_creacion            := f_fecha_actual;
 
             PKGSMY_RESIDENTE_ACUDIENTE_DAO.p_insertar(vro_res_acu);
         END IF;
@@ -241,7 +246,12 @@ AS
             vro_res_acu.autorizado_salidas  := 'N';
         END IF;
 
-        vro_res_acu.fecha_creacion     := f_fecha_actual;
+        vro_res_acu.es_cercania_afectiva      := 'N';
+        vro_res_acu.asume_acompanamiento      := 'N';
+        vro_res_acu.autorizado_info_medica    := 'S';
+        vro_res_acu.autorizado_acompanar_citas:= 'S';
+        vro_res_acu.autorizado_tramites       := 'S';
+        vro_res_acu.fecha_creacion            := f_fecha_actual;
 
         PKGSMY_RESIDENTE_ACUDIENTE_DAO.p_insertar(vro_res_acu);
 

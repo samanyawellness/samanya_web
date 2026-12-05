@@ -30,6 +30,16 @@ AS
         p_cursor OUT SYS_REFCURSOR
     );
 
+    -- Cuenta los colaboradores administrativos visibles en un centro/sede
+    FUNCTION fn_contar_admins_visibles (
+        p_id_centro IN smy_centros.id%TYPE
+    ) RETURN NUMBER;
+
+    -- Verifica si un empleado pertenece al área administrativa o rol ADMIN
+    FUNCTION fn_es_empleado_admin (
+        p_id_empleado IN smy_empleados.id%TYPE
+    ) RETURN NUMBER;
+
 END PKGCA_SMY_EMPLEADOS;
 /
 
@@ -54,6 +64,8 @@ AS
             SELECT 
                 e.id,
                 e.id_centro,
+                e.id_usuario,
+                u.username,
                 NVL(t.sigla, 'CC') AS tipo_identificacion,
                 e.identificacion,
                 e.nombres,
@@ -81,6 +93,7 @@ AS
               AND e.id_estado_empleado = es.id(+)
               AND e.id_tipo_identificacion = t.id(+)
               AND u.id_archivo_foto_perfil = arc.id(+)
+              AND NVL(e.visible, 'S') = 'S'
               AND (v_id_centro IS NULL OR e.id_centro = v_id_centro)
               AND (v_id_estado IS NULL OR e.id_estado_empleado = v_id_estado)
               AND (v_filtro_texto IS NULL OR (
@@ -91,6 +104,53 @@ AS
                   ))
             ORDER BY e.id;
     END p_consultar_empleados;
+
+    FUNCTION fn_contar_admins_visibles (
+        p_id_centro IN smy_centros.id%TYPE
+    ) RETURN NUMBER
+    IS
+        v_total NUMBER := 0;
+    BEGIN
+        SELECT COUNT(*)
+          INTO v_total
+          FROM smy_empleados e,
+               smy_areas_empleados a,
+               smy_usuarios u,
+               smy_roles r
+         WHERE e.id_area_empleado = a.id(+)
+           AND e.id_usuario = u.id(+)
+           AND u.id_rol = r.id(+)
+           AND e.id_centro = p_id_centro
+           AND NVL(e.visible, 'S') = 'S'
+           AND (
+                UPPER(NVL(a.nombre_area_empleado, '')) LIKE '%ADMIN%' OR
+                UPPER(NVL(r.codigo, '')) = 'ADMIN'
+               );
+        RETURN v_total;
+    END fn_contar_admins_visibles;
+
+    FUNCTION fn_es_empleado_admin (
+        p_id_empleado IN smy_empleados.id%TYPE
+    ) RETURN NUMBER
+    IS
+        v_cnt NUMBER := 0;
+    BEGIN
+        SELECT COUNT(*)
+          INTO v_cnt
+          FROM smy_empleados e,
+               smy_areas_empleados a,
+               smy_usuarios u,
+               smy_roles r
+         WHERE e.id = p_id_empleado
+           AND e.id_area_empleado = a.id(+)
+           AND e.id_usuario = u.id(+)
+           AND u.id_rol = r.id(+)
+           AND (
+                UPPER(NVL(a.nombre_area_empleado, '')) LIKE '%ADMIN%' OR
+                UPPER(NVL(r.codigo, '')) = 'ADMIN'
+               );
+        RETURN CASE WHEN v_cnt > 0 THEN 1 ELSE 0 END;
+    END fn_es_empleado_admin;
 
 END PKGCA_SMY_EMPLEADOS;
 /

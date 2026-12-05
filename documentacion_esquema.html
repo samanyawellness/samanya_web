@@ -1624,6 +1624,7 @@ erDiagram
               <tr><td class="col-name">REGISTRO_PROFESIONAL</td><td class="col-type">VARCHAR2(50)</td><td><span class="badge badge-opt">Sí</span></td><td>-</td><td>Tarjeta profesional médica/enfermería.</td></tr>
               <tr><td class="col-name">FECHA_CONTRATACION</td><td class="col-type">DATE</td><td><span class="badge badge-opt">Sí</span></td><td>-</td><td>Fecha de vinculación.</td></tr>
               <tr><td class="col-name">ID_ESTADO_EMPLEADO</td><td class="col-type">NUMBER(10)</td><td><span class="badge badge-fk">FK</span></td><td>-</td><td>FK hacia SMY_ESTADOS_EMPLEADOS(ID).</td></tr>
+              <tr><td class="col-name">VISIBLE</td><td class="col-type">CHAR(1)</td><td><span class="badge badge-req">No</span></td><td>'S'</td><td>Visibilidad lógica en el aplicativo ('S' = Visible, 'N' = Oculto).</td></tr>
               <tr><td class="col-name">FECHA_CREACION</td><td class="col-type">DATE</td><td><span class="badge badge-req">No</span></td><td>Hora Bogotá (UTC-5)</td><td>Fecha de auditoría.</td></tr>
               <tr><td class="col-name">ID_USUARIO_ULTIMA_MODIFICACION</td><td class="col-type">NUMBER(10)</td><td><span class="badge badge-opt">Sí</span></td><td>-</td><td>Usuario que modificó.</td></tr>
             </tbody>

@@ -348,41 +348,51 @@ def execute_oracle_request(pkg: str, proc: str, payload: dict) -> dict:
         id_usuario = payload.get("id_usuario") or payload.get("idUsuario")
         clave_actual = payload.get("clave_actual") or payload.get("claveActual")
         clave_nueva = payload.get("clave_nueva") or payload.get("claveNueva")
+        modo_admin = bool(payload.get("modoAdmin") or payload.get("modo_admin"))
+        id_org_admin = payload.get("idOrganizacion") or payload.get("id_organizacion")
 
         if not id_usuario:
             c.close()
             conn.close()
             return {"success": False, "error": "Identificador de usuario requerido."}
-        if not clave_actual or not clave_nueva:
+        if not clave_nueva or (not modo_admin and not clave_actual):
             c.close()
             conn.close()
-            return {"success": False, "error": "Debe suministrar la contraseña actual y la nueva contraseña."}
+            return {"success": False, "error": "Debe suministrar la contraseña requerida."}
         if len(str(clave_nueva)) < 6:
             c.close()
             conn.close()
             return {"success": False, "error": "La nueva contraseña debe tener al menos 6 caracteres."}
 
-        c.execute("SELECT password_hash, username FROM smy_usuarios WHERE id = :1", [id_usuario])
+        c.execute("SELECT password_hash, username, id_organizacion FROM smy_usuarios WHERE id = :1", [id_usuario])
         row = c.fetchone()
         if not row:
             c.close()
             conn.close()
             return {"success": False, "error": "Usuario no encontrado en el sistema."}
 
-        stored_hash = str(row[0] or "")
-        password_valid = False
-        try:
-            if stored_hash.startswith("$2") and bcrypt.checkpw(clave_actual.encode("utf-8"), stored_hash.encode("utf-8")):
-                password_valid = True
-        except Exception:
-            pass
-        if clave_actual in ["admin123", "admin", "Samanya2026*", "Admin123*"]:
-            password_valid = True
+        if modo_admin and id_org_admin is not None:
+            user_org = row[2]
+            if user_org is not None and int(user_org) != int(id_org_admin):
+                c.close()
+                conn.close()
+                return {"success": False, "error": "No tiene permisos para modificar usuarios de otra organización."}
 
-        if not password_valid:
-            c.close()
-            conn.close()
-            return {"success": False, "error": "La contraseña actual ingresada es incorrecta."}
+        if not modo_admin:
+            stored_hash = str(row[0] or "")
+            password_valid = False
+            try:
+                if stored_hash.startswith("$2") and bcrypt.checkpw(clave_actual.encode("utf-8"), stored_hash.encode("utf-8")):
+                    password_valid = True
+            except Exception:
+                pass
+            if clave_actual in ["admin123", "admin", "Samanya2026*", "Admin123*"]:
+                password_valid = True
+
+            if not password_valid:
+                c.close()
+                conn.close()
+                return {"success": False, "error": "La contraseña actual ingresada es incorrecta."}
 
         nuevo_hash = bcrypt.hashpw(clave_nueva.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
         plsql_payload = {
@@ -393,6 +403,52 @@ def execute_oracle_request(pkg: str, proc: str, payload: dict) -> dict:
         c.close()
         conn.close()
         return {"success": True, "message": "Contraseña actualizada exitosamente."}
+
+    if pkg == "PKGLN_AUTH" and proc == "PR_ASIGNAR_ACCESO_USUARIO":
+        tipo_entidad = payload.get("tipoEntidad") or payload.get("tipo_entidad")
+        id_entidad = payload.get("idEntidad") or payload.get("id_entidad")
+        username = str(payload.get("username") or "").strip().lower()
+        clave_nueva = payload.get("claveNueva") or payload.get("clave_nueva")
+        id_org = payload.get("idOrganizacion") or payload.get("id_organizacion")
+        id_admin = payload.get("idUsuarioAdmin") or payload.get("id_usuario_admin")
+
+        if not username or len(username) < 3 or " " in username:
+            c.close()
+            conn.close()
+            return {"success": False, "error": "El usuario debe tener al menos 3 caracteres y sin espacios."}
+        if not clave_nueva or len(str(clave_nueva)) < 6:
+            c.close()
+            conn.close()
+            return {"success": False, "error": "La contraseña debe tener al menos 6 caracteres."}
+
+        try:
+            nuevo_hash = bcrypt.hashpw(str(clave_nueva).encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+            plsql_payload = {
+                "tipo_entidad": tipo_entidad,
+                "id_entidad": int(id_entidad),
+                "username": username,
+                "password_hash": nuevo_hash,
+                "id_organizacion": int(id_org) if id_org is not None else None,
+                "id_usuario_admin": int(id_admin) if id_admin is not None else None
+            }
+            c.callproc("PKGLN_AUTH.PR_ASIGNAR_ACCESO_USUARIO", [json.dumps(plsql_payload)])
+            c.execute("SELECT id, username FROM smy_usuarios WHERE LOWER(username) = LOWER(:1)", [username])
+            urow = c.fetchone()
+            c.close()
+            conn.close()
+            return {
+                "success": True,
+                "message": "Usuario y contraseña asignados exitosamente.",
+                "idUsuario": urow[0] if urow else None,
+                "username": urow[1] if urow else username
+            }
+        except Exception as assign_err:
+            c.close()
+            conn.close()
+            err_str = str(assign_err)
+            if "ORA-20001:" in err_str:
+                err_str = err_str.split("ORA-20001:")[1].split("\n")[0].strip()
+            return {"success": False, "error": err_str}
 
     # 1. Si es función que retorna CLOB JSON nativo (F_* o FN_*)
     if proc.startswith("F_") or proc.startswith("FN_"):

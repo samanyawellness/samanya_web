@@ -25,6 +25,16 @@ AS
         p_cursor_usuario OUT SYS_REFCURSOR
     );
 
+    -- Obtiene los IDs por defecto (rol, tipo usuario, canal y estado) para crear un usuario en una organización
+    PROCEDURE pr_obtener_defaults_acceso (
+        p_id_organizacion IN  smy_organizaciones.id%TYPE,
+        p_codigo_rol      IN  VARCHAR2,
+        p_id_rol          OUT smy_roles.id%TYPE,
+        p_id_tipo_usuario OUT smy_tipos_usuarios.id%TYPE,
+        p_id_canal        OUT smy_canales_notificacion.id%TYPE,
+        p_id_estado       OUT smy_estados_usuarios.id%TYPE
+    );
+
 END PKGCA_SMY_USUARIOS;
 /
 
@@ -78,6 +88,56 @@ AS
                AND u.id_archivo_foto_perfil = arc.id(+)
                AND u.id = p_id_usuario;
     END pr_cursor_login;
+
+    PROCEDURE pr_obtener_defaults_acceso (
+        p_id_organizacion IN  smy_organizaciones.id%TYPE,
+        p_codigo_rol      IN  VARCHAR2,
+        p_id_rol          OUT smy_roles.id%TYPE,
+        p_id_tipo_usuario OUT smy_tipos_usuarios.id%TYPE,
+        p_id_canal        OUT smy_canales_notificacion.id%TYPE,
+        p_id_estado       OUT smy_estados_usuarios.id%TYPE
+    ) IS
+    BEGIN
+        BEGIN
+            SELECT id INTO p_id_rol
+              FROM smy_roles
+             WHERE (p_id_organizacion IS NULL OR id_organizacion = p_id_organizacion)
+               AND UPPER(codigo) = UPPER(TRIM(p_codigo_rol))
+               AND ROWNUM = 1;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                BEGIN
+                    SELECT id INTO p_id_rol
+                      FROM smy_roles
+                     WHERE UPPER(codigo) = UPPER(TRIM(p_codigo_rol))
+                       AND ROWNUM = 1;
+                EXCEPTION
+                    WHEN NO_DATA_FOUND THEN
+                        SELECT MIN(id) INTO p_id_rol FROM smy_roles;
+                END;
+        END;
+
+        SELECT NVL(
+                   (SELECT MIN(id) FROM smy_tipos_usuarios WHERE id_organizacion = p_id_organizacion),
+                   (SELECT MIN(id) FROM smy_tipos_usuarios)
+               )
+          INTO p_id_tipo_usuario
+          FROM DUAL;
+
+        SELECT NVL(
+                   (SELECT MIN(id) FROM smy_canales_notificacion WHERE id_organizacion = p_id_organizacion),
+                   (SELECT MIN(id) FROM smy_canales_notificacion)
+               )
+          INTO p_id_canal
+          FROM DUAL;
+
+        SELECT NVL(
+                   (SELECT MIN(id) FROM smy_estados_usuarios WHERE id_organizacion = p_id_organizacion),
+                   (SELECT MIN(id) FROM smy_estados_usuarios)
+               )
+          INTO p_id_estado
+          FROM DUAL;
+    END pr_obtener_defaults_acceso;
 
 END PKGCA_SMY_USUARIOS;
 /

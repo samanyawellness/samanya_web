@@ -72,6 +72,14 @@ AS
         pcl_json IN CLOB
     );
 
+    /**
+     * Oculta (eliminación lógica) un colaborador asignando VISIBLE = 'N'
+     * Parámetro pcl_json: { "idTrabajador": 204, "idUsuarioAdmin": 22 }
+     */
+    PROCEDURE pr_ocultar_trabajador (
+        pcl_json IN CLOB
+    );
+
 END PKGLN_TALENTO_HUMANO;
 /
 
@@ -128,6 +136,7 @@ AS
         END IF;
 
         vro_empleado.id_estado_empleado     := NVL(TO_NUMBER(JSON_VALUE(pcl_json, '$.idEstadoEmpleado')), 1);
+        vro_empleado.visible                := 'S';
         vro_empleado.fecha_creacion         := f_fecha_actual;
 
         -- Inserción delegada al DAO
@@ -255,6 +264,53 @@ AS
             uti_ge_excepciones_pkg.p_grabar_log(vro_error);
             RAISE_APPLICATION_ERROR(-20000, 'Se presento un error comunicarse con soporte. Número error: ' || vro_error.id || ' - ' || SQLERRM);
     END pr_actualizar_trabajador;
+
+    PROCEDURE pr_ocultar_trabajador (
+        pcl_json IN CLOB
+    ) IS
+        v_id_trabajador smy_empleados.id%TYPE;
+        v_id_admin      NUMBER(10);
+        vro_empleado    smy_empleados%ROWTYPE;
+    BEGIN
+        v_id_trabajador := TO_NUMBER(JSON_VALUE(pcl_json, '$.idTrabajador'));
+        v_id_admin      := TO_NUMBER(JSON_VALUE(pcl_json, '$.idUsuarioAdmin'));
+
+        IF v_id_trabajador IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20001, 'El identificador del colaborador es obligatorio.');
+        END IF;
+
+        IF NOT PKGSMY_EMPLEADOS_DAO.f_existe(v_id_trabajador, vro_empleado) THEN
+            RAISE_APPLICATION_ERROR(-20001, 'El colaborador no existe en el sistema.');
+        END IF;
+
+        IF v_id_admin IS NOT NULL AND vro_empleado.id_usuario = v_id_admin THEN
+            RAISE_APPLICATION_ERROR(-20001, 'No puede eliminar su propio usuario con sesión activa.');
+        END IF;
+
+        IF PKGCA_SMY_EMPLEADOS.fn_es_empleado_admin(v_id_trabajador) = 1
+           AND PKGCA_SMY_EMPLEADOS.fn_contar_admins_visibles(vro_empleado.id_centro) <= 1 THEN
+            RAISE_APPLICATION_ERROR(-20001, 'No puede eliminar el último administrador activo de la sede.');
+        END IF;
+
+        vro_empleado.visible                        := 'N';
+        vro_empleado.id_usuario_ultima_modificacion := v_id_admin;
+
+        PKGSMY_EMPLEADOS_DAO.p_actualizar(vro_empleado);
+
+        p_do_commit('pkgln_talento_humano.pr_ocultar_trabajador');
+    EXCEPTION
+        WHEN OTHERS THEN
+            ROLLBACK;
+            IF SQLCODE BETWEEN -20999 AND -20001 THEN
+                RAISE;
+            END IF;
+            vro_error.nombre_programa     := 'PKGLN_TALENTO_HUMANO';
+            vro_error.nombre_metodo       := 'PR_OCULTAR_TRABAJADOR';
+            vro_error.parametros          := pcl_json;
+            vro_error.id_usuario_creacion := v_id_admin;
+            uti_ge_excepciones_pkg.p_grabar_log(vro_error);
+            RAISE_APPLICATION_ERROR(-20000, 'Se presento un error comunicarse con soporte. Número error: ' || vro_error.id || ' - ' || SQLERRM);
+    END pr_ocultar_trabajador;
 
 END PKGLN_TALENTO_HUMANO;
 /

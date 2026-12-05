@@ -241,6 +241,7 @@ interface AdminContextType {
   actualizarTrabajador: (idTrabajador: number, data: Partial<TrabajadorEmpleado>) => Promise<void>;
 
   actualizarEstadoTrabajador: (idTrabajador: number, nuevoEstado: 'Activo' | 'En Permiso' | 'Inactivo') => Promise<void>;
+  ocultarTrabajador: (idTrabajador: number) => Promise<void>;
 
   asignarTrabajadorATurno: (idTurno: number, idTrabajador: number) => Promise<void>;
   programarTurnosRango: (payload: ProgramarTurnosRangoPayload) => Promise<{ turnosGenerados: number; asignacionesGeneradas: number }>;
@@ -661,6 +662,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           return {
             id: Number(w.id),
             idCentro: Number(w.id_centro) || activeSede.id,
+            idUsuario: w.id_usuario ? Number(w.id_usuario) : undefined,
+            username: w.username || undefined,
             tipoIdentificacion: w.tipo_identificacion || 'CC',
             identificacion: limpiarIdentificacion(String(w.identificacion || '')),
             nombres: w.nombres || '',
@@ -731,6 +734,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
           return {
             id: Number(f.id),
+            idUsuario: f.id_usuario ? Number(f.id_usuario) : undefined,
+            username: f.username || undefined,
             tipoIdentificacion: f.tipo_identificacion || 'CC',
             identificacion: limpiarIdentificacion(String(f.identificacion || '')),
             nombres: f.nombres || '',
@@ -2069,6 +2074,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     );
 
     showToast(`Estado del trabajador actualizado a ${nuevoEstado}`, 'info');
+  };
+
+  const ocultarTrabajador = async (idTrabajador: number) => {
+    await adminApi.trabajadores.ocultarTrabajador({
+      idTrabajador,
+      idUsuarioAdmin: currentUser?.id
+    });
+
+    setTrabajadores((prev) => prev.filter((t) => t.id !== idTrabajador));
+    showToast('Colaborador eliminado de la vista del aplicativo', 'info');
   };
 
   // 5. Asignar Trabajador a Turno
@@ -3841,6 +3856,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         registrarTrabajador,
         actualizarTrabajador,
         actualizarEstadoTrabajador,
+        ocultarTrabajador,
         asignarTrabajadorATurno,
         programarTurnosRango,
         desasignarTrabajadorDeTurno,

@@ -11,6 +11,30 @@ import { MedicamentoPrescrito, ValoracionIngreso, EstadoCivil } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
+function sanitizarMensajeError(rawMsg: string): string {
+  const msg = String(rawMsg || '').trim();
+  if (!msg) return 'No fue posible completar la operación en este momento.';
+
+  // Errores de validación de negocio (ORA-20001): extraer solo el texto limpio
+  const matchBusiness = msg.match(/ORA-20001:\s*([^\r\n]+)/i);
+  if (matchBusiness && matchBusiness[1]) {
+    return matchBusiness[1].replace(/\s*ORA-\d+.*$/i, '').trim();
+  }
+
+  // Errores técnicos controlados (ORA-20000 con número de error en SMY_ERRORES)
+  const matchErrorNum = msg.match(/Número error:\s*(\d+)/i);
+  if (matchErrorNum && matchErrorNum[1]) {
+    return `Se presentó un inconveniente al procesar la solicitud. Por favor comuníquese con soporte (Código de referencia: ${matchErrorNum[1]}).`;
+  }
+
+  // Cualquier otro error técnico de Oracle / SQL
+  if (/ORA-\d{4,5}/i.test(msg)) {
+    return 'No fue posible completar la operación en este momento. Por favor verifique los datos o comuníquese con soporte.';
+  }
+
+  return msg;
+}
+
 async function postToPackage<T>(endpoint: string, jsonPayload: Record<string, any>): Promise<T> {
   // Si existe backend configurado, despacha la petición HTTP
   try {
@@ -28,11 +52,11 @@ async function postToPackage<T>(endpoint: string, jsonPayload: Record<string, an
       const data = await response.json();
       if (data && data.success === false) {
         console.error(`[Samanya Oracle API Error] en ${endpoint}:`, data.error);
-        throw new Error(data.error || 'Error al procesar la solicitud');
+        throw new Error(sanitizarMensajeError(data.error || 'Error al procesar la solicitud'));
       }
       return data;
     } else {
-      let errorMsg = `Error HTTP ${response.status}`;
+      let errorMsg = `Error de comunicación (${response.status})`;
       try {
         const errJson = await response.json();
         errorMsg = errJson.error || errorMsg;
@@ -41,7 +65,7 @@ async function postToPackage<T>(endpoint: string, jsonPayload: Record<string, an
         if (errText) errorMsg = errText;
       }
       console.error(`[Samanya Oracle API HTTP Error ${response.status}] en ${endpoint}:`, errorMsg);
-      throw new Error(errorMsg);
+      throw new Error(sanitizarMensajeError(errorMsg));
     }
   } catch (error) {
     console.warn(`[Samanya Oracle API] Despacho a ${endpoint}:`, error);
@@ -96,13 +120,33 @@ export const adminApi = {
 
     async cambiarClave(payload: {
       idUsuario: number;
-      claveActual: string;
+      claveActual?: string;
       claveNueva: string;
+      modoAdmin?: boolean;
+      idOrganizacion?: number | null;
     }) {
       return postToPackage<{
         success: boolean;
         message: string;
+        error?: string;
       }>('/pkgln_auth/pr_cambiar_clave', payload);
+    },
+
+    async asignarAcceso(payload: {
+      tipoEntidad: 'EMPLEADO' | 'ACUDIENTE';
+      idEntidad: number;
+      username: string;
+      claveNueva: string;
+      idOrganizacion?: number | null;
+      idUsuarioAdmin?: number | null;
+    }) {
+      return postToPackage<{
+        success: boolean;
+        message: string;
+        error?: string;
+        idUsuario?: number;
+        username?: string;
+      }>('/pkgln_auth/pr_asignar_acceso_usuario', payload);
     }
   },
 
@@ -311,6 +355,16 @@ export const adminApi = {
       motivo?: string;
     }) {
       return postToPackage('/pkgln_talento_humano/pr_actualizar_estado_trabajador', payload);
+    },
+
+    async ocultarTrabajador(payload: {
+      idTrabajador: number;
+      idUsuarioAdmin?: number | null;
+    }) {
+      return postToPackage<{ success: boolean; message?: string; error?: string }>(
+        '/pkgln_talento_humano/pr_ocultar_trabajador',
+        payload
+      );
     }
   },
 

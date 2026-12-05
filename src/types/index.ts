@@ -128,6 +128,8 @@ export type BitacoraResidente = {
 
 export type FamiliarAcudiente = {
   id: number;
+  idUsuario?: number;
+  username?: string;
   tipoIdentificacion: string;
   identificacion: string;
   nombres: string;
@@ -154,6 +156,8 @@ export type FamiliarAcudiente = {
 export type TrabajadorEmpleado = {
   id: number;
   idCentro: number;
+  idUsuario?: number;
+  username?: string;
   tipoIdentificacion: string;
   identificacion: string;
   nombres: string;
