@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
-import { Lock, User, Eye, EyeOff, ShieldCheck, ArrowRight, AlertCircle, Building2 } from 'lucide-react';
+import { Lock, User, Eye, EyeOff, ArrowRight, AlertCircle, Heart } from 'lucide-react';
 
 export const LoginView: React.FC = () => {
   const { login } = useAdmin();
@@ -27,158 +27,119 @@ export const LoginView: React.FC = () => {
         setErrorMessage(result.error || 'No se pudo iniciar sesión. Verifique sus credenciales.');
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Error de conexión con el servicio de autenticación.');
+      setErrorMessage(err.message || 'Error de conexión al intentar iniciar sesión.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleQuickFill = (user: string, pass: string) => {
-    setUsuario(user);
-    setPassword(pass);
-    setErrorMessage(null);
-  };
-
   return (
-    <div className="min-h-screen bg-[#10221D] flex flex-col justify-between relative overflow-hidden text-[#EAE8DF] selection:bg-[#DCB87F] selection:text-[#075158]">
-      {/* Elementos decorativos de fondo con gradientes orgánicos */}
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-[#1E3B33] opacity-40 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[#C68A3D] opacity-20 blur-[160px] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-[#075158] opacity-50 blur-[180px] pointer-events-none" />
-
-      {/* Top Header institucional */}
-      <header className="px-8 py-6 flex items-center justify-between z-10 relative">
+    <div className="min-h-screen bg-[var(--color-page-bg)] text-[var(--color-text-main)] flex flex-col justify-between p-4 sm:p-6">
+      {/* Encabezado de marca alineado con la versión móvil */}
+      <header className="max-w-md w-full mx-auto pt-4 sm:pt-6 pb-2 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#1E3B33] border border-[#DCB87F]/30 flex items-center justify-center shadow-lg shadow-black/20">
-            <Building2 className="w-5 h-5 text-[#DCB87F]" />
+          <div className="w-11 h-11 rounded-2xl bg-[var(--color-special-bg)] border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)]">
+            <Heart className="w-6 h-6 fill-[var(--color-primary)]" />
           </div>
           <div>
-            <h1 className="font-serif text-lg font-bold tracking-wide text-white flex items-center gap-2">
-              SAMANYA <span className="text-[#DCB87F] text-xs font-sans px-2 py-0.5 rounded-full bg-[#DCB87F]/10 border border-[#DCB87F]/20">OS</span>
+            <h1 className="text-xl font-bold tracking-tight text-[var(--color-text-main)] leading-tight">
+              Samanya
             </h1>
-            <p className="text-[11px] text-[#A69F8E] tracking-wider uppercase">
-              Plataforma de Gestión Asistencial Geriátrica
+            <p className="text-xs font-medium text-[var(--color-text-sec)]">
+              Portal de Administración
             </p>
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-[#C5BFA9]">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>Sistema en Línea</span>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-success-bg)] text-[var(--color-success-text)] text-xs font-semibold">
+          <span className="w-2 h-2 rounded-full bg-[var(--color-success-text)]" />
+          <span>En línea</span>
         </div>
       </header>
 
-      {/* Contenedor central del Formulario */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 z-10 relative">
-        <div className="w-full max-w-md">
-          {/* Tarjeta de Login Glassmorphic */}
-          <div className="bg-[#075158]/85 backdrop-blur-xl border border-[#DCB87F]/25 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-black/50 relative overflow-hidden">
-            {/* Acento dorado superior */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#DCB87F] to-transparent opacity-80" />
-
-            <div className="mb-8 text-center">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DCB87F]/10 border border-[#DCB87F]/20 text-[#DCB87F] text-xs font-semibold mb-3">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Control de Acceso Seguro</span>
-              </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                Portal de Administración
-              </h2>
-              <p className="text-xs text-[#B5AF9D] mt-2 leading-relaxed">
-                Ingrese sus credenciales de administrador para gestionar las sedes, residentes y novedades.
-              </p>
-            </div>
-
-            {/* Mensaje de Error / Alerta */}
-            {errorMessage && (
-              <div className="mb-6 p-4 rounded-2xl bg-[#3B1E1E]/90 border border-[#E9A8A0]/40 text-[#FBE8E6] text-xs flex items-start gap-3 animate-in fade-in zoom-in-95 duration-200">
-                <AlertCircle className="w-5 h-5 text-[#E9A8A0] shrink-0 mt-0.5" />
-                <div className="flex-1 leading-relaxed">
-                  <span className="font-bold block mb-0.5">Acceso no autorizado</span>
-                  {errorMessage}
-                </div>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Campo Usuario */}
-              <div>
-                <label className="block text-xs font-semibold text-[#DCB87F] mb-2 uppercase tracking-wider">
-                  Usuario o Correo
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8C8472]">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    value={usuario}
-                    onChange={(e) => setUsuario(e.target.value)}
-                    placeholder="ej. admin o admin@samanya.com.co"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#0E1F1A]/80 border border-white/10 text-sm text-white placeholder-[#6B6554] focus:outline-none focus:border-[#DCB87F] focus:ring-1 focus:ring-[#DCB87F] transition-all"
-                  />
-                </div>
-              </div>
-
-              {/* Campo Contraseña */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-semibold text-[#DCB87F] uppercase tracking-wider">
-                    Contraseña
-                  </label>
-                </div>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8C8472]">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full pl-10 pr-11 py-3 rounded-xl bg-[#0E1F1A]/80 border border-white/10 text-sm text-white placeholder-[#6B6554] focus:outline-none focus:border-[#DCB87F] focus:ring-1 focus:ring-[#DCB87F] transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8C8472] hover:text-[#DCB87F] transition-colors cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Botón de Envío */}
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full mt-2 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#DCB87F] via-[#E2C391] to-[#C9A265] hover:brightness-105 active:scale-[0.99] text-[#075158] font-bold text-sm tracking-wide shadow-lg shadow-[#DCB87F]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-[#075158] border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <span>Ingresar al Portal</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-
-            <div className="mt-6 pt-5 border-t border-white/10">
-              <p className="text-[10px] text-[#7A745F] text-center">
-                * El acceso está estrictamente restringido al rol <strong className="text-[#DCB87F]">ADMIN</strong>.
-              </p>
-            </div>
+      {/* Tarjeta central de acceso */}
+      <main className="flex-1 flex items-center justify-center py-6">
+        <div className="w-full max-w-md bg-[var(--color-card-bg)] rounded-2xl p-6 sm:p-8 border border-[var(--color-border)] shadow-xs">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-[var(--color-text-main)] tracking-tight">
+              Iniciar sesión
+            </h2>
+            <p className="text-sm text-[var(--color-text-sec)] mt-1">
+              Gestiona sedes, residentes y novedades del centro.
+            </p>
           </div>
+
+          {errorMessage && (
+            <div className="mb-5 p-3.5 rounded-xl bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)]/30 text-[var(--color-alert-text)] text-xs font-medium flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <span className="font-bold block">Acceso no autorizado</span>
+                <span>{errorMessage}</span>
+              </div>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-bold text-[var(--color-text-main)] mb-1.5">
+                Usuario o correo
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--color-text-sec)]">
+                  <User className="w-4 h-4" />
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={usuario}
+                  onChange={(e) => setUsuario(e.target.value)}
+                  placeholder="nombre.apellido"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--color-surface-muted)] border border-[var(--color-border)] text-sm text-[var(--color-text-main)] placeholder:text-[var(--color-text-placeholder)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-bold text-[var(--color-text-main)] mb-1.5">
+                Contraseña
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--color-text-sec)]">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-10 pr-11 py-2.5 rounded-xl bg-[var(--color-surface-muted)] border border-[var(--color-border)] text-sm text-[var(--color-text-main)] placeholder:text-[var(--color-text-placeholder)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[var(--color-text-sec)] hover:text-[var(--color-text-main)] cursor-pointer"
+                  aria-label="Mostrar u ocultar contraseña"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              <span>{isLoading ? 'Ingresando...' : 'Ingresar'}</span>
+              {!isLoading && <ArrowRight className="w-4 h-4" />}
+            </button>
+          </form>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="px-8 py-5 text-center text-xs text-[#7A745F] border-t border-white/5 z-10 relative">
-        <p>© 2026 Samanya OS • Sistema de Gestión Clínica y Asistencial Especializada</p>
+      <footer className="text-center text-xs text-[var(--color-text-sec)] py-2">
+        Samanya · Gestión Asistencial y Residencial
       </footer>
     </div>
   );

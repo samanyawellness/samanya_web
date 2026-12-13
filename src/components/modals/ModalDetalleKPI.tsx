@@ -194,53 +194,25 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-white rounded-2xl max-w-4xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* ========================================================================= */}
         {/* HEADER DEL MODAL */}
         {/* ========================================================================= */}
-        <div className="p-5 bg-[#075158] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {tipoKPI === 'ARTICULOS_STOCK' && (
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                <Package className="w-5 h-5" />
-              </div>
-            )}
-            {tipoKPI === 'STOCK_BAJO' && (
-              <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-            )}
-            {tipoKPI === 'UNIDADES_TOTALES' && (
-              <div className="w-10 h-10 rounded-2xl bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-teal-400">
-                {manejaPrecios ? <DollarSign className="w-5 h-5" /> : <Layers className="w-5 h-5" />}
-              </div>
-            )}
-            {tipoKPI === 'TRASLADOS_RECIBIR' && (
-              <div className="w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-300">
-                <ArrowLeftRight className="w-5 h-5" />
-              </div>
-            )}
-
-            <div>
-              <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
-                {tipoKPI === 'ARTICULOS_STOCK' && `Artículos en Stock (${stockDeSede.length})`}
-                {tipoKPI === 'STOCK_BAJO' && `Artículos con Stock Bajo / Reorden (${itemsBajos.length})`}
-                {tipoKPI === 'UNIDADES_TOTALES' &&
-                  (manejaPrecios
-                    ? `Valorización de Stock ($${valorTotalInventario.toLocaleString('es-CO')})`
-                    : `Unidades Físicas Totales (${totalUnidadesFisicas.toLocaleString('es-CO')} uds.)`)}
-                {tipoKPI === 'TRASLADOS_RECIBIR' && `Traslados Por Recibir (${trasladosPendientes.length})`}
-              </h3>
-              <p className="text-xs text-[#DCB87F]">
-                Sede Activa: {activeSede.nombre} — Control de Almacén
-              </p>
-            </div>
-          </div>
+        <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
+          <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+            {tipoKPI === 'ARTICULOS_STOCK' && `Artículos en Stock (${stockDeSede.length})`}
+            {tipoKPI === 'STOCK_BAJO' && `Artículos con Stock Bajo / Reorden (${itemsBajos.length})`}
+            {tipoKPI === 'UNIDADES_TOTALES' &&
+              (manejaPrecios
+                ? `Valorización de Stock ($${valorTotalInventario.toLocaleString('es-CO')})`
+                : `Unidades Físicas Totales (${totalUnidadesFisicas.toLocaleString('es-CO')} uds.)`)}
+            {tipoKPI === 'TRASLADOS_RECIBIR' && `Traslados Por Recibir (${trasladosPendientes.length})`}
+          </h3>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -256,9 +228,9 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
           {tipoKPI === 'ARTICULOS_STOCK' && (
             <div className="space-y-4">
               {/* Buscador y Resumen */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F7F7F8] p-3 rounded-2xl border border-[#DEDBD1]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--color-page-bg)] p-3 rounded-2xl border border-[var(--color-border)]">
                 <div className="relative flex-1 min-w-[220px]">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A745F]" />
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)]" />
                   <input
                     type="text"
                     placeholder="Buscar por código, artículo, bodega o categoría..."
@@ -267,7 +239,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                       setSearchTerm(e.target.value);
                       setPaginaActual(1);
                     }}
-                    className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full pl-10 pr-8 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                   />
                   {searchTerm && (
                     <button
@@ -276,14 +248,14 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                         setSearchTerm('');
                         setPaginaActual(1);
                       }}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)] hover:text-[var(--color-text-sec)] p-1"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-3 text-xs text-[#5C6058]">
+                <div className="flex items-center justify-between sm:justify-end gap-3 text-xs text-[var(--color-text-sec)]">
                   <span>
                     Mostrando <strong>{stockFiltrado.length}</strong> de <strong>{stockDeSede.length}</strong> artículos
                   </span>
@@ -293,7 +265,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                       onClose();
                       onVerEnTablaStock('TODOS');
                     }}
-                    className="font-bold text-[#075158] hover:text-[#C68A3D] underline cursor-pointer whitespace-nowrap"
+                    className="font-bold text-[var(--color-primary-dark)] hover:text-[var(--color-accent)] underline cursor-pointer whitespace-nowrap"
                   >
                     Ver en tabla general →
                   </button>
@@ -301,10 +273,10 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
               </div>
 
               {/* Tabla de Artículos en Stock */}
-              <div className="border border-[#DEDBD1] rounded-2xl overflow-hidden bg-white shadow-2xs">
+              <div className="border border-[var(--color-border)] rounded-2xl overflow-hidden bg-white shadow-2xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#075158] text-white font-serif">
+                    <thead className="bg-[var(--color-primary-dark)] text-white font-serif">
                       <tr>
                         <th className="py-3 px-3">Código</th>
                         <th className="py-3 px-3">Artículo / Categoría</th>
@@ -316,10 +288,10 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                         <th className="py-3 px-3 text-right">Acción</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#DEDBD1]">
+                    <tbody className="divide-y divide-[var(--color-border)]">
                       {stockPaginado.length === 0 ? (
                         <tr>
-                          <td colSpan={7} className="py-8 text-center text-[#7A745F]">
+                          <td colSpan={7} className="py-8 text-center text-[var(--color-text-sec)]">
                             No se encontraron artículos con el criterio de búsqueda "{searchTerm}".
                           </td>
                         </tr>
@@ -334,12 +306,12 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                               : null;
 
                           return (
-                            <tr key={item.id} className="hover:bg-[#F7F7F8] transition-colors">
-                              <td className="py-3 px-3 font-mono font-bold text-[#075158]">
+                            <tr key={item.id} className="hover:bg-[var(--color-page-bg)] transition-colors">
+                              <td className="py-3 px-3 font-sans font-bold text-[var(--color-primary-dark)]">
                                 {item.codigoArticulo}
                               </td>
                               <td className="py-3 px-3">
-                                <div className="font-bold text-[#075158]">{item.nombreArticulo}</div>
+                                <div className="font-bold text-[var(--color-primary-dark)]">{item.nombreArticulo}</div>
                                 <div className="flex items-center gap-1.5 mt-0.5">
                                   <span
                                     className="text-[10px] font-bold px-1.5 py-0.2 rounded text-white"
@@ -348,17 +320,17 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                                     {item.categoria}
                                   </span>
                                   {empaquesTexto && (
-                                    <span className="text-[10px] text-[#7A745F] font-mono">
+                                    <span className="text-[10px] text-[var(--color-text-sec)] font-sans">
                                       {empaquesTexto}
                                     </span>
                                   )}
                                 </div>
                               </td>
-                              <td className="py-3 px-3 text-[#5C6058]">{item.nombreBodega}</td>
-                              <td className="py-3 px-3 text-center font-mono font-bold text-sm text-[#075158]">
-                                {item.cantidadDisponible} <span className="text-[10px] font-normal text-[#7A745F]">{item.unidadMedida}s</span>
+                              <td className="py-3 px-3 text-[var(--color-text-sec)]">{item.nombreBodega}</td>
+                              <td className="py-3 px-3 text-center font-sans font-bold text-sm text-[var(--color-primary-dark)]">
+                                {item.cantidadDisponible} <span className="text-[10px] font-normal text-[var(--color-text-sec)]">{item.unidadMedida}s</span>
                               </td>
-                              <td className="py-3 px-3 text-center font-mono text-[#5C6058]">
+                              <td className="py-3 px-3 text-center font-sans text-[var(--color-text-sec)]">
                                 {item.stockMinimo} uds
                               </td>
                               {/* Celda de Estado con badge sin saltos de línea (whitespace-nowrap) */}
@@ -366,8 +338,8 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                                 <span
                                   className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap inline-flex items-center justify-center shadow-2xs ${
                                     esBajo
-                                      ? 'bg-rose-100 text-rose-800 border border-rose-300'
-                                      : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                      ? 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30'
+                                      : 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30'
                                   }`}
                                 >
                                   {esBajo ? 'Stock Bajo' : 'Óptimo'}
@@ -381,9 +353,9 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                                       onClose();
                                       onVerKardexArticulo(art);
                                     }}
-                                    className="py-1 px-2.5 bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#075158] font-bold text-[11px] rounded-lg border border-[#DEDBD1] transition-colors cursor-pointer inline-flex items-center gap-1"
+                                    className="py-1 px-2.5 bg-[var(--color-page-bg)] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] font-bold text-[11px] rounded-lg border border-[var(--color-border)] transition-colors cursor-pointer inline-flex items-center gap-1"
                                   >
-                                    <History className="w-3 h-3 text-[#C68A3D]" />
+                                    <History className="w-3 h-3 text-[var(--color-accent)]" />
                                     <span>Kardex</span>
                                   </button>
                                 )}
@@ -398,8 +370,8 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
 
                 {/* Barra de Paginación */}
                 {totalPaginasStock > 1 && (
-                  <div className="flex items-center justify-between px-4 py-2.5 bg-[#F7F7F8] border-t border-[#DEDBD1] text-xs">
-                    <span className="text-[#7A745F] font-mono">
+                  <div className="flex items-center justify-between px-4 py-2.5 bg-[var(--color-page-bg)] border-t border-[var(--color-border)] text-xs">
+                    <span className="text-[var(--color-text-sec)] font-sans">
                       Página {paginaActual} de {totalPaginasStock} ({stockFiltrado.length} artículos)
                     </span>
                     <div className="flex items-center gap-2">
@@ -407,19 +379,19 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                         type="button"
                         disabled={paginaActual === 1}
                         onClick={() => setPaginaActual((prev) => Math.max(1, prev - 1))}
-                        className="px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1 font-semibold"
+                        className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1 font-semibold"
                       >
                         <ChevronLeft className="w-3.5 h-3.5" />
                         <span>Anterior</span>
                       </button>
-                      <span className="font-bold text-[#075158] px-2 font-mono">
+                      <span className="font-bold text-[var(--color-primary-dark)] px-2 font-sans">
                         {paginaActual}
                       </span>
                       <button
                         type="button"
                         disabled={paginaActual === totalPaginasStock}
                         onClick={() => setPaginaActual((prev) => Math.min(totalPaginasStock, prev + 1))}
-                        className="px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1 font-semibold"
+                        className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1 font-semibold"
                       >
                         <span>Siguiente</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -437,20 +409,20 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
           {tipoKPI === 'STOCK_BAJO' && (
             <div className="space-y-4">
               {itemsBajos.length === 0 ? (
-                <div className="p-8 text-center bg-[#F0FDF4] rounded-3xl border border-[#BBF7D0] space-y-2">
-                  <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                  <h4 className="font-serif font-bold text-base text-emerald-950">
+                <div className="p-8 text-center bg-[#F0FDF4] rounded-2xl border border-[#BBF7D0] space-y-2">
+                  <CheckCircle2 className="w-12 h-12 text-[var(--color-success-text)] mx-auto" />
+                  <h4 className="font-serif font-bold text-base text-[var(--color-success-text)]">
                     ¡Niveles Óptimos de Existencias!
                   </h4>
-                  <p className="text-xs text-emerald-700 max-w-md mx-auto">
+                  <p className="text-xs text-[var(--color-success-text)] max-w-md mx-auto">
                     Actualmente ningún artículo se encuentra por debajo de su umbral mínimo de seguridad en {activeSede.nombre}.
                   </p>
                 </div>
               ) : (
                 <>
-                  <div className="p-3.5 bg-[#FEF7EE] rounded-2xl border border-[#DCB87F] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2 text-[#9A5B12]">
-                      <AlertTriangle className="w-4 h-4 text-[#C68A3D] shrink-0" />
+                  <div className="p-3.5 bg-[var(--color-pending-bg)] rounded-2xl border border-[var(--color-accent)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-2 text-[var(--color-pending-text)]">
+                      <AlertTriangle className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
                       <span>
                         Se detectaron <strong>{itemsBajos.length}</strong> artículo(s) con existencias críticas que requieren reposición.
                       </span>
@@ -463,7 +435,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                           onClose();
                           onAbrirMovimiento();
                         }}
-                        className="px-3 py-1.5 bg-[#075158] hover:bg-[#068591] text-[#DCB87F] font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+                        className="px-3 py-1.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Registrar Entrada</span>
@@ -474,7 +446,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                   {/* Buscador de artículos con stock bajo */}
                   {itemsBajos.length > 3 && (
                     <div className="relative">
-                      <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A745F]" />
+                      <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)]" />
                       <input
                         type="text"
                         placeholder="Buscar artículo en alerta por código, nombre o bodega..."
@@ -483,13 +455,13 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                           setSearchTerm(e.target.value);
                           setPaginaActual(1);
                         }}
-                        className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                        className="w-full pl-10 pr-8 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                       />
                       {searchTerm && (
                         <button
                           type="button"
                           onClick={() => setSearchTerm('')}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)] hover:text-[var(--color-text-sec)] p-1"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -505,55 +477,55 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                       return (
                         <div
                           key={item.id}
-                          className="p-4 bg-white rounded-2xl border-2 border-rose-300 shadow-2xs space-y-3"
+                          className="p-4 bg-white rounded-2xl border-2 border-[var(--color-alert-text)]/30 shadow-2xs space-y-3"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">
+                                <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30">
                                   {item.codigoArticulo}
                                 </span>
-                                <span className="text-[10px] font-bold text-[#7A745F]">
+                                <span className="text-[10px] font-bold text-[var(--color-text-sec)]">
                                   {item.categoria}
                                 </span>
                               </div>
-                              <h5 className="font-bold text-sm text-[#075158] mt-1">
+                              <h5 className="font-bold text-sm text-[var(--color-primary-dark)] mt-1">
                                 {item.nombreArticulo}
                               </h5>
-                              <p className="text-[11px] text-[#5C6058] flex items-center gap-1">
-                                <Building2 className="w-3 h-3 text-[#068591]" />
+                              <p className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
+                                <Building2 className="w-3 h-3 text-[var(--color-primary)]" />
                                 <span>{item.nombreBodega}</span>
                               </p>
                             </div>
 
-                            <span className="text-[11px] font-bold font-mono px-2 py-0.5 rounded-full bg-rose-600 text-white animate-pulse whitespace-nowrap">
+                            <span className="text-[11px] font-bold font-sans px-2 py-0.5 rounded-full bg-[var(--color-alert-text)] text-white animate-pulse whitespace-nowrap">
                               Déficit: {deficit} uds
                             </span>
                           </div>
 
                           {/* Comparativa */}
-                          <div className="grid grid-cols-3 gap-2 p-2.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] text-center text-xs">
+                          <div className="grid grid-cols-3 gap-2 p-2.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] text-center text-xs">
                             <div>
-                              <span className="text-[10px] text-[#7A745F] uppercase block font-semibold">
+                              <span className="text-[10px] text-[var(--color-text-sec)] uppercase block font-semibold">
                                 Saldo Actual
                               </span>
-                              <span className="font-mono font-bold text-base text-rose-700">
+                              <span className="font-sans font-bold text-base text-[var(--color-alert-text)]">
                                 {item.cantidadDisponible} {item.unidadMedida}s
                               </span>
                             </div>
                             <div>
-                              <span className="text-[10px] text-[#7A745F] uppercase block font-semibold">
+                              <span className="text-[10px] text-[var(--color-text-sec)] uppercase block font-semibold">
                                 Stock Mínimo
                               </span>
-                              <span className="font-mono font-bold text-base text-[#075158]">
+                              <span className="font-sans font-bold text-base text-[var(--color-primary-dark)]">
                                 {item.stockMinimo} uds
                               </span>
                             </div>
                             <div>
-                              <span className="text-[10px] text-[#7A745F] uppercase block font-semibold">
+                              <span className="text-[10px] text-[var(--color-text-sec)] uppercase block font-semibold">
                                 Punto Reorden
                               </span>
-                              <span className="font-mono font-bold text-base text-[#9A5B12]">
+                              <span className="font-sans font-bold text-base text-[var(--color-pending-text)]">
                                 {item.puntoReorden || item.stockMinimo * 1.5} uds
                               </span>
                             </div>
@@ -567,9 +539,9 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                                 onClose();
                                 onAbrirMovimiento();
                               }}
-                              className="flex-1 py-1.5 px-3 bg-[#068591] hover:bg-[#075158] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1"
+                              className="flex-1 py-1.5 px-3 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1"
                             >
-                              <Plus className="w-3.5 h-3.5 text-[#DCB87F]" />
+                              <Plus className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                               <span>Reabastecer</span>
                             </button>
 
@@ -580,9 +552,9 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                                   onClose();
                                   onVerKardexArticulo(art);
                                 }}
-                                className="py-1.5 px-3 bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
+                                className="py-1.5 px-3 bg-[var(--color-page-bg)] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] border border-[var(--color-border)] rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
                               >
-                                <History className="w-3.5 h-3.5 text-[#C68A3D]" />
+                                <History className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                                 <span>Kardex</span>
                               </button>
                             )}
@@ -594,8 +566,8 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
 
                   {/* Paginación Stock Bajo */}
                   {totalPaginasBajos > 1 && (
-                    <div className="flex items-center justify-between px-4 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl text-xs">
-                      <span className="text-[#7A745F] font-mono">
+                    <div className="flex items-center justify-between px-4 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl text-xs">
+                      <span className="text-[var(--color-text-sec)] font-sans">
                         Página {paginaActual} de {totalPaginasBajos}
                       </span>
                       <div className="flex items-center gap-2">
@@ -603,16 +575,16 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                           type="button"
                           disabled={paginaActual === 1}
                           onClick={() => setPaginaActual((prev) => Math.max(1, prev - 1))}
-                          className="px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed font-semibold"
+                          className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed font-semibold"
                         >
                           Anterior
                         </button>
-                        <span className="font-mono font-bold">{paginaActual}</span>
+                        <span className="font-sans font-bold">{paginaActual}</span>
                         <button
                           type="button"
                           disabled={paginaActual === totalPaginasBajos}
                           onClick={() => setPaginaActual((prev) => Math.min(totalPaginasBajos, prev + 1))}
-                          className="px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed font-semibold"
+                          className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed font-semibold"
                         >
                           Siguiente
                         </button>
@@ -631,54 +603,54 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
             <div className="space-y-6">
               {/* Tarjetas resumen */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-[#F7F7F8] border border-[#DEDBD1] flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-[var(--color-page-bg)] border border-[var(--color-border)] flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-mono uppercase text-[#7A745F] font-semibold">
+                    <span className="text-xs font-sans uppercase text-[var(--color-text-sec)] font-semibold">
                       Total Existencias
                     </span>
-                    <div className="text-2xl font-serif font-bold text-[#075158] mt-1">
+                    <div className="text-2xl font-serif font-bold text-[var(--color-primary-dark)] mt-1">
                       {totalUnidadesFisicas.toLocaleString('es-CO')} uds.
                     </div>
-                    <span className="text-[11px] text-[#5C6058]">
+                    <span className="text-[11px] text-[var(--color-text-sec)]">
                       Distribuido en {bodegasDeSede.length} bodega(s)
                     </span>
                   </div>
-                  <div className="w-12 h-12 rounded-2xl bg-[#075158]/10 text-[#075158] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--color-primary-dark)]/10 text-[var(--color-primary-dark)] flex items-center justify-center">
                     <Layers className="w-6 h-6" />
                   </div>
                 </div>
 
                 {manejaPrecios ? (
-                  <div className="p-4 rounded-2xl bg-[#F7F7F8] border border-[#DEDBD1] flex items-center justify-between">
+                  <div className="p-4 rounded-2xl bg-[var(--color-page-bg)] border border-[var(--color-border)] flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-mono uppercase text-[#7A745F] font-semibold">
+                      <span className="text-xs font-sans uppercase text-[var(--color-text-sec)] font-semibold">
                         Valorización Total (COP)
                       </span>
-                      <div className="text-2xl font-serif font-bold text-[#075158] mt-1">
+                      <div className="text-2xl font-serif font-bold text-[var(--color-primary-dark)] mt-1">
                         ${valorTotalInventario.toLocaleString('es-CO')}
                       </div>
-                      <span className="text-[11px] text-[#5C6058]">
+                      <span className="text-[11px] text-[var(--color-text-sec)]">
                         Cálculo a costo estándar
                       </span>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-[#C68A3D]/20 text-[#C68A3D] flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-2xl bg-[var(--color-accent-strong)]/20 text-[var(--color-accent)] flex items-center justify-center">
                       <DollarSign className="w-6 h-6" />
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-2xl bg-[#F7F7F8] border border-[#DEDBD1] flex items-center justify-between">
+                  <div className="p-4 rounded-2xl bg-[var(--color-page-bg)] border border-[var(--color-border)] flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-mono uppercase text-[#7A745F] font-semibold">
+                      <span className="text-xs font-sans uppercase text-[var(--color-text-sec)] font-semibold">
                         Líneas de Artículos
                       </span>
-                      <div className="text-2xl font-serif font-bold text-[#075158] mt-1">
+                      <div className="text-2xl font-serif font-bold text-[var(--color-primary-dark)] mt-1">
                         {stockDeSede.length}
                       </div>
-                      <span className="text-[11px] text-[#5C6058]">
+                      <span className="text-[11px] text-[var(--color-text-sec)]">
                         En {desgloseCategorias.length} categoría(s)
                       </span>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-[#068591]/10 text-[#068591] flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-2xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center">
                       <Boxes className="w-6 h-6" />
                     </div>
                   </div>
@@ -687,8 +659,8 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
 
               {/* Distribución por Bodega */}
               <div>
-                <h4 className="font-serif font-bold text-sm text-[#075158] mb-3 flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-[#C68A3D]" />
+                <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)] mb-3 flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-[var(--color-accent)]" />
                   <span>Distribución por Bodega Física</span>
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -697,36 +669,36 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                     return (
                       <div
                         key={item.bodega.id}
-                        className="p-4 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-2"
+                        className="p-4 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-2"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-xs text-[#075158]">
+                          <span className="font-bold text-xs text-[var(--color-primary-dark)]">
                             {item.bodega.nombreBodega}
                           </span>
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#075158]/10 text-[#075158]">
+                          <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-full bg-[var(--color-primary-dark)]/10 text-[var(--color-primary-dark)]">
                             {item.bodega.esBodegaPrincipal ? 'Principal' : item.bodega.codigoBodega}
                           </span>
                         </div>
 
                         <div className="flex items-baseline justify-between text-xs pt-1">
-                          <span className="text-[#7A745F]">Existencias:</span>
-                          <span className="font-mono font-bold text-sm text-[#075158]">
+                          <span className="text-[var(--color-text-sec)]">Existencias:</span>
+                          <span className="font-sans font-bold text-sm text-[var(--color-primary-dark)]">
                             {item.totalUnidades.toLocaleString('es-CO')} uds ({pct}%)
                           </span>
                         </div>
 
                         {manejaPrecios && (
                           <div className="flex items-baseline justify-between text-xs">
-                            <span className="text-[#7A745F]">Valorización:</span>
-                            <span className="font-mono font-bold text-xs text-[#C68A3D]">
+                            <span className="text-[var(--color-text-sec)]">Valorización:</span>
+                            <span className="font-sans font-bold text-xs text-[var(--color-accent)]">
                               ${item.valorTotal.toLocaleString('es-CO')}
                             </span>
                           </div>
                         )}
 
-                        <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-[var(--color-surface-muted)] rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-[#068591] rounded-full transition-all"
+                            className="h-full bg-[var(--color-primary)] rounded-full transition-all"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -738,8 +710,8 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
 
               {/* Distribución por Categoría */}
               <div>
-                <h4 className="font-serif font-bold text-sm text-[#075158] mb-3 flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#C68A3D]" />
+                <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)] mb-3 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[var(--color-accent)]" />
                   <span>Existencias por Categoría</span>
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -748,18 +720,18 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                     return (
                       <div
                         key={cat.nombre}
-                        className="p-3 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs text-xs space-y-1"
+                        className="p-3 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs text-xs space-y-1"
                       >
                         <div className="flex items-center gap-2">
                           <div
                             className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: cat.color || '#068591' }}
                           />
-                          <span className="font-bold text-[#075158] truncate">{cat.nombre}</span>
+                          <span className="font-bold text-[var(--color-primary-dark)] truncate">{cat.nombre}</span>
                         </div>
                         <div className="flex items-baseline justify-between pt-1">
-                          <span className="text-[#7A745F] font-mono">{cat.totalArticulos} artículos</span>
-                          <span className="font-mono font-bold text-[#075158]">{cat.totalUds} uds ({pct}%)</span>
+                          <span className="text-[var(--color-text-sec)] font-sans">{cat.totalArticulos} artículos</span>
+                          <span className="font-sans font-bold text-[var(--color-primary-dark)]">{cat.totalUds} uds ({pct}%)</span>
                         </div>
                       </div>
                     );
@@ -775,20 +747,20 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
           {tipoKPI === 'TRASLADOS_RECIBIR' && (
             <div className="space-y-4">
               {trasladosPendientes.length === 0 ? (
-                <div className="p-8 text-center bg-[#F0FDF4] rounded-3xl border border-[#BBF7D0] space-y-2">
-                  <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                  <h4 className="font-serif font-bold text-base text-emerald-950">
+                <div className="p-8 text-center bg-[#F0FDF4] rounded-2xl border border-[#BBF7D0] space-y-2">
+                  <CheckCircle2 className="w-12 h-12 text-[var(--color-success-text)] mx-auto" />
+                  <h4 className="font-serif font-bold text-base text-[var(--color-success-text)]">
                     Sin Envíos Pendientes
                   </h4>
-                  <p className="text-xs text-emerald-700 max-w-md mx-auto">
+                  <p className="text-xs text-[var(--color-success-text)] max-w-md mx-auto">
                     Actualmente no hay traslados en tránsito en camino hacia la sede {activeSede.nombre}.
                   </p>
                 </div>
               ) : (
                 <>
-                  <div className="p-3 bg-purple-50 rounded-2xl border border-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-purple-900">
+                  <div className="p-3 bg-[var(--color-special-bg)] rounded-2xl border border-[var(--color-primary)]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[var(--color-primary-dark)]">
                     <div className="flex items-center gap-2">
-                      <ArrowLeftRight className="w-4 h-4 text-purple-600 shrink-0" />
+                      <ArrowLeftRight className="w-4 h-4 text-[var(--color-primary-dark)] shrink-0" />
                       <span>
                         Se registran <strong>{trasladosPendientes.length}</strong> traslado(s) inter-sedes en ruta hacia esta sede.
                       </span>
@@ -800,7 +772,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                         onClose();
                         onVerEnTraslados();
                       }}
-                      className="font-bold text-purple-800 hover:text-purple-950 underline cursor-pointer whitespace-nowrap"
+                      className="font-bold text-[var(--color-primary-dark)] hover:text-[var(--color-primary-dark)] underline cursor-pointer whitespace-nowrap"
                     >
                       Ir a vista de traslados →
                     </button>
@@ -809,7 +781,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                   {/* Buscador de traslados si hay más de 2 */}
                   {trasladosPendientes.length > 2 && (
                     <div className="relative">
-                      <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A745F]" />
+                      <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)]" />
                       <input
                         type="text"
                         placeholder="Buscar por código de traslado, sede origen o artículo..."
@@ -818,13 +790,13 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                           setSearchTerm(e.target.value);
                           setPaginaActual(1);
                         }}
-                        className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                        className="w-full pl-10 pr-8 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                       />
                       {searchTerm && (
                         <button
                           type="button"
                           onClick={() => setSearchTerm('')}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)] hover:text-[var(--color-text-sec)] p-1"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -836,24 +808,24 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                     {trasladosPaginados.map((t) => (
                       <div
                         key={t.id}
-                        className="p-4 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-3"
+                        className="p-4 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-3"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EAE7DC] pb-3">
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono font-bold text-sm text-[#075158]">
+                              <span className="font-sans font-bold text-sm text-[var(--color-primary-dark)]">
                                 {t.codigoTraslado}
                               </span>
-                              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                              <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]">
                                 EN TRÁNSITO
                               </span>
                             </div>
-                            <div className="text-xs text-[#5C6058] mt-1 flex items-center gap-1.5">
-                              <span className="font-semibold text-[#C68A3D]">
+                            <div className="text-xs text-[var(--color-text-sec)] mt-1 flex items-center gap-1.5">
+                              <span className="font-semibold text-[var(--color-accent)]">
                                 Desde: {t.nombreCentroOrigen}
                               </span>
                               <span>→</span>
-                              <span className="font-semibold text-[#068591]">
+                              <span className="font-semibold text-[var(--color-primary)]">
                                 Hacia: {t.nombreCentroDestino}
                               </span>
                             </div>
@@ -865,31 +837,31 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                               await onRecibirTraslado(t.id, t.codigoTraslado);
                               onClose();
                             }}
-                            className="px-4 py-2 bg-[#068591] hover:bg-[#075158] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                            className="px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
                           >
-                            <CheckCircle2 className="w-4 h-4 text-[#DCB87F]" />
+                            <CheckCircle2 className="w-4 h-4 text-[var(--color-accent)]" />
                             <span>Recibir en Bodega</span>
                           </button>
                         </div>
 
                         {/* Insumos que viajan en el furgón */}
                         <div className="space-y-1.5">
-                          <span className="text-[10px] font-mono uppercase text-[#7A745F] font-semibold block">
+                          <span className="text-[10px] font-sans uppercase text-[var(--color-text-sec)] font-semibold block">
                             Insumos en Despacho ({t.detalles.length}):
                           </span>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {t.detalles.map((det) => (
                               <div
                                 key={det.id}
-                                className="p-2 rounded-xl bg-[#F7F7F8] border border-[#EAE7DC] text-xs flex items-center justify-between"
+                                className="p-2 rounded-xl bg-[var(--color-page-bg)] border border-[#EAE7DC] text-xs flex items-center justify-between"
                               >
                                 <div>
-                                  <div className="font-bold text-[#075158]">{det.nombreArticulo}</div>
-                                  <div className="text-[10px] font-mono text-[#7A745F]">
+                                  <div className="font-bold text-[var(--color-primary-dark)]">{det.nombreArticulo}</div>
+                                  <div className="text-[10px] font-sans text-[var(--color-text-sec)]">
                                     {det.codigoArticulo} {det.numeroLote ? `• Lote: ${det.numeroLote}` : ''}
                                   </div>
                                 </div>
-                                <span className="font-mono font-bold text-xs text-[#068591] px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200">
+                                <span className="font-sans font-bold text-xs text-[var(--color-primary)] px-2 py-0.5 rounded bg-[var(--color-success-bg)] border border-[var(--color-success-text)]/30">
                                   {det.cantidadEnviada} {det.unidadMedida}
                                 </span>
                               </div>
@@ -898,7 +870,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                         </div>
 
                         {t.notasDespacho && (
-                          <div className="text-[11px] text-[#7A745F] italic bg-[#FDFBF7] p-2 rounded-lg border border-[#EAE7DC]">
+                          <div className="text-[11px] text-[var(--color-text-sec)] italic bg-[#FDFBF7] p-2 rounded-lg border border-[#EAE7DC]">
                             Nota de despacho: "{t.notasDespacho}"
                           </div>
                         )}
@@ -908,8 +880,8 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
 
                   {/* Paginación Traslados */}
                   {totalPaginasTraslados > 1 && (
-                    <div className="flex items-center justify-between px-4 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl text-xs">
-                      <span className="text-[#7A745F] font-mono">
+                    <div className="flex items-center justify-between px-4 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl text-xs">
+                      <span className="text-[var(--color-text-sec)] font-sans">
                         Página {paginaActual} de {totalPaginasTraslados}
                       </span>
                       <div className="flex items-center gap-2">
@@ -917,16 +889,16 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                           type="button"
                           disabled={paginaActual === 1}
                           onClick={() => setPaginaActual((prev) => Math.max(1, prev - 1))}
-                          className="px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed font-semibold"
+                          className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed font-semibold"
                         >
                           Anterior
                         </button>
-                        <span className="font-mono font-bold">{paginaActual}</span>
+                        <span className="font-sans font-bold">{paginaActual}</span>
                         <button
                           type="button"
                           disabled={paginaActual === totalPaginasTraslados}
                           onClick={() => setPaginaActual((prev) => Math.min(totalPaginasTraslados, prev + 1))}
-                          className="px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed font-semibold"
+                          className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[#EAE7DC] disabled:opacity-40 disabled:cursor-not-allowed font-semibold"
                         >
                           Siguiente
                         </button>
@@ -942,7 +914,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
         {/* ========================================================================= */}
         {/* FOOTER DEL MODAL */}
         {/* ========================================================================= */}
-        <div className="p-4 bg-[#F7F7F8] border-t border-[#DEDBD1] flex items-center justify-between">
+        <div className="p-4 bg-[var(--color-page-bg)] border-t border-[var(--color-border)] flex items-center justify-between">
           <div className="flex items-center gap-2">
             {tipoKPI === 'ARTICULOS_STOCK' && (
               <button
@@ -951,7 +923,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                   onClose();
                   onVerEnTablaStock('TODOS');
                 }}
-                className="px-4 py-2 bg-white hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 bg-white hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] border border-[var(--color-border)] font-bold text-xs rounded-xl transition-colors cursor-pointer"
               >
                 Ver en Tabla de Existencias
               </button>
@@ -964,7 +936,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                   onClose();
                   onVerEnTablaStock('BAJO');
                 }}
-                className="px-4 py-2 bg-white hover:bg-[#EAE7DC] text-[#9A5B12] border border-[#DCB87F] font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 bg-white hover:bg-[#EAE7DC] text-[var(--color-pending-text)] border border-[var(--color-accent)] font-bold text-xs rounded-xl transition-colors cursor-pointer"
               >
                 Filtrar Stock Bajo en Tabla
               </button>
@@ -977,7 +949,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                   onClose();
                   onVerEnTablaStock('TODOS');
                 }}
-                className="px-4 py-2 bg-white hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 bg-white hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] border border-[var(--color-border)] font-bold text-xs rounded-xl transition-colors cursor-pointer"
               >
                 Ver Todas las Existencias
               </button>
@@ -990,7 +962,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
                   onClose();
                   onVerEnTraslados();
                 }}
-                className="px-4 py-2 bg-white hover:bg-[#EAE7DC] text-[#7A4F9E] border border-[#D8B4FE] font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 bg-white hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] border border-[#D8B4FE] font-bold text-xs rounded-xl transition-colors cursor-pointer"
               >
                 Ir a Módulo de Traslados
               </button>
@@ -1000,7 +972,7 @@ export const ModalDetalleKPI: React.FC<ModalDetalleKPIProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 bg-[#075158] hover:bg-[#068591] text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+            className="px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
           >
             Cerrar Detalle
           </button>

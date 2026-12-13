@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useAdmin, AdminTab } from '../../context/AdminContext';
 import {
   LayoutDashboard,
@@ -7,16 +7,11 @@ import {
   UserCheck,
   CalendarDays,
   FileCheck2,
-  Stethoscope,
-  Building2,
-  ShieldCheck,
-  LogOut,
-  UserCog,
+  Heart,
   Boxes,
   BookOpen,
   UtensilsCrossed
 } from 'lucide-react';
-import { resolverAvatarUrl, DEFAULT_AVATAR, obtenerIniciales } from '../../utils/avatarUtils';
 
 export const AdminSidebar: React.FC = () => {
   const {
@@ -27,26 +22,15 @@ export const AdminSidebar: React.FC = () => {
     trabajadores,
     permisos,
     activeSede,
-    currentUser,
-    inventarioStock,
-    logout,
-    showConfirm,
-    setIsUserProfileOpen
+    inventarioStock
   } = useAdmin();
 
-  const [avatarError, setAvatarError] = useState(false);
-  useEffect(() => {
-    setAvatarError(false);
-  }, [currentUser?.avatarUrl]);
-
-  // Si la sede actual tiene deshabilitado el inventario y se encuentra en esa pestaña, redirigir al resumen general
   useEffect(() => {
     if (activeTab === 'inventario' && activeSede && activeSede.manejaInventario === false) {
       setActiveTab('dashboard');
     }
   }, [activeTab, activeSede, setActiveTab]);
 
-  // Si la sede actual tiene deshabilitada la alimentación y se encuentra en esa pestaña, redirigir al resumen general
   useEffect(() => {
     if (activeTab === 'alimentacion' && activeSede && activeSede.manejaAlimentacion === false) {
       setActiveTab('dashboard');
@@ -66,87 +50,59 @@ export const AdminSidebar: React.FC = () => {
   }> = [
     {
       tab: 'dashboard',
-      label: 'Resumen General',
-      icon: <LayoutDashboard className="w-5 h-5" />
+      label: 'Resumen',
+      icon: <LayoutDashboard className="w-4 h-4 lg:w-5 lg:h-5" />
     },
     {
       tab: 'residentes',
-      label: 'Residentes & Fichas',
-      icon: <Users className="w-5 h-5" />,
-      badge: sedeResidentesCount
+      label: 'Residentes',
+      icon: <Users className="w-4 h-4 lg:w-5 lg:h-5" />
     },
     {
       tab: 'familiares',
-      label: 'Familiares & Acudientes',
-      icon: <HeartHandshake className="w-5 h-5" />,
-      badge: familiares.length
+      label: 'Acudientes',
+      icon: <HeartHandshake className="w-4 h-4 lg:w-5 lg:h-5" />
     },
     {
       tab: 'trabajadores',
-      label: 'Talento Humano',
-      icon: <UserCheck className="w-5 h-5" />,
-      badge: trabajadores.length
+      label: 'Talento',
+      icon: <UserCheck className="w-4 h-4 lg:w-5 lg:h-5" />
     },
     {
       tab: 'turnos',
-      label: 'Turnos & Cuadrantes',
-      icon: <CalendarDays className="w-5 h-5" />
+      label: 'Turnos',
+      icon: <CalendarDays className="w-4 h-4 lg:w-5 lg:h-5" />
     },
     {
       tab: 'permisos',
-      label: 'Permisos & Bajas',
-      icon: <FileCheck2 className="w-5 h-5" />,
+      label: 'Permisos',
+      icon: <FileCheck2 className="w-4 h-4 lg:w-5 lg:h-5" />,
       badge: permisosPendientesCount > 0 ? permisosPendientesCount : undefined,
-      badgeColor: 'bg-[#A4453A] text-white'
+      badgeColor: 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]'
     },
     {
       tab: 'clinico',
       label: 'Bitácora',
-      icon: <BookOpen className="w-5 h-5" />
+      icon: <BookOpen className="w-4 h-4 lg:w-5 lg:h-5" />
     },
-    // Módulo condicional por Sede: Solo visible si la sede no tiene deshabilitado manejaInventario = false
     ...(activeSede && activeSede.manejaInventario !== false ? [{
       tab: 'inventario' as AdminTab,
-      label: 'Inventario & Almacén',
-      icon: <Boxes className="w-5 h-5" />,
+      label: 'Inventario',
+      icon: <Boxes className="w-4 h-4 lg:w-5 lg:h-5" />,
       badge: stockBajoCount > 0 ? stockBajoCount : undefined,
-      badgeColor: 'bg-amber-600 text-white'
+      badgeColor: 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]'
     }] : []),
-    // Módulo condicional por Sede: Solo visible si la sede no tiene deshabilitado manejaAlimentacion = false
     ...(activeSede && activeSede.manejaAlimentacion !== false ? [{
       tab: 'alimentacion' as AdminTab,
-      label: 'Alimentación & Dietas',
-      icon: <UtensilsCrossed className="w-5 h-5" />
+      label: 'Alimentación',
+      icon: <UtensilsCrossed className="w-4 h-4 lg:w-5 lg:h-5" />
     }] : [])
   ];
 
   return (
-    <aside className="w-64 bg-[#075158] text-[#EAE8DF] flex flex-col shrink-0 h-screen sticky top-0 border-r border-[#0E1F1A] select-none">
-      {/* Brand Header */}
-      <div className="p-5 border-b border-white/10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#068591] flex items-center justify-center text-[#DCB87F] shadow-sm border border-[#DCB87F]/30">
-            <Building2 className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="font-serif text-lg font-bold text-white tracking-wide leading-tight">
-              Samanya Care
-            </div>
-            <div className="text-[11px] uppercase tracking-wider text-[#DCB87F] font-mono font-semibold">
-              Portal Médico Admin
-            </div>
-          </div>
-        </div>
-
-        {/* Role Badge */}
-        <div className="mt-4 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#7A4F9E]/25 border border-[#7A4F9E]/40 text-[#DCB87F] text-xs font-semibold">
-          <ShieldCheck className="w-4 h-4 text-[#D8B4F8]" />
-          <span className="text-[#EAD7FD]">Administrador de Centro</span>
-        </div>
-      </div>
-
-      {/* Navigation Items */}
-      <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+    <>
+      {/* Barra horizontal responsive en móvil / tablet */}
+      <nav className="lg:hidden bg-[var(--color-card-bg)] border-b border-[var(--color-border)] px-3 py-2 flex items-center gap-1.5 overflow-x-auto custom-scrollbar sticky top-0 z-30">
         {navItems.map((item) => {
           const isActive = activeTab === item.tab;
           return (
@@ -154,25 +110,18 @@ export const AdminSidebar: React.FC = () => {
               key={item.tab}
               type="button"
               onClick={() => setActiveTab(item.tab)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              className={`min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                 isActive
-                  ? 'bg-[#068591] text-white shadow-xs font-bold border-l-4 border-[#C68A3D]'
-                  : 'text-[#CFC9B8] hover:bg-white/5 hover:text-white'
+                  ? 'bg-[var(--color-special-bg)] text-[var(--color-primary-dark)] font-bold'
+                  : 'text-[var(--color-text-sec)] hover:bg-[var(--color-surface-muted)]'
               }`}
             >
-              <div className="flex items-center gap-3">
-                <span className={isActive ? 'text-[#DCB87F]' : 'text-[#9A917A]'}>
-                  {item.icon}
-                </span>
-                <span>{item.label}</span>
-              </div>
-
+              <span className={isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-sec)]'}>
+                {item.icon}
+              </span>
+              <span>{item.label}</span>
               {item.badge !== undefined && (
-                <span
-                  className={`text-xs px-2 py-0.5 rounded-full font-mono font-semibold ${
-                    item.badgeColor || 'bg-white/10 text-[#EAE8DF]'
-                  }`}
-                >
+                <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${item.badgeColor || 'bg-[var(--color-surface-muted)] text-[var(--color-text-main)]'}`}>
                   {item.badge}
                 </span>
               )}
@@ -181,78 +130,61 @@ export const AdminSidebar: React.FC = () => {
         })}
       </nav>
 
-      {/* Footer Info Usuario y Sede */}
-      <div className="p-4 border-t border-white/10 bg-[#0E1F1A]/80 space-y-3">
-        {currentUser && (
-          <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-            <button
-              type="button"
-              onClick={() => setIsUserProfileOpen(true)}
-              className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group flex-1"
-              title="Click para editar mi perfil o cambiar contraseña"
-            >
-              <div className="relative shrink-0">
-                {currentUser.avatarUrl && currentUser.avatarUrl.trim() !== '' && !avatarError ? (
-                  <img
-                    src={resolverAvatarUrl(currentUser.avatarUrl)}
-                    alt=""
-                    onError={() => setAvatarError(true)}
-                    className="w-8 h-8 rounded-full object-cover border border-[#DCB87F]/40 group-hover:border-[#DCB87F] transition-colors"
-                  />
-                ) : (
-                  <div
-                    className="w-8 h-8 rounded-full bg-[#075158] border border-[#DCB87F]/60 text-[#DCB87F] flex items-center justify-center font-serif font-bold text-[11px] shadow-2xs tracking-wider select-none shrink-0"
-                    title={currentUser.nombreCompleto}
-                  >
-                    {obtenerIniciales(undefined, undefined, currentUser.nombreCompleto || 'Admin')}
-                  </div>
-                )}
-                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#DCB87F] rounded-full flex items-center justify-center">
-                  <UserCog className="w-2 h-2 text-[#075158]" />
-                </div>
+      {/* Menú lateral institucional claro en computador */}
+      <aside className="hidden lg:flex w-64 bg-[var(--color-card-bg)] text-[var(--color-text-main)] flex-col shrink-0 h-screen sticky top-0 border-r border-[var(--color-border)] select-none">
+        {/* Marca */}
+        <div className="p-5 border-b border-[var(--color-border)]">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-special-bg)] flex items-center justify-center text-[var(--color-primary)] border border-[var(--color-primary)]/20">
+              <Heart className="w-5 h-5 fill-[var(--color-primary)]" />
+            </div>
+            <div>
+              <div className="font-serif text-lg font-bold text-[var(--color-text-main)] tracking-tight leading-tight">
+                Samanya
               </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-white truncate group-hover:text-[#DCB87F] transition-colors">
-                  {currentUser.nombreCompleto}
-                </div>
-                <div className="text-[10px] text-[#DCB87F] font-mono uppercase tracking-wider">
-                  {currentUser.nombreRol}
-                </div>
+              <div className="text-xs font-medium text-[var(--color-text-sec)]">
+                Gestión Asistencial
               </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={async () => {
-                const confirmed = await showConfirm({
-                  title: 'Cerrar Sesión',
-                  message: '¿Desea cerrar la sesión del portal administrativo?',
-                  type: 'warning',
-                  confirmText: 'Sí, Salir',
-                  cancelText: 'Permanecer'
-                });
-                if (confirmed) {
-                  logout();
-                }
-              }}
-              title="Cerrar Sesión"
-              className="p-1.5 rounded-lg text-[#9A917A] hover:text-[#E9A8A0] hover:bg-[#A4453A]/20 transition-colors cursor-pointer shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        <div>
-          <div className="text-[10px] text-[#9A917A] mb-0.5 font-mono tracking-wider">SEDE ACTIVA</div>
-          <div className="text-xs font-semibold text-white truncate">
-            {activeSede.nombre}
-          </div>
-          <div className="text-[11px] text-[#DCB87F]/80 truncate">
-            {activeSede.ciudad}
+            </div>
           </div>
         </div>
-      </div>
-    </aside>
+
+        {/* Navegación */}
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar">
+          {navItems.map((item) => {
+            const isActive = activeTab === item.tab;
+            return (
+              <button
+                key={item.tab}
+                type="button"
+                onClick={() => setActiveTab(item.tab)}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[var(--color-special-bg)] text-[var(--color-primary-dark)] font-bold border-l-4 border-[var(--color-primary)]'
+                    : 'text-[var(--color-text-sec)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-main)]'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className={isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-sec)]'}>
+                    {item.icon}
+                  </span>
+                  <span className="truncate">{item.label}</span>
+                </div>
+
+                {item.badge !== undefined && (
+                  <span
+                    className={`text-xs px-2 py-0.5 rounded-full font-semibold shrink-0 ${
+                      item.badgeColor || 'bg-[var(--color-surface-muted)] text-[var(--color-text-sec)] border border-[var(--color-border)]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </aside>
+    </>
   );
 };

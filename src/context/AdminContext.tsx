@@ -629,13 +629,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setResidentes(mapped);
         localStorage.setItem('samanya_admin_residentes', JSON.stringify(mapped));
         if (!silencioso) {
-          showToast(`✅ Sincronizados ${mapped.length} residentes desde el servidor`, 'success');
+          showToast(`Sincronizados ${mapped.length} residentes desde el servidor`, 'success');
         }
       }
     } catch (err: any) {
       console.error('[AdminContext] Error al sincronizar residentes con Oracle:', err);
       if (!silencioso) {
-        showToast(`❌ Error al conectar con el servidor: ${err.message || 'Error de conexión'}`, 'alert');
+        showToast(`Error al conectar con el servidor: ${err.message || 'Error de conexión'}`, 'alert');
       }
     }
   };
@@ -699,7 +699,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setTrabajadores(mapped);
         localStorage.setItem('samanya_admin_trabajadores', JSON.stringify(mapped));
         if (!silencioso) {
-          showToast(`✅ Sincronizados ${mapped.length} colaboradores`, 'success');
+          showToast(`Sincronizados ${mapped.length} colaboradores`, 'success');
         }
       }
     } catch (err: any) {
@@ -754,7 +754,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setFamiliares(mapped);
         localStorage.setItem('samanya_admin_familiares', JSON.stringify(mapped));
         if (!silencioso) {
-          showToast(`✅ Sincronizados ${mapped.length} familiares`, 'success');
+          showToast(`Sincronizados ${mapped.length} familiares`, 'success');
         }
       }
     } catch (err: any) {
@@ -856,12 +856,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ]);
       setIsOracleLive(true);
       if (!silencioso) {
-        showToast('✅ Sincronización completa completa exitosa', 'success');
+        showToast('Sincronización completa completa exitosa', 'success');
       }
     } catch (err: any) {
       setIsOracleLive(false);
       if (!silencioso) {
-        showToast('⚠️ No se pudo sincronizar completamente con el servidor', 'alert');
+        showToast('No se pudo sincronizar completamente con el servidor', 'alert');
       }
     } finally {
       setIsSyncingGlobal(false);
@@ -893,7 +893,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     await sincronizarSedes(currentUser?.idOrganizacion);
     await sincronizarTodoConOracle(false);
-    showToast('🧹 Caché local depurada y datos restablecidos desde el servidor', 'info');
+    showToast('Caché local depurada y datos restablecidos desde el servidor', 'info');
   };
 
   // Sincronizar automáticamente con Oracle al cargar o cambiar sede
@@ -978,7 +978,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       const resp = await adminApi.residentes.guardarFichaIngreso(payload);
       if (resp && resp.success) {
-        showToast('✅ Ficha Técnica y Valoración de Ingreso guardada exitosamente', 'success');
+        showToast('Ficha Técnica y Valoración de Ingreso guardada exitosamente', 'success');
         if (payload.idResidente) {
           await sincronizarResidentes(true);
         }
@@ -987,7 +987,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     } catch (err: any) {
       console.error('[AdminContext] Error en guardarFichaIngreso:', err);
-      showToast(`❌ Error al guardar valoración: ${err.message || 'Error al procesar la solicitud'}`, 'alert');
+      showToast(`Error al guardar valoración: ${err.message || 'Error al procesar la solicitud'}`, 'alert');
       throw err;
     }
   };
@@ -1542,10 +1542,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         await registrarDotacionResidente(realId, data.dotacionInicial);
       }
 
-      showToast(`✅ Residente ${data.nombres} ${data.apellidos} guardado exitosamente`, 'success');
+      showToast(`Residente ${data.nombres} ${data.apellidos} guardado exitosamente`, 'success');
     } catch (err: any) {
       console.error('[Error registrarResidente Oracle]:', err);
-      showToast(`❌ Error al guardar en el sistema: ${err.message || 'No se pudo completar la operación'}`, 'alert');
+      showToast(`Error al guardar en el sistema: ${err.message || 'No se pudo completar la operación'}`, 'alert');
       throw err;
     }
   };
@@ -1592,7 +1592,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setCatalogoDotacion((prev) =>
           prev.map((el) => (el.id === item.id ? ({ ...el, ...item } as ElementoDotacionCatalogo) : el))
         );
-        showToast('✅ Elemento del catálogo actualizado', 'success');
+        showToast('Elemento del catálogo actualizado', 'success');
       } else {
         const nuevo: ElementoDotacionCatalogo = {
           id: Date.now(),
@@ -1606,7 +1606,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           estado: item.estado || 'Activo'
         };
         setCatalogoDotacion((prev) => [...prev, nuevo]);
-        showToast('✅ Nuevo artículo agregado al catálogo genérico', 'success');
+        showToast('Nuevo artículo agregado al catálogo genérico', 'success');
       }
     } catch (err: any) {
       console.error('Error al guardar artículo de catálogo:', err);
@@ -1615,7 +1615,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const eliminarElementoCatalogo = async (id: number) => {
     setCatalogoDotacion((prev) => prev.filter((el) => el.id !== id));
-    showToast('🗑️ Elemento eliminado del catálogo', 'info');
+    showToast('️ Elemento eliminado del catálogo', 'info');
   };
 
   const registrarDotacionResidente = async (idResidente: number, items: Array<Partial<DotacionResidente>>) => {
@@ -1706,7 +1706,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     setDotaciones((prev) => [nueva, ...prev]);
-    showToast(`✅ Artículo "${nueva.nombreElemento}" entregado y asignado`, 'success');
+    showToast(`Artículo "${nueva.nombreElemento}" entregado y asignado`, 'success');
   };
 
   const registrarRecambioDotacion = async (
@@ -1751,7 +1751,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         };
       })
     );
-    showToast('🔄 Recambio de dotación registrado exitosamente', 'success');
+    showToast('Recambio de dotación registrado exitosamente', 'success');
   };
 
   const abrirSolicitarDotacion = (residente?: Residente | null) => {
@@ -1826,7 +1826,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     setDotaciones((prev) => [...nuevasDotaciones, ...prev]);
     showToast(
-      `📋 Solicitud de ${nuevasDotaciones.length} artículo(s) registrada exitosamente`,
+      `Solicitud de ${nuevasDotaciones.length} artículo(s) registrada exitosamente`,
       'success'
     );
     setIsSolicitarDotacionOpen(false);
@@ -1866,7 +1866,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         };
       })
     );
-    showToast('✅ Dotación entregada físicamente al residente', 'success');
+    showToast('Dotación entregada físicamente al residente', 'success');
   };
 
   // 2. Registrar Familiar / Acudiente
@@ -2009,10 +2009,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         );
       }
 
-      showToast(`✅ Familiar ${nombreCompleto} registrado exitosamente`, 'success');
+      showToast(`Familiar ${nombreCompleto} registrado exitosamente`, 'success');
     } catch (err: any) {
       console.error('[Error registrarFamiliar Oracle]:', err);
-      showToast(`❌ Error al registrar familiar: ${err.message || 'Fallo de inserción'}`, 'alert');
+      showToast(`Error al registrar familiar: ${err.message || 'Fallo de inserción'}`, 'alert');
       throw err;
     }
   };
@@ -2556,11 +2556,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return { ...prev, ...data, id: idReal, nombreCompleto, bitacora: bitacoraActualizada };
       });
 
-      showToast('✅ Cambios del residente guardados exitosamente', 'success');
+      showToast('Cambios del residente guardados exitosamente', 'success');
       sincronizarResidentes(true).catch(() => {});
     } catch (err: any) {
       console.error('[Error actualizarResidente Oracle]:', err);
-      showToast(`❌ Error al actualizar en el sistema: ${err.message || 'Fallo de actualización'}`, 'alert');
+      showToast(`Error al actualizar en el sistema: ${err.message || 'Fallo de actualización'}`, 'alert');
       throw err;
     }
   };
@@ -3706,7 +3706,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
 
-    showToast(`⚠️ Incidente "${datos.tipo}" reportado con severidad ${datos.severidad}`, 'alert');
+    showToast(`Incidente "${datos.tipo}" reportado con severidad ${datos.severidad}`, 'alert');
   };
 
   const actualizarEstadoIncidente = async (

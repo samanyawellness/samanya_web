@@ -1,11 +1,10 @@
+import { usePersistedViewState } from '../../hooks/usePersistedViewState';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import { Residente } from '../../types';
 import {
   Users,
   UserPlus,
-  RefreshCw,
-  Filter,
   Eye,
   Edit3,
   ShieldAlert,
@@ -16,15 +15,14 @@ import {
   Pill,
   Package,
   ClipboardList,
-  FileText,
   Boxes,
-  ChevronRight,
-  Search,
-  X
+  ChevronRight
 } from 'lucide-react';
 import { ResidentAvatar } from '../common/ResidentAvatar';
 import { PaginadorTabla } from '../common/PaginadorTabla';
 import { ViewModeSelector, ViewMode } from '../common/ViewModeSelector';
+import { SearchableFilterInput } from '../common/SearchableFilterInput';
+import { SearchableSelectFilter } from '../common/SearchableSelectFilter';
 
 export const ResidentsView: React.FC = () => {
   const {
@@ -40,7 +38,6 @@ export const ResidentsView: React.FC = () => {
     setIsEditResidenteOpen,
     setEditingFamiliar,
     setIsEditFamiliarOpen,
-    sincronizarResidentes,
     setIsGestionDotacionOpen,
     abrirSolicitarDotacion,
     dotaciones,
@@ -49,12 +46,10 @@ export const ResidentsView: React.FC = () => {
     movimientosInventario
   } = useAdmin();
 
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [filterStatus, setFilterStatus] = useState<string>('TODOS');
-  const [filterMobility, setFilterMobility] = useState<string>('TODOS');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [paginaActual, setPaginaActual] = useState(1);
+  const [unifiedFilter, setUnifiedFilter] = usePersistedViewState<string>('residentes.unifiedFilter', 'TODOS');
+  const [searchTerm, setSearchTerm] = usePersistedViewState('residentes.searchTerm', '');
+  const [viewMode, setViewMode] = usePersistedViewState<ViewMode>('residentes.viewMode', 'grid');
+  const [paginaActual, setPaginaActual] = usePersistedViewState('residentes.paginaActual', 1);
 
   const itemsPorPagina = viewMode === 'grid' ? 9 : 10;
   const manejaInventarioSede = activeSede?.manejaInventario !== false;
@@ -62,7 +57,7 @@ export const ResidentsView: React.FC = () => {
   // Reseteo de página al cambiar filtros o modo
   useEffect(() => {
     setPaginaActual(1);
-  }, [searchTerm, filterStatus, filterMobility, searchQuery, viewMode]);
+  }, [searchTerm, unifiedFilter, searchQuery, viewMode]);
 
   // Filtrado de Residentes
   const filtered = useMemo(() => {
@@ -83,19 +78,18 @@ export const ResidentsView: React.FC = () => {
         if (!match) return false;
       }
 
-      // Filtro por estado
-      if (filterStatus !== 'TODOS' && r.estado !== filterStatus) {
-        return false;
-      }
-
-      // Filtro por movilidad
-      if (filterMobility !== 'TODOS' && r.nivelMovilidad !== filterMobility) {
-        return false;
+      // Filtro unificado (Estado o Movilidad)
+      if (unifiedFilter.startsWith('estado:')) {
+        const val = unifiedFilter.replace('estado:', '');
+        if (r.estado !== val) return false;
+      } else if (unifiedFilter.startsWith('movilidad:')) {
+        const val = unifiedFilter.replace('movilidad:', '');
+        if (r.nivelMovilidad !== val) return false;
       }
 
       return true;
     });
-  }, [residentes, activeSede.id, searchTerm, searchQuery, filterStatus, filterMobility]);
+  }, [residentes, activeSede.id, searchTerm, searchQuery, unifiedFilter]);
 
   // Paginación
   const totalPaginas = Math.ceil(filtered.length / itemsPorPagina) || 1;
@@ -118,125 +112,79 @@ export const ResidentsView: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header Sección */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-serif text-2xl font-bold text-[#075158]">
-            Directorio y Admisión de Residentes
-          </h2>
-          <p className="text-xs text-[#5C6058] mt-0.5">
-            Gestión de expedientes, asignación de habitaciones y seguimiento clínico de {activeSede.nombre}
-          </p>
-        </div>
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <h2 className="font-serif text-2xl font-bold text-[var(--color-text-main)]">
+          Residentes
+        </h2>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={isSyncing}
-            onClick={async () => {
-              setIsSyncing(true);
-              try {
-                await sincronizarResidentes();
-              } finally {
-                setIsSyncing(false);
-              }
-            }}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-[#F2EFE9] text-[#075158] border border-[#DEDBD1] font-semibold rounded-xl text-sm shadow-2xs transition-all cursor-pointer disabled:opacity-50"
-            title="Consultar y sincronizar censo real desde el servidor"
-          >
-            <RefreshCw className={`w-4 h-4 text-[#068591] ${isSyncing ? 'animate-spin' : ''}`} />
-            <span>{isSyncing ? 'Sincronizando...' : 'Sincronizar'}</span>
-          </button>
-
+        <div className="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1 xl:pb-0">
           <button
             type="button"
             onClick={() => setIsGestionDotacionOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-[#F2EFE9] text-[#075158] border border-[#DEDBD1] font-semibold rounded-xl text-sm shadow-2xs transition-all cursor-pointer"
-            title="Administrar plantilla genérica y catálogo de dotación de ingreso"
+            className="min-h-[44px] flex items-center gap-2 px-3.5 py-2 bg-[var(--color-special-bg)] hover:bg-[var(--color-special-bg-hover)] text-[var(--color-special-text)] font-bold rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Package className="w-4 h-4 text-[#C68A3D]" />
+            <Package className="w-4 h-4" />
             <span>Catálogo Dotación</span>
           </button>
 
           <button
             type="button"
             onClick={() => abrirSolicitarDotacion()}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/40 font-bold rounded-xl text-sm shadow-2xs transition-all cursor-pointer"
-            title="Ingresar solicitud de dotación, lencería o insumos para cualquier residente"
+            className="min-h-[44px] flex items-center justify-center px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <ClipboardList className="w-4 h-4 text-[#DCB87F]" />
             <span>Solicitar Dotación</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsRegisterResidentOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer"
+            className="min-h-[44px] flex items-center gap-2 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <UserPlus className="w-4 h-4" />
-            <span>Admitir Nuevo Residente</span>
+            <span>Admitir Residente</span>
           </button>
         </div>
       </div>
 
       {/* Barra de Búsqueda, Filtros y Selector de Visualización */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-[#DEDBD1] shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-[var(--color-card-bg)] rounded-2xl">
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
-          {/* Buscador de Residentes */}
-          <div className="relative flex-1 min-w-[220px]">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A745F]" />
-            <input
-              type="text"
-              placeholder="Buscar por nombre, documento, habitación o expediente..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
-                title="Limpiar búsqueda"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          <SearchableFilterInput
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="Buscar residente por nombre, documento o habitación..."
+            options={residentes
+              .filter((r) => r.idCentro === activeSede.id)
+              .map((r) => ({
+                id: r.id,
+                label: r.nombreCompleto,
+                sublabel: `Hab. ${r.habitacion}`
+              }))}
+          />
 
-          {/* Filtro por Estado */}
-          <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-[#C68A3D]" />
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#292A24] focus:outline-none focus:border-[#C68A3D]"
-            >
-              <option value="TODOS">Todos los Estados</option>
-              <option value="Activo">Activos</option>
-              <option value="En Observación">En Observación</option>
-              <option value="Hospitalizado">Hospitalizados</option>
-              <option value="Egresado">Egresados</option>
-            </select>
-          </div>
-
-          {/* Filtro por Movilidad */}
-          <select
-            value={filterMobility}
-            onChange={(e) => setFilterMobility(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#292A24] focus:outline-none focus:border-[#C68A3D]"
-          >
-            <option value="TODOS">Toda Movilidad</option>
-            <option value="Independiente">Independiente</option>
-            <option value="Asistencia Leve">Asistencia Leve</option>
-            <option value="Asistencia Moderada">Asistencia Moderada</option>
-            <option value="Dependiente Total">Dependiente Total</option>
-          </select>
+          {/* Filtro Único (Estado / Movilidad) con búsqueda */}
+          <SearchableSelectFilter
+            value={unifiedFilter}
+            onChange={setUnifiedFilter}
+            allLabel="Todos los filtros"
+            placeholder="Escribir para filtrar..."
+            options={[
+              { value: 'estado:Activo', label: 'Activos', group: 'Estado' },
+              { value: 'estado:En Observación', label: 'En Observación', group: 'Estado' },
+              { value: 'estado:Hospitalizado', label: 'Hospitalizados', group: 'Estado' },
+              { value: 'estado:Egresado', label: 'Egresados', group: 'Estado' },
+              { value: 'movilidad:Independiente', label: 'Independiente', group: 'Movilidad' },
+              { value: 'movilidad:Asistencia Leve', label: 'Asistencia Leve', group: 'Movilidad' },
+              { value: 'movilidad:Asistencia Moderada', label: 'Asistencia Moderada', group: 'Movilidad' },
+              { value: 'movilidad:Dependiente Total', label: 'Dependiente Total', group: 'Movilidad' }
+            ]}
+          />
         </div>
 
         {/* Selector de Modo de Visualización (Tarjetas, Lista, Tabla) */}
         <div className="flex items-center gap-3">
           <ViewModeSelector viewMode={viewMode} onChange={setViewMode} />
-          <span className="text-xs text-[#7A745F] font-mono whitespace-nowrap hidden md:inline">
+          <span className="text-xs text-[var(--color-text-sec)] font-sans whitespace-nowrap hidden md:inline">
             {filtered.length} residente(s)
           </span>
         </div>
@@ -253,7 +201,7 @@ export const ResidentsView: React.FC = () => {
             return (
               <div
                 key={res.id}
-                className="admin-card p-5 space-y-4 hover:border-[#C68A3D] transition-all flex flex-col justify-between"
+                className="admin-card p-5 space-y-4 hover:border-[var(--color-accent)] transition-all flex flex-col justify-between"
               >
                 <div>
                   {/* Cabecera Tarjeta */}
@@ -269,14 +217,14 @@ export const ResidentsView: React.FC = () => {
                         textClass="text-base"
                       />
                       <div>
-                        <h4 className="font-serif font-bold text-base text-[#075158] leading-snug">
+                        <h4 className="font-serif font-bold text-base text-[var(--color-primary-dark)] leading-snug">
                           {res.nombreCompleto}
                         </h4>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-xs text-[#7A745F] font-mono">
+                          <span className="text-xs text-[var(--color-text-sec)] font-sans">
                             {res.codigoExpediente}
                           </span>
-                          <span className="text-xs text-[#5C6058]">
+                          <span className="text-xs text-[var(--color-text-sec)]">
                             • {res.edad} años
                           </span>
                         </div>
@@ -286,10 +234,10 @@ export const ResidentsView: React.FC = () => {
                     <span
                       className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                         res.estado === 'Activo'
-                          ? 'bg-[#DFF3E7] text-[#1E7A4C]'
+                          ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
                           : res.estado === 'En Observación'
-                          ? 'bg-[#FEF7EE] text-[#9A5B12]'
-                          : 'bg-[#FBE8E6] text-[#A4453A]'
+                          ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]'
+                          : 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]'
                       }`}
                     >
                       {res.estado}
@@ -297,24 +245,24 @@ export const ResidentsView: React.FC = () => {
                   </div>
 
                   {/* Info Cuidado */}
-                  <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-[#DEDBD1]/60 text-xs text-[#4B4636]">
+                  <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-[var(--color-border)]/60 text-xs text-[var(--color-text-main)]">
                     <div className="flex items-center gap-1.5">
-                      <Bed className="w-3.5 h-3.5 text-[#C68A3D]" />
+                      <Bed className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                       <span>Hab. <strong>{res.habitacion}</strong> ({res.cama})</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <Activity className="w-3.5 h-3.5 text-[#068591]" />
+                      <Activity className="w-3.5 h-3.5 text-[var(--color-primary)]" />
                       <span className="truncate">{res.nivelMovilidad}</span>
                     </div>
                     <div className="flex items-center gap-1.5 col-span-2">
-                      <Utensils className="w-3.5 h-3.5 text-[#7A4F9E]" />
+                      <Utensils className="w-3.5 h-3.5 text-[var(--color-primary-dark)]" />
                       <span>Dieta: <strong>{res.tipoDieta}</strong></span>
                     </div>
                   </div>
 
                   {/* Alertas Clínicas */}
                   {res.alertasClinicas && (
-                    <div className="mt-3 p-2 bg-[#FEF7EE] rounded-lg border border-[#DCB87F] text-[11px] text-[#9A5B12] flex items-center gap-1.5">
+                    <div className="mt-3 p-2 bg-[var(--color-pending-bg)] rounded-lg border border-[var(--color-accent)] text-[11px] text-[var(--color-pending-text)] flex items-center gap-1.5">
                       <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{res.alertasClinicas}</span>
                     </div>
@@ -322,16 +270,16 @@ export const ResidentsView: React.FC = () => {
 
                   {/* Medicamentos Prescritos */}
                   {res.medicamentos && res.medicamentos.length > 0 && (
-                    <div className="mt-2.5 p-2 bg-[#F2F8F5] rounded-lg border border-[#BDE0D0] text-[11px] text-[#1E7A4C] flex items-center justify-between">
+                    <div className="mt-2.5 p-2 bg-[#F2F8F5] rounded-lg border border-[#BDE0D0] text-[11px] text-[var(--color-success-text)] flex items-center justify-between">
                       <div className="flex items-center gap-1.5 truncate">
-                        <Pill className="w-3.5 h-3.5 shrink-0 text-[#1E7A4C]" />
+                        <Pill className="w-3.5 h-3.5 shrink-0 text-[var(--color-success-text)]" />
                         <span className="font-medium truncate">
                           {res.medicamentos.length === 1
                             ? `${res.medicamentos[0].medicamento} (${res.medicamentos[0].cantidad})`
                             : `${res.medicamentos.length} medicamentos prescritos`}
                         </span>
                       </div>
-                      <span className="text-[10px] font-bold font-mono uppercase bg-[#DFF3E7] px-1.5 py-0.5 rounded text-[#185A37] shrink-0 ml-1">
+                      <span className="text-[10px] font-bold font-sans uppercase bg-[var(--color-success-bg)] px-1.5 py-0.5 rounded text-[var(--color-success-text)] shrink-0 ml-1">
                         {res.medicamentos.length} Rx
                       </span>
                     </div>
@@ -339,9 +287,9 @@ export const ResidentsView: React.FC = () => {
 
                   {/* Familiar Responsable */}
                   {mainAcudiente && (
-                    <div className="mt-3 p-2.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] text-xs space-y-0.5">
+                    <div className="mt-3 p-2.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] text-xs space-y-0.5">
                       <div className="flex items-center justify-between">
-                        <div className="text-[10px] font-mono uppercase text-[#7A745F] font-bold">
+                        <div className="text-[10px] font-sans uppercase text-[var(--color-text-sec)] font-bold">
                           Familiar Contacto ({mainAcudiente.parentesco})
                         </div>
                         <button
@@ -354,18 +302,18 @@ export const ResidentsView: React.FC = () => {
                               setIsEditFamiliarOpen(true);
                             }
                           }}
-                          className="text-[11px] font-bold text-[#9A5B12] hover:text-[#7d480a] flex items-center gap-1 hover:underline cursor-pointer"
+                          className="text-[11px] font-bold text-[var(--color-pending-text)] hover:text-[#7d480a] flex items-center gap-1 hover:underline cursor-pointer"
                           title="Editar información del familiar"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>Editar</span>
                         </button>
                       </div>
-                      <div className="font-bold text-[#075158]">
+                      <div className="font-bold text-[var(--color-primary-dark)]">
                         {mainAcudiente.nombreCompleto}
                       </div>
-                      <div className="text-[11px] text-[#5C6058] flex items-center gap-1">
-                        <Phone className="w-3 h-3 text-[#068591]" />
+                      <div className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
+                        <Phone className="w-3 h-3 text-[var(--color-primary)]" />
                         {mainAcudiente.telefono}
                       </div>
                     </div>
@@ -380,9 +328,9 @@ export const ResidentsView: React.FC = () => {
 
                     if (resDot.length === 0) {
                       return (
-                        <div className="mt-2.5 p-2 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between text-xs">
-                          <div className="flex items-center gap-1.5 text-[#7A745F]">
-                            <Package className="w-3.5 h-3.5 text-[#C68A3D]" />
+                        <div className="mt-2.5 p-2 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-1.5 text-[var(--color-text-sec)]">
+                            <Package className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                             <span>Sin dotación asignada</span>
                           </div>
                           <button
@@ -391,7 +339,7 @@ export const ResidentsView: React.FC = () => {
                               e.stopPropagation();
                               abrirSolicitarDotacion(res);
                             }}
-                            className="text-[11px] font-bold text-[#9A5B12] hover:underline cursor-pointer flex items-center gap-1"
+                            className="text-[11px] font-bold text-[var(--color-pending-text)] hover:underline cursor-pointer flex items-center gap-1"
                           >
                             <ClipboardList className="w-3 h-3" />
                             <span>Solicitar</span>
@@ -401,27 +349,27 @@ export const ResidentsView: React.FC = () => {
                     }
 
                     return (
-                      <div className="mt-2.5 p-2 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5 text-[#075158] font-semibold">
-                          <Package className="w-3.5 h-3.5 text-[#C68A3D]" />
+                      <div className="mt-2.5 p-2 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-1.5 text-[var(--color-primary-dark)] font-semibold">
+                          <Package className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                           <span>{resDot.length} artículo(s)</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           {solicitados > 0 && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-200">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-special-bg)] text-[var(--color-special-text)] border border-[var(--color-primary)]/30">
                               {solicitados} solic.
                             </span>
                           )}
                           {vencidos > 0 ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-200">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30">
                               {vencidos} vencido(s)
                             </span>
                           ) : proximos > 0 ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]">
                               {proximos} por renovar
                             </span>
                           ) : solicitados === 0 ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30">
                               Vigente
                             </span>
                           ) : null}
@@ -437,8 +385,8 @@ export const ResidentsView: React.FC = () => {
                     if (totalArticulos === 0) return null;
                     return (
                       <div className="mt-2 p-2 bg-[#F0FDF4] rounded-xl border border-[#BBF7D0] flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5 text-[#166534] font-semibold">
-                          <Boxes className="w-3.5 h-3.5 text-[#166534]" />
+                        <div className="flex items-center gap-1.5 text-[var(--color-success-text)] font-semibold">
+                          <Boxes className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
                           <span>{totalArticulos} insumo(s) en custodia</span>
                         </div>
                         <button
@@ -447,7 +395,7 @@ export const ResidentsView: React.FC = () => {
                             e.stopPropagation();
                             abrirInventarioResidente(res);
                           }}
-                          className="text-[11px] font-bold text-[#15803D] hover:underline cursor-pointer flex items-center gap-0.5"
+                          className="text-[11px] font-bold text-[var(--color-success-text)] hover:underline cursor-pointer flex items-center gap-0.5"
                           title="Ver existencias, donaciones e historial de insumos"
                         >
                           <span>Ver Insumos</span>
@@ -459,84 +407,26 @@ export const ResidentsView: React.FC = () => {
                 </div>
 
                 {/* Botones de Acción del Residente */}
-                <div className="pt-3 border-t border-[#DEDBD1]/60 mt-3 space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenDetail(res)}
-                      className="py-2 px-3 bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
-                      title="Ver expediente clínico y bitácora diaria"
-                    >
-                      <Eye className="w-3.5 h-3.5 text-[#C68A3D]" />
-                      <span>Expediente</span>
-                    </button>
+                <div className="pt-3 border-t border-[var(--color-border)]/60 mt-3 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetail(res)}
+                    className="min-h-[40px] py-2 px-3 bg-[var(--color-special-bg)] hover:bg-[var(--color-special-hover)] text-[var(--color-special-text)] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    title="Ver ficha del residente"
+                  >
+                    <Eye className="w-4 h-4" />
+                    <span>Ver ficha</span>
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => abrirFichaIngreso(res)}
-                      className="py-2 px-3 bg-[#F0F8F4] hover:bg-[#d9eee3] text-[#1E7A4C] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#BDE0D0]"
-                      title="Ficha Técnica de Ingreso y Valoración Multidimensional"
-                    >
-                      <FileText className="w-3.5 h-3.5 text-[#1E7A4C]" />
-                      <span>Valoración</span>
-                    </button>
-                  </div>
-
-                  {manejaInventarioSede ? (
-                    <div className="grid grid-cols-3 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => abrirInventarioResidente(res)}
-                        className="py-1.5 px-2 bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] font-bold rounded-xl text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer border border-[#86EFAC] shadow-2xs"
-                        title="Ver toda la información del inventario y donaciones de este residente"
-                      >
-                        <Boxes className="w-3.5 h-3.5 text-[#166534]" />
-                        <span>Inventario</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => abrirSolicitarDotacion(res)}
-                        className="py-1.5 px-2 bg-white hover:bg-[#F2EFE9] text-[#4B4636] font-semibold rounded-xl text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer border border-[#DEDBD1]"
-                        title="Solicitar dotación para este residente"
-                      >
-                        <ClipboardList className="w-3.5 h-3.5 text-[#C68A3D]" />
-                        <span>Solicitar</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleEditResident(res)}
-                        className="py-1.5 px-2 bg-[#FEF7EE] hover:bg-[#fcecd7] text-[#9A5B12] font-semibold rounded-xl text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer border border-[#DCB87F]"
-                        title="Editar información del residente"
-                      >
-                        <Edit3 className="w-3.5 h-3.5 text-[#9A5B12]" />
-                        <span>Editar</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => abrirSolicitarDotacion(res)}
-                        className="py-1.5 px-2.5 bg-white hover:bg-[#F2EFE9] text-[#4B4636] font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
-                        title="Solicitar dotación para este residente"
-                      >
-                        <ClipboardList className="w-3.5 h-3.5 text-[#C68A3D]" />
-                        <span>Solicitar</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleEditResident(res)}
-                        className="py-1.5 px-2.5 bg-[#FEF7EE] hover:bg-[#fcecd7] text-[#9A5B12] font-semibold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DCB87F]"
-                        title="Editar información del residente"
-                      >
-                        <Edit3 className="w-3.5 h-3.5 text-[#9A5B12]" />
-                        <span>Editar</span>
-                      </button>
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleEditResident(res)}
+                    className="min-h-[40px] py-2 px-3 bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    title="Editar información del residente"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                    <span>Editar</span>
+                  </button>
                 </div>
               </div>
             );
@@ -545,7 +435,7 @@ export const ResidentsView: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* VISTA 2: LISTA COMPACTA */}
+      {/* VISTA 2: LISTA COMPACTA (misma estructura que tabla en tarjetas) */}
       {/* ========================================================================= */}
       {viewMode === 'list' && (
         <div className="space-y-3">
@@ -555,117 +445,95 @@ export const ResidentsView: React.FC = () => {
             return (
               <div
                 key={res.id}
-                className="bg-white rounded-2xl border border-[#DEDBD1] p-4 shadow-xs hover:border-[#C68A3D] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-[var(--color-card-bg)] rounded-2xl p-4 grid grid-cols-1 md:grid-cols-12 items-center gap-4 text-xs"
               >
-                {/* Info Identificación & Avatar */}
-                <div className="flex items-center gap-3 min-w-[260px]">
+                {/* Residente Avatar + Nombre */}
+                <div className="md:col-span-3 flex items-center gap-3 min-w-0">
                   <ResidentAvatar
                     fotoUrl={res.fotoUrl}
                     nombres={res.nombres}
                     apellidos={res.apellidos}
                     nombreCompleto={res.nombreCompleto}
-                    sizeClass="w-11 h-11"
-                    roundedClass="rounded-xl"
-                    textClass="text-sm"
+                    sizeClass="w-10 h-10"
+                    roundedClass="rounded-full"
+                    textClass="text-xs"
                   />
-                  <div>
-                    <h4 className="font-serif font-bold text-sm text-[#075158] leading-tight">
-                      {res.nombreCompleto}
-                    </h4>
-                    <div className="flex items-center gap-2 mt-0.5 text-xs text-[#7A745F]">
-                      <span className="font-mono font-semibold">{res.codigoExpediente}</span>
-                      <span>•</span>
-                      <span>{res.edad} años</span>
-                      <span>•</span>
-                      <span className="font-mono">{res.tipoIdentificacion} {res.identificacion}</span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-[var(--color-text-main)] truncate">{res.nombreCompleto}</div>
+                    <div className="text-[11px] text-[var(--color-text-sec)] font-sans">
+                      Exp: {res.codigoExpediente} • {res.edad} años
                     </div>
                   </div>
                 </div>
 
-                {/* Ubicación y Cuidado */}
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[#4B4636]">
-                  <div className="flex items-center gap-1 bg-[#F7F7F8] px-2.5 py-1 rounded-lg border border-[#DEDBD1]">
-                    <Bed className="w-3.5 h-3.5 text-[#C68A3D]" />
-                    <span>Hab. <strong>{res.habitacion}</strong> ({res.cama})</span>
-                  </div>
+                {/* Identificación */}
+                <div className="md:col-span-2 font-sans font-semibold text-[var(--color-text-main)]">
+                  {res.tipoIdentificacion} {res.identificacion}
+                </div>
 
-                  <div className="flex items-center gap-1 bg-[#F7F7F8] px-2.5 py-1 rounded-lg border border-[#DEDBD1]">
-                    <Activity className="w-3.5 h-3.5 text-[#068591]" />
-                    <span>{res.nivelMovilidad}</span>
+                {/* Habitación & Cama */}
+                <div className="md:col-span-1">
+                  <div className="font-semibold text-[var(--color-text-main)] flex items-center gap-1.5">
+                    <Bed className="w-3.5 h-3.5 text-[var(--color-text-sec)]" />
+                    <span>Hab. {res.habitacion}</span>
                   </div>
+                  <div className="text-[11px] text-[var(--color-text-sec)] font-sans">
+                    Cama: {res.cama}
+                  </div>
+                </div>
 
-                  <div className="flex items-center gap-1 bg-[#F7F7F8] px-2.5 py-1 rounded-lg border border-[#DEDBD1]">
-                    <Utensils className="w-3.5 h-3.5 text-[#7A4F9E]" />
-                    <span>Dieta: {res.tipoDieta}</span>
-                  </div>
+                {/* Movilidad & Dieta */}
+                <div className="md:col-span-2">
+                  <div className="font-medium text-[var(--color-text-main)]">{res.nivelMovilidad}</div>
+                  <div className="text-[11px] text-[var(--color-text-sec)]">Dieta: {res.tipoDieta}</div>
                 </div>
 
                 {/* Acudiente */}
-                <div className="text-xs text-[#5C6058] min-w-[180px]">
+                <div className="md:col-span-2 min-w-0">
                   {mainAcudiente ? (
                     <div>
-                      <div className="font-bold text-[#075158] truncate">{mainAcudiente.nombreCompleto}</div>
-                      <div className="text-[11px] flex items-center gap-1 text-[#7A745F]">
-                        <Phone className="w-3 h-3 text-[#068591]" />
-                        <span>{mainAcudiente.telefono} ({mainAcudiente.parentesco})</span>
+                      <div className="font-bold text-[var(--color-text-main)] truncate">{mainAcudiente.nombreCompleto}</div>
+                      <div className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
+                        <Phone className="w-3 h-3 text-[var(--color-text-sec)]" />
+                        <span className="truncate">{mainAcudiente.telefono} ({mainAcudiente.parentesco})</span>
                       </div>
                     </div>
                   ) : (
-                    <span className="italic text-[#7A745F]">Sin acudiente registrado</span>
+                    <span className="italic text-[var(--color-text-sec)]">Sin acudiente</span>
                   )}
                 </div>
 
                 {/* Estado */}
-                <div className="text-center min-w-[110px]">
+                <div className="md:col-span-1 flex md:justify-center">
                   <span
-                    className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap inline-flex items-center justify-center ${
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap inline-flex items-center justify-center ${
                       res.estado === 'Activo'
-                        ? 'bg-[#DFF3E7] text-[#1E7A4C] border border-[#BDE0D0]'
+                        ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
                         : res.estado === 'En Observación'
-                        ? 'bg-[#FEF7EE] text-[#9A5B12] border border-[#DCB87F]'
-                        : 'bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC]'
+                        ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]'
+                        : 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]'
                     }`}
                   >
                     {res.estado}
                   </span>
                 </div>
 
-                {/* Acciones */}
-                <div className="flex items-center gap-1.5 shrink-0">
+                {/* Acciones (Solo Ojo y Editar) */}
+                <div className="md:col-span-1 flex items-center md:justify-end gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleOpenDetail(res)}
-                    className="p-2 bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] rounded-xl border border-[#DEDBD1] transition-colors cursor-pointer"
-                    title="Ver Expediente Clínico"
+                    className="w-10 h-10 rounded-xl bg-[var(--color-special-bg)] hover:bg-[var(--color-special-hover)] text-[var(--color-special-text)] flex items-center justify-center transition-colors cursor-pointer"
+                    title="Ver ficha del residente"
                   >
-                    <Eye className="w-4 h-4 text-[#C68A3D]" />
+                    <Eye className="w-4 h-4" />
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() => abrirFichaIngreso(res)}
-                    className="p-2 bg-[#F0F8F4] hover:bg-[#d9eee3] text-[#1E7A4C] rounded-xl border border-[#BDE0D0] transition-colors cursor-pointer"
-                    title="Ficha Técnica y Valoración"
-                  >
-                    <FileText className="w-4 h-4" />
-                  </button>
-
-                  {manejaInventarioSede && (
-                    <button
-                      type="button"
-                      onClick={() => abrirInventarioResidente(res)}
-                      className="p-2 bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] rounded-xl border border-[#86EFAC] transition-colors cursor-pointer"
-                      title="Ver Insumos e Inventario"
-                    >
-                      <Boxes className="w-4 h-4" />
-                    </button>
-                  )}
 
                   <button
                     type="button"
                     onClick={() => handleEditResident(res)}
-                    className="p-2 bg-[#FEF7EE] hover:bg-[#fcecd7] text-[#9A5B12] rounded-xl border border-[#DCB87F] transition-colors cursor-pointer"
-                    title="Editar Residente"
+                    className="w-10 h-10 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] flex items-center justify-center transition-colors cursor-pointer"
+                    title="Editar residente"
                   >
                     <Edit3 className="w-4 h-4" />
                   </button>
@@ -680,10 +548,10 @@ export const ResidentsView: React.FC = () => {
       {/* VISTA 3: TABLA DE DATOS */}
       {/* ========================================================================= */}
       {viewMode === 'table' && (
-        <div className="bg-white rounded-2xl border border-[#DEDBD1] shadow-xs overflow-hidden">
+        <div className="bg-white rounded-2xl border border-[var(--color-border)] shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F7F8] border-b border-[#DEDBD1] text-[#7A745F] font-mono uppercase tracking-wider font-semibold">
+              <thead className="bg-[var(--color-page-bg)] border-b border-[var(--color-border)] text-[var(--color-text-sec)] font-sans uppercase tracking-wider font-semibold">
                 <tr>
                   <th className="py-3.5 px-4">Residente</th>
                   <th className="py-3.5 px-4">Documento</th>
@@ -713,8 +581,8 @@ export const ResidentsView: React.FC = () => {
                             textClass="text-xs"
                           />
                           <div>
-                            <div className="font-bold text-[#075158]">{res.nombreCompleto}</div>
-                            <div className="text-[11px] text-[#7A745F] font-mono">
+                            <div className="font-bold text-[var(--color-primary-dark)]">{res.nombreCompleto}</div>
+                            <div className="text-[11px] text-[var(--color-text-sec)] font-sans">
                               Exp: {res.codigoExpediente} • {res.edad} años
                             </div>
                           </div>
@@ -722,51 +590,51 @@ export const ResidentsView: React.FC = () => {
                       </td>
 
                       {/* Identificación */}
-                      <td className="py-3 px-4 font-mono font-semibold text-[#075158]">
+                      <td className="py-3 px-4 font-sans font-semibold text-[var(--color-text-main)]">
                         {res.tipoIdentificacion} {res.identificacion}
                       </td>
 
                       {/* Habitación & Cama */}
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-[#075158] flex items-center gap-1.5">
-                          <Bed className="w-3.5 h-3.5 text-[#C68A3D]" />
+                        <div className="font-semibold text-[var(--color-text-main)] flex items-center gap-1.5">
+                          <Bed className="w-3.5 h-3.5 text-[var(--color-text-sec)]" />
                           <span>Hab. {res.habitacion}</span>
                         </div>
-                        <div className="text-[11px] text-[#7A745F] font-mono">
+                        <div className="text-[11px] text-[var(--color-text-sec)] font-sans">
                           Cama: {res.cama}
                         </div>
                       </td>
 
                       {/* Movilidad & Dieta */}
                       <td className="py-3 px-4">
-                        <div className="font-medium text-[#075158]">{res.nivelMovilidad}</div>
-                        <div className="text-[11px] text-[#7A745F]">Dieta: {res.tipoDieta}</div>
+                        <div className="font-medium text-[var(--color-text-main)]">{res.nivelMovilidad}</div>
+                        <div className="text-[11px] text-[var(--color-text-sec)]">Dieta: {res.tipoDieta}</div>
                       </td>
 
                       {/* Acudiente */}
                       <td className="py-3 px-4">
                         {mainAcudiente ? (
                           <div>
-                            <div className="font-bold text-[#075158]">{mainAcudiente.nombreCompleto}</div>
-                            <div className="text-[11px] text-[#5C6058] flex items-center gap-1">
-                              <Phone className="w-3 h-3 text-[#068591]" />
+                            <div className="font-bold text-[var(--color-text-main)]">{mainAcudiente.nombreCompleto}</div>
+                            <div className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
+                              <Phone className="w-3 h-3 text-[var(--color-text-sec)]" />
                               <span>{mainAcudiente.telefono} ({mainAcudiente.parentesco})</span>
                             </div>
                           </div>
                         ) : (
-                          <span className="italic text-[#7A745F]">Sin acudiente</span>
+                          <span className="italic text-[var(--color-text-sec)]">Sin acudiente</span>
                         )}
                       </td>
 
                       {/* Estado con Badge Amplio */}
                       <td className="py-3 px-4 text-center min-w-[130px]">
                         <span
-                          className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap inline-flex items-center justify-center shadow-2xs ${
+                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap inline-flex items-center justify-center ${
                             res.estado === 'Activo'
-                              ? 'bg-[#DFF3E7] text-[#1E7A4C] border border-[#BDE0D0]'
+                              ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
                               : res.estado === 'En Observación'
-                              ? 'bg-[#FEF7EE] text-[#9A5B12] border border-[#DCB87F]'
-                              : 'bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC]'
+                              ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]'
+                              : 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]'
                           }`}
                         >
                           {res.estado}
@@ -779,39 +647,19 @@ export const ResidentsView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleOpenDetail(res)}
-                            className="p-1.5 rounded-lg bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] transition-colors cursor-pointer border border-[#DEDBD1]"
-                            title="Ver Expediente Clínico"
+                            className="w-9 h-9 rounded-xl bg-[var(--color-special-bg)] hover:bg-[var(--color-special-hover)] text-[var(--color-special-text)] flex items-center justify-center transition-colors cursor-pointer"
+                            title="Ver ficha del residente"
                           >
-                            <Eye className="w-3.5 h-3.5 text-[#C68A3D]" />
+                            <Eye className="w-4 h-4" />
                           </button>
-
-                          <button
-                            type="button"
-                            onClick={() => abrirFichaIngreso(res)}
-                            className="p-1.5 rounded-lg bg-[#F0F8F4] hover:bg-[#d9eee3] text-[#1E7A4C] transition-colors cursor-pointer border border-[#BDE0D0]"
-                            title="Ficha Técnica y Valoración"
-                          >
-                            <FileText className="w-3.5 h-3.5" />
-                          </button>
-
-                          {manejaInventarioSede && (
-                            <button
-                              type="button"
-                              onClick={() => abrirInventarioResidente(res)}
-                              className="p-1.5 rounded-lg bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] transition-colors cursor-pointer border border-[#86EFAC]"
-                              title="Ver Insumos e Inventario"
-                            >
-                              <Boxes className="w-3.5 h-3.5" />
-                            </button>
-                          )}
 
                           <button
                             type="button"
                             onClick={() => handleEditResident(res)}
-                            className="p-1.5 rounded-lg bg-[#FEF7EE] hover:bg-[#fcecd7] text-[#9A5B12] transition-colors cursor-pointer border border-[#DCB87F]"
+                            className="w-9 h-9 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] flex items-center justify-center transition-colors cursor-pointer"
                             title="Editar Residente"
                           >
-                            <Edit3 className="w-3.5 h-3.5" />
+                            <Edit3 className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
@@ -832,22 +680,22 @@ export const ResidentsView: React.FC = () => {
         itemsPorPagina={itemsPorPagina}
         itemLabel="residentes"
         onCambiarPagina={setPaginaActual}
-        className="rounded-2xl border border-[#DEDBD1]"
+        className="rounded-2xl border border-[var(--color-border)]"
       />
 
       {/* Estado Vacío */}
       {filtered.length === 0 && (
-        <div className="p-12 text-center bg-white rounded-3xl border border-[#DEDBD1] space-y-4 max-w-xl mx-auto shadow-xs">
-          <div className="w-14 h-14 rounded-2xl bg-[#DFF3E7] text-[#1E7A4C] mx-auto flex items-center justify-center">
+        <div className="p-12 text-center bg-white rounded-2xl border border-[var(--color-border)] space-y-4 max-w-xl mx-auto shadow-xs">
+          <div className="w-14 h-14 rounded-2xl bg-[var(--color-success-bg)] text-[var(--color-success-text)] mx-auto flex items-center justify-center">
             <Users className="w-7 h-7" />
           </div>
           <div className="space-y-1">
-            <h4 className="font-serif font-bold text-lg text-[#075158]">
+            <h4 className="font-serif font-bold text-lg text-[var(--color-primary-dark)]">
               {residentes.length === 0
                 ? 'Sin Residentes Registrados'
                 : 'No se encontraron residentes con los filtros aplicados'}
             </h4>
-            <p className="text-xs text-[#7A745F] max-w-md mx-auto leading-relaxed">
+            <p className="text-xs text-[var(--color-text-sec)] max-w-md mx-auto leading-relaxed">
               {residentes.length === 0
                 ? 'El censo de esta sede está actualmente vacío. Puedes admitir el primer residente o sincronizar en cualquier momento.'
                 : 'Ajusta los criterios de búsqueda o limpia los filtros para ver todos los residentes.'}
@@ -857,7 +705,7 @@ export const ResidentsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsRegisterResidentOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Admitir Primer Residente</span>

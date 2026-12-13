@@ -39,7 +39,7 @@ const AdminLayout: React.FC = () => {
   const { activeTab } = useAdmin();
 
   return (
-    <div className="flex min-h-screen bg-[#F7F7F8] text-[#292A24]">
+    <div className="flex flex-col lg:flex-row min-h-screen bg-[var(--color-page-bg)] text-[var(--color-text-main)]">
       {/* Barra lateral de navegación */}
       <AdminSidebar />
 
@@ -47,7 +47,7 @@ const AdminLayout: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader />
 
-        <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {activeTab === 'dashboard' && <DashboardView />}
           {activeTab === 'residentes' && <ResidentsView />}
           {activeTab === 'familiares' && <FamilyMembersView />}

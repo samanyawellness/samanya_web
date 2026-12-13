@@ -34,10 +34,10 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
 
   const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const comidas = [
-    { id: 1, nombre: 'Desayuno', icon: <Coffee className="w-3.5 h-3.5 text-amber-600" /> },
-    { id: 2, nombre: 'Almuerzo', icon: <Sun className="w-3.5 h-3.5 text-amber-500" /> },
-    { id: 3, nombre: 'Merienda / Once', icon: <Apple className="w-3.5 h-3.5 text-emerald-600" /> },
-    { id: 4, nombre: 'Cena', icon: <Moon className="w-3.5 h-3.5 text-indigo-500" /> }
+    { id: 1, nombre: 'Desayuno', icon: <Coffee className="w-3.5 h-3.5 text-[var(--color-pending-text)]" /> },
+    { id: 2, nombre: 'Almuerzo', icon: <Sun className="w-3.5 h-3.5 text-[var(--color-pending-text)]" /> },
+    { id: 3, nombre: 'Merienda / Once', icon: <Apple className="w-3.5 h-3.5 text-[var(--color-success-text)]" /> },
+    { id: 4, nombre: 'Cena', icon: <Moon className="w-3.5 h-3.5 text-[var(--color-special-text)]" /> }
   ];
 
   const handlePrint = () => {
@@ -79,38 +79,28 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl max-w-5xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70  animate-in fade-in duration-200">
+      <div className="bg-white rounded-2xl max-w-5xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal - No impreso */}
-        <div className="p-5 bg-[#075158] text-white flex items-center justify-between print:hidden">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#C68A3D]/30 flex items-center justify-center text-[#DCB87F]">
-              <Printer className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-serif text-lg font-bold text-white">
-                Ficha Semanal de Minuta Alimentaria
-              </h3>
-              <p className="text-xs text-[#DCB87F]">
-                Vista optimizada para cocina, comedor y cartelera institucional
-              </p>
-            </div>
-          </div>
+        <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between print:hidden shrink-0">
+          <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+            Ficha Semanal de Minuta Alimentaria
+          </h3>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleCopy}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+              className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] rounded-xl text-xs font-bold transition-colors cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-[var(--color-success-text)]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copiado' : 'Copiar Texto'}</span>
             </button>
 
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-4 py-1.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs"
+              className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Imprimir / PDF</span>
@@ -119,7 +109,7 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer ml-2"
+              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[var(--color-border)] hover:text-white flex items-center justify-center transition-colors cursor-pointer ml-2"
             >
               <X className="w-4 h-4" />
             </button>
@@ -129,42 +119,42 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
         {/* Contenido Imprimible */}
         <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 print:p-0 print:m-0 print:overflow-visible">
           {/* Encabezado Institucional */}
-          <div className="border-b-2 border-[#075158] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="border-b-2 border-[var(--color-primary-dark)] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#075158] flex items-center justify-center text-[#DCB87F]">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--color-primary-dark)] flex items-center justify-center text-white">
                 <UtensilsCrossed className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="font-serif text-xl font-bold text-[#075158] tracking-tight">
+                <h1 className="font-serif text-xl font-bold text-[var(--color-primary-dark)] tracking-tight">
                   SAMANYA WELLNESS RESIDENCIAL
                 </h1>
-                <p className="text-xs font-semibold text-[#7A745F]">
+                <p className="text-xs font-semibold text-[var(--color-text-sec)]">
                   Protocolo Institucional de Nutrición y Alimentación Geriátrica
                 </p>
               </div>
             </div>
 
             <div className="text-left sm:text-right">
-              <div className="text-xs font-bold text-[#075158] flex items-center sm:justify-end gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-[#C68A3D]" />
+              <div className="text-xs font-bold text-[var(--color-primary-dark)] flex items-center sm:justify-end gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                 <span>{activeSede.nombre}</span>
               </div>
-              <div className="text-[11px] text-[#7A745F] font-mono">
+              <div className="text-[11px] text-[var(--color-text-sec)] font-sans">
                 {activeSede.direccion} • {activeSede.ciudad}
               </div>
-              <div className="text-[11px] font-bold text-[#9A5B12] mt-0.5">
+              <div className="text-[11px] font-bold text-[var(--color-pending-text)] mt-0.5">
                 Vigencia: {minuta.fechaInicio} al {minuta.fechaFin}
               </div>
             </div>
           </div>
 
           {/* Título de la Minuta */}
-          <div className="bg-[#FAF9F5] p-4 rounded-2xl border border-[#DEDBD1]">
-            <h2 className="font-serif text-base font-bold text-[#075158]">
+          <div className="bg-[#FAF9F5] p-4 rounded-2xl border border-[var(--color-border)]">
+            <h2 className="font-serif text-base font-bold text-[var(--color-primary-dark)]">
               {minuta.nombre}
             </h2>
             {minuta.descripcion && (
-              <p className="text-xs text-[#7A745F] mt-1">
+              <p className="text-xs text-[var(--color-text-sec)] mt-1">
                 {minuta.descripcion}
               </p>
             )}
@@ -177,10 +167,10 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
               const itemsDia = (minuta.items || []).filter(i => i.diaSemana === diaNum);
 
               return (
-                <div key={dia} className="border border-[#DEDBD1] rounded-2xl overflow-hidden break-inside-avoid">
-                  <div className="bg-[#075158] text-white px-4 py-2 flex items-center justify-between">
-                    <span className="font-serif font-bold text-sm text-[#DCB87F]">{dia}</span>
-                    <span className="text-[11px] text-white/80 font-mono">
+                <div key={dia} className="border border-[var(--color-border)] rounded-2xl overflow-hidden break-inside-avoid">
+                  <div className="bg-[var(--color-primary-dark)] text-white px-4 py-2 flex items-center justify-between">
+                    <span className="font-serif font-bold text-sm text-[var(--color-accent)]">{dia}</span>
+                    <span className="text-[11px] text-white/80 font-sans">
                       {itemsDia.length} preparaciones programadas
                     </span>
                   </div>
@@ -192,16 +182,16 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
                       return (
                         <div
                           key={tc.id}
-                          className="bg-white p-3 rounded-xl border border-[#DEDBD1] space-y-1.5 flex flex-col justify-between"
+                          className="bg-white p-3 rounded-xl border border-[var(--color-border)] space-y-1.5 flex flex-col justify-between"
                         >
                           <div>
-                            <div className="flex items-center justify-between border-b border-[#DEDBD1]/60 pb-1 mb-1.5">
-                              <span className="text-[10px] font-bold text-[#075158] uppercase tracking-wider flex items-center gap-1 font-mono">
+                            <div className="flex items-center justify-between border-b border-[var(--color-border)]/60 pb-1 mb-1.5">
+                              <span className="text-[10px] font-bold text-[var(--color-primary-dark)] uppercase tracking-wider flex items-center gap-1 font-sans">
                                 {tc.icon}
                                 <span>{tc.nombre}</span>
                               </span>
                               {item?.caloriasEstimadas && (
-                                <span className="text-[10px] text-[#7A745F] font-mono">
+                                <span className="text-[10px] text-[var(--color-text-sec)] font-sans">
                                   ~{item.caloriasEstimadas} kcal
                                 </span>
                               )}
@@ -209,34 +199,34 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
 
                             {item ? (
                               <div className="space-y-1">
-                                <div className="text-xs font-bold text-[#075158]">
+                                <div className="text-xs font-bold text-[var(--color-primary-dark)]">
                                   {item.platoPrincipal}
                                 </div>
                                 {item.acompanamiento && (
-                                  <div className="text-[10px] text-[#7A745F]">
+                                  <div className="text-[10px] text-[var(--color-text-sec)]">
                                     <strong>Acomp:</strong> {item.acompanamiento}
                                   </div>
                                 )}
                                 {item.bebida && (
-                                  <div className="text-[10px] text-[#7A745F]">
+                                  <div className="text-[10px] text-[var(--color-text-sec)]">
                                     <strong>Bebida:</strong> {item.bebida}
                                   </div>
                                 )}
                                 {item.postre && (
-                                  <div className="text-[10px] text-[#7A745F]">
+                                  <div className="text-[10px] text-[var(--color-text-sec)]">
                                     <strong>Postre:</strong> {item.postre}
                                   </div>
                                 )}
                               </div>
                             ) : (
-                              <div className="text-[10px] text-gray-400 italic py-2">
+                              <div className="text-[10px] text-[var(--color-text-sec)] italic py-2">
                                 Menú estándar de ciclo
                               </div>
                             )}
                           </div>
 
                           {item?.observacionesDietas && (
-                            <div className="mt-2 pt-1 border-t border-amber-200 text-[10px] text-amber-900 bg-amber-50 px-2 py-1 rounded-md font-medium">
+                            <div className="mt-2 pt-1 border-t border-[var(--color-pending-border)] text-[10px] text-[var(--color-pending-text)] bg-[var(--color-pending-bg)] px-2 py-1 rounded-md font-medium">
                               {item.observacionesDietas}
                             </div>
                           )}
@@ -250,18 +240,18 @@ export const ImprimirMinutaSemanalModal: React.FC<ImprimirMinutaSemanalModalProp
           </div>
 
           {/* Nota al pie y firmas */}
-          <div className="pt-4 border-t border-[#DEDBD1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7A745F]">
+          <div className="pt-4 border-t border-[var(--color-border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--color-text-sec)]">
             <div>
-              <p className="font-semibold text-[#075158]">Indicaciones Importantes para el Personal de Servicio:</p>
+              <p className="font-semibold text-[var(--color-primary-dark)]">Indicaciones Importantes para el Personal de Servicio:</p>
               <p className="text-[11px]">
                 Adaptar texturas (puré, papilla, líquido espesado) según la tarjeta de dieta visible en cada bandeja.
               </p>
             </div>
             <div className="flex items-center gap-8 text-center pt-4 sm:pt-0">
-              <div className="border-t border-gray-400 w-36 pt-1 text-[10px]">
+              <div className="border-t border-[var(--color-border)] w-36 pt-1 text-[10px]">
                 Nutricionista Dietista
               </div>
-              <div className="border-t border-gray-400 w-36 pt-1 text-[10px]">
+              <div className="border-t border-[var(--color-border)] w-36 pt-1 text-[10px]">
                 Jefe de Cocina
               </div>
             </div>

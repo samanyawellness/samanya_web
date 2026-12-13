@@ -1,3 +1,4 @@
+import { usePersistedViewState } from '../../hooks/usePersistedViewState';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import { Residente, BitacoraResidente } from '../../types';
@@ -66,7 +67,7 @@ export const ClinicalSupervisionView: React.FC = () => {
   } = useAdmin();
 
   // Sub-tabs principales de la vista
-  const [subTab, setSubTab] = useState<'llenar' | 'historial_general' | 'incidentes'>('llenar');
+  const [subTab, setSubTab] = usePersistedViewState<'llenar' | 'historial_general' | 'incidentes'>('bitacora.subTab', 'llenar');
 
   // Pacientes de la sede actual
   const sedeResidentes = useMemo(() => {
@@ -103,8 +104,8 @@ export const ClinicalSupervisionView: React.FC = () => {
   }, [selectedResidente?.id]);
 
   // Buscador de residentes para la columna izquierda
-  const [searchResidente, setSearchResidente] = useState('');
-  const [filterEstadoRes, setFilterEstadoRes] = useState<string>('TODOS');
+  const [searchResidente, setSearchResidente] = usePersistedViewState('bitacora.searchResidente', '');
+  const [filterEstadoRes, setFilterEstadoRes] = usePersistedViewState<string>('bitacora.filterEstadoRes', 'TODOS');
 
   const residentesFiltrados = useMemo(() => {
     return sedeResidentes.filter((r) => {
@@ -174,12 +175,12 @@ export const ClinicalSupervisionView: React.FC = () => {
   // ---------------------------------------------------------------------------
   // Filtros, Modos de Vista y Paginación para Notas del Paciente Seleccionado
   // ---------------------------------------------------------------------------
-  const [busquedaNota, setBusquedaNota] = useState('');
-  const [filtroCategoriaNota, setFiltroCategoriaNota] = useState('TODAS');
+  const [busquedaNota, setBusquedaNota] = usePersistedViewState('bitacora.busquedaNota', '');
+  const [filtroCategoriaNota, setFiltroCategoriaNota] = usePersistedViewState('bitacora.filtroCategoriaNota', 'TODAS');
   const [fechaDesdeNota, setFechaDesdeNota] = useState('');
   const [fechaHastaNota, setFechaHastaNota] = useState('');
   const [filtroAutorNota, setFiltroAutorNota] = useState('TODOS');
-  const [viewModeNota, setViewModeNota] = useState<ViewMode>('list');
+  const [viewModeNota, setViewModeNota] = usePersistedViewState<ViewMode>('bitacora.viewModeNota', 'list');
   const [paginaNota, setPaginaNota] = useState(1);
 
   const itemsPorPaginaNota = viewModeNota === 'grid' ? 6 : 8;
@@ -293,12 +294,12 @@ export const ClinicalSupervisionView: React.FC = () => {
   // ---------------------------------------------------------------------------
   // Filtros, Modos de Vista y Paginación para Historial General de la Sede
   // ---------------------------------------------------------------------------
-  const [searchHistorialGeneral, setSearchHistorialGeneral] = useState('');
-  const [filtroCategoriaGeneral, setFiltroCategoriaGeneral] = useState('TODAS');
+  const [searchHistorialGeneral, setSearchHistorialGeneral] = usePersistedViewState('bitacora.searchHistorialGeneral', '');
+  const [filtroCategoriaGeneral, setFiltroCategoriaGeneral] = usePersistedViewState('bitacora.filtroCategoriaGeneral', 'TODAS');
   const [fechaDesdeGeneral, setFechaDesdeGeneral] = useState('');
   const [fechaHastaGeneral, setFechaHastaGeneral] = useState('');
   const [filtroAutorGeneral, setFiltroAutorGeneral] = useState('TODOS');
-  const [viewModeGeneral, setViewModeGeneral] = useState<ViewMode>('list');
+  const [viewModeGeneral, setViewModeGeneral] = usePersistedViewState<ViewMode>('bitacora.viewModeGeneral', 'list');
   const [paginaGeneral, setPaginaGeneral] = useState(1);
 
   const itemsPorPaginaGeneral = viewModeGeneral === 'grid' ? 6 : 10;
@@ -462,27 +463,24 @@ export const ClinicalSupervisionView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="font-serif text-2xl font-bold text-[#075158]">
-              Bitácora de Pacientes & Novedades
+            <h2 className="font-serif text-2xl font-bold text-[var(--color-text-main)]">
+              Bitácora
             </h2>
-            <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#075158] text-[#DCB87F] border border-[#DCB87F]/30">
-              {activeSede.nombre}
-            </span>
           </div>
-          <p className="text-xs text-[#5C6058] mt-0.5">
+          <p className="text-xs text-[var(--color-text-sec)] mt-0.5">
             Registro diario de novedades asistenciales, cuidados médicos, evoluciones y seguimiento de los residentes
           </p>
         </div>
 
         {/* Resumen rápido de métricas */}
         <div className="flex items-center gap-3">
-          <div className="px-3 py-2 bg-white rounded-xl border border-[#DEDBD1] text-xs shadow-2xs">
-            <span className="text-[#7A745F] block text-[10px] uppercase font-mono">Residentes</span>
-            <span className="font-bold text-[#075158]">{sedeResidentes.length} activos</span>
+          <div className="px-3 py-2 bg-white rounded-xl border border-[var(--color-border)] text-xs shadow-2xs">
+            <span className="text-[var(--color-text-sec)] block text-[10px] uppercase font-sans">Residentes</span>
+            <span className="font-bold text-[var(--color-primary-dark)]">{sedeResidentes.length} activos</span>
           </div>
-          <div className="px-3 py-2 bg-[#DFF3E7] rounded-xl border border-[#1E7A4C]/30 text-xs shadow-2xs">
-            <span className="text-[#1E7A4C] block text-[10px] uppercase font-mono">Notas Registradas</span>
-            <span className="font-bold text-[#075158]">{todasLasNotas.length} en historial</span>
+          <div className="px-3 py-2 bg-[var(--color-success-bg)] rounded-xl border border-[var(--color-success-text)]/30 text-xs shadow-2xs">
+            <span className="text-[var(--color-success-text)] block text-[10px] uppercase font-sans">Notas Registradas</span>
+            <span className="font-bold text-[var(--color-primary-dark)]">{todasLasNotas.length} en historial</span>
           </div>
         </div>
       </div>
@@ -490,32 +488,30 @@ export const ClinicalSupervisionView: React.FC = () => {
       {/* ========================================================================= */}
       {/* NAVEGACIÓN POR PESTAÑAS (SUB-TABS) */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-2xl border border-[#DEDBD1] p-1.5 flex items-center gap-1.5 shadow-2xs overflow-x-auto">
+      <div className="bg-[var(--color-surface-hover)] rounded-2xl border border-[var(--color-border)] p-1 flex items-center gap-1 overflow-x-auto">
         <button
           type="button"
           onClick={() => setSubTab('llenar')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             subTab === 'llenar'
-              ? 'bg-[#075158] text-white shadow-xs'
-              : 'text-[#5C6058] hover:text-[#075158] hover:bg-[#F7F7F8]'
+              ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+              : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
           }`}
         >
-          <BookOpen className="w-4 h-4 text-[#DCB87F]" />
           <span>Llenar Bitácora por Paciente</span>
         </button>
 
         <button
           type="button"
           onClick={() => setSubTab('historial_general')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             subTab === 'historial_general'
-              ? 'bg-[#075158] text-white shadow-xs'
-              : 'text-[#5C6058] hover:text-[#075158] hover:bg-[#F7F7F8]'
+              ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+              : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
           }`}
         >
-          <List className="w-4 h-4 text-[#DCB87F]" />
           <span>Historial General de la Sede</span>
-          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-white/20 text-[#DCB87F]">
+          <span className="text-[11px] font-sans px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)] font-bold">
             {todasLasNotas.length}
           </span>
         </button>
@@ -523,16 +519,15 @@ export const ClinicalSupervisionView: React.FC = () => {
         <button
           type="button"
           onClick={() => setSubTab('incidentes')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             subTab === 'incidentes'
-              ? 'bg-[#075158] text-white shadow-xs'
-              : 'text-[#5C6058] hover:text-[#075158] hover:bg-[#F7F7F8]'
+              ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+              : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
           }`}
         >
-          <ShieldAlert className="w-4 h-4 text-[#DCB87F]" />
           <span>Supervisión de Incidentes</span>
           {sedeIncidentes.length > 0 && (
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-[#A4453A] text-white">
+            <span className="text-[11px] font-sans px-2 py-0.5 rounded-lg bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] font-bold">
               {sedeIncidentes.length}
             </span>
           )}
@@ -547,32 +542,32 @@ export const ClinicalSupervisionView: React.FC = () => {
           {/* --------------------------------------------------------------------- */}
           {/* PANEL IZQUIERDO: DIRECTORIO DE PACIENTES (4 Columnas) */}
           {/* --------------------------------------------------------------------- */}
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-[#DEDBD1] p-4 shadow-xs space-y-3 sticky top-4">
-            <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-2.5">
-              <span className="font-serif font-bold text-sm text-[#075158] flex items-center gap-1.5">
-                <User className="w-4 h-4 text-[#068591]" />
+          <div className="lg:col-span-4 bg-white rounded-2xl border border-[var(--color-border)] p-4 shadow-xs space-y-3 sticky top-4">
+            <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
+              <span className="font-serif font-bold text-sm text-[var(--color-primary-dark)] flex items-center gap-1.5">
+                <User className="w-4 h-4 text-[var(--color-primary)]" />
                 <span>Seleccionar Paciente</span>
               </span>
-              <span className="text-[11px] font-mono text-[#7A745F]">
+              <span className="text-[11px] font-sans text-[var(--color-text-sec)]">
                 {residentesFiltrados.length} residente(s)
               </span>
             </div>
 
             {/* Buscador de Residentes */}
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A745F]" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)]" />
               <input
                 type="text"
                 placeholder="Buscar por nombre, documento o habitación..."
                 value={searchResidente}
                 onChange={(e) => setSearchResidente(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                className="w-full pl-8 pr-7 py-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
               />
               {searchResidente && (
                 <button
                   type="button"
                   onClick={() => setSearchResidente('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)] hover:text-[var(--color-text-sec)] p-0.5"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -581,11 +576,10 @@ export const ClinicalSupervisionView: React.FC = () => {
 
             {/* Filtro Estado */}
             <div className="flex items-center gap-2 text-xs">
-              <Filter className="w-3 h-3 text-[#C68A3D]" />
               <select
                 value={filterEstadoRes}
                 onChange={(e) => setFilterEstadoRes(e.target.value)}
-                className="w-full px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-[#F7F7F8] text-xs text-[#292A24] focus:outline-none"
+                className="w-full px-2.5 py-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-text-main)] focus:outline-none"
               >
                 <option value="TODOS">Todos los Estados</option>
                 <option value="Activo">Activos</option>
@@ -606,8 +600,8 @@ export const ClinicalSupervisionView: React.FC = () => {
                     onClick={() => setSelectedId(res.id)}
                     className={`w-full text-left p-3 rounded-xl transition-all cursor-pointer flex items-center justify-between gap-3 border ${
                       isSelected
-                        ? 'bg-[#EAE7DC]/90 border-[#C68A3D] shadow-xs'
-                        : 'bg-[#F7F7F8]/60 hover:bg-[#F7F7F8] border-transparent hover:border-[#DEDBD1]'
+                        ? 'bg-[#EAE7DC]/90 border-[var(--color-accent)] shadow-xs'
+                        : 'bg-[var(--color-page-bg)]/60 hover:bg-[var(--color-page-bg)] border-transparent hover:border-[var(--color-border)]'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -618,17 +612,17 @@ export const ClinicalSupervisionView: React.FC = () => {
                           e.currentTarget.onerror = null;
                           e.currentTarget.src = DEFAULT_AVATAR;
                         }}
-                        className="w-10 h-10 rounded-xl object-cover border border-[#DEDBD1] shrink-0"
+                        className="w-10 h-10 rounded-xl object-cover border border-[var(--color-border)] shrink-0"
                       />
                       <div className="min-w-0">
                         <h4
                           className={`font-serif font-bold text-xs truncate ${
-                            isSelected ? 'text-[#075158]' : 'text-[#292A24]'
+                            isSelected ? 'text-[var(--color-primary-dark)]' : 'text-[var(--color-text-main)]'
                           }`}
                         >
                           {res.nombreCompleto}
                         </h4>
-                        <div className="text-[11px] text-[#7A745F] flex items-center gap-1">
+                        <div className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
                           <span>Hab. {res.habitacion}</span>
                           <span>•</span>
                           <span>Cama {res.cama}</span>
@@ -640,16 +634,16 @@ export const ClinicalSupervisionView: React.FC = () => {
                       <span
                         className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full ${
                           res.estado === 'Activo'
-                            ? 'bg-[#DFF3E7] text-[#1E7A4C]'
+                            ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
                             : res.estado === 'En Observación'
-                            ? 'bg-[#FEF7EE] text-[#9A5B12]'
-                            : 'bg-[#FBE8E6] text-[#A4453A]'
+                            ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]'
+                            : 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]'
                         }`}
                       >
                         {res.estado}
                       </span>
-                      <span className="text-[10px] font-mono text-[#7A745F] flex items-center gap-0.5">
-                        <BookOpen className="w-2.5 h-2.5 text-[#C68A3D]" />
+                      <span className="text-[10px] font-sans text-[var(--color-text-sec)] flex items-center gap-0.5">
+                        <BookOpen className="w-2.5 h-2.5 text-[var(--color-accent)]" />
                         <span>{notasCount}</span>
                       </span>
                     </div>
@@ -658,7 +652,7 @@ export const ClinicalSupervisionView: React.FC = () => {
               })}
 
               {residentesFiltrados.length === 0 && (
-                <div className="p-6 text-center text-xs text-[#7A745F] italic">
+                <div className="p-6 text-center text-xs text-[var(--color-text-sec)] italic">
                   No se encontraron residentes con el filtro especificado.
                 </div>
               )}
@@ -672,7 +666,7 @@ export const ClinicalSupervisionView: React.FC = () => {
             {selectedResidente ? (
               <>
                 {/* 1. Tarjeta Resumen del Paciente Seleccionado */}
-                <div className="bg-[#075158] text-white rounded-2xl p-5 shadow-xs border border-[#068591] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-[var(--color-primary-dark)] text-white rounded-2xl p-5 shadow-xs border border-[var(--color-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <img
                       src={resolverAvatarUrl(selectedResidente.fotoUrl)}
@@ -681,37 +675,37 @@ export const ClinicalSupervisionView: React.FC = () => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = DEFAULT_AVATAR;
                       }}
-                      className="w-14 h-14 rounded-2xl object-cover border-2 border-[#DCB87F]/40 shadow-sm shrink-0"
+                      className="w-14 h-14 rounded-2xl object-cover border-2 border-[var(--color-accent)]/40 shadow-sm shrink-0"
                     />
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-serif font-bold text-lg text-white">
                           {selectedResidente.nombreCompleto}
                         </h3>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30">
+                        <span className="text-[10px] font-sans px-2 py-0.5 rounded-full bg-[var(--color-primary)] text-white border border-transparent">
                           {selectedResidente.codigoExpediente}
                         </span>
                         <span
                           className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
                             selectedResidente.estado === 'Activo'
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-amber-500/20 text-amber-300'
+                              ? 'bg-[var(--color-success-text)]/20 text-[var(--color-success-text)]'
+                              : 'bg-[var(--color-accent-strong)]/20 text-[var(--color-pending-text)]'
                           }`}
                         >
                           {selectedResidente.estado}
                         </span>
                       </div>
-                      <div className="text-xs text-[#DCB87F] mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                      <div className="text-xs text-[var(--color-accent)] mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
                         <span>{selectedResidente.edad} años</span>
                         <span>•</span>
-                        <span>Habitación {selectedResidente.habitacion} (Cama {selectedResidente.cama})</span>
+                        <span>{selectedResidente.tipoIdentificacion} {selectedResidente.identificacion}</span>
                         <span>•</span>
                         <span>Movilidad: {selectedResidente.nivelMovilidad}</span>
                         <span>•</span>
                         <span>EPS: {selectedResidente.eps}</span>
                       </div>
                       {acudientePrincipal && (
-                        <div className="text-[11px] text-[#DEDBD1] mt-1">
+                        <div className="text-[11px] text-[var(--color-border)] mt-1">
                           Acudiente: <strong>{acudientePrincipal.nombreCompleto}</strong> ({acudientePrincipal.parentesco}) • Tel: {acudientePrincipal.telefono}
                         </div>
                       )}
@@ -726,7 +720,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                         setSelectedResidente(selectedResidente);
                         setIsResidenteDetailOpen(true);
                       }}
-                      className="px-3.5 py-2 bg-[#068591] hover:bg-[#346153] text-[#DCB87F] hover:text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all border border-[#DCB87F]/40 cursor-pointer shadow-xs"
+                      className="px-3.5 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white hover:text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all border border-transparent cursor-pointer shadow-xs"
                       title="Ver expediente clínico y valoración completa"
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -736,24 +730,21 @@ export const ClinicalSupervisionView: React.FC = () => {
                 </div>
 
                 {/* 2. Formulario: Llenar Nota de Bitácora */}
-                <div className="bg-white rounded-2xl border border-[#DEDBD1] p-5 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
+                <div className="bg-white rounded-2xl border border-[var(--color-border)] p-5 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-xl bg-[#C68A3D]/15 text-[#C68A3D] flex items-center justify-center border border-[#DCB87F]/30">
+                      <div className="w-8 h-8 rounded-xl bg-[var(--color-accent-strong)]/15 text-[var(--color-accent)] flex items-center justify-center border border-[var(--color-accent)]/30">
                         <Plus className="w-4 h-4" />
                       </div>
                       <div>
-                        <h4 className="font-serif font-bold text-sm text-[#075158]">
+                        <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                           Registrar Nueva Nota en la Bitácora
                         </h4>
-                        <p className="text-[11px] text-[#7A745F]">
-                          Anotación de evolución, signos, cuidados o novedades del paciente
-                        </p>
                       </div>
                     </div>
 
-                    <span className="text-[11px] text-[#7A745F] font-mono">
-                      Registrando como: <strong className="text-[#075158]">{currentUser?.nombreCompleto || 'Administrador'}</strong>
+                    <span className="text-[11px] text-[var(--color-text-sec)] font-sans">
+                      Registrando como: <strong className="text-[var(--color-primary-dark)]">{currentUser?.nombreCompleto || 'Administrador'}</strong>
                     </span>
                   </div>
 
@@ -761,13 +752,13 @@ export const ClinicalSupervisionView: React.FC = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {/* Categoría */}
                       <div>
-                        <label className="block text-[11px] font-bold text-[#075158] uppercase font-mono mb-1">
+                        <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] uppercase font-sans mb-1">
                           Categoría de la Novedad:
                         </label>
                         <select
                           value={categoriaNuevaNota}
                           onChange={(e) => setCategoriaNuevaNota(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                          className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                         >
                           <option value="Rutina">Rutina / Cuidados Generales</option>
                           <option value="Salud">Salud / Evolución Médica / Signos</option>
@@ -781,16 +772,16 @@ export const ClinicalSupervisionView: React.FC = () => {
 
                       {/* Fecha y Hora actuales (Informativo) */}
                       <div>
-                        <label className="block text-[11px] font-bold text-[#075158] uppercase font-mono mb-1">
+                        <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] uppercase font-sans mb-1">
                           Fecha & Hora de Registro:
                         </label>
-                        <div className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs text-[#5C6058] flex items-center justify-between font-mono">
+                        <div className="px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-text-sec)] flex items-center justify-between font-sans">
                           <span className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-[#068591]" />
+                            <Calendar className="w-3.5 h-3.5 text-[var(--color-primary)]" />
                             {new Date().toLocaleDateString('es-CO')}
                           </span>
                           <span className="flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-[#068591]" />
+                            <Clock className="w-3.5 h-3.5 text-[var(--color-primary)]" />
                             {new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
@@ -800,10 +791,10 @@ export const ClinicalSupervisionView: React.FC = () => {
                     {/* Contenido / Observación */}
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-[11px] font-bold text-[#075158] uppercase font-mono">
+                        <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] uppercase font-sans">
                           Observación o Novedad Asistencial:
                         </label>
-                        <span className="text-[10px] text-[#7A745F]">
+                        <span className="text-[10px] text-[var(--color-text-sec)]">
                           {textoNuevaNota.length} caracteres
                         </span>
                       </div>
@@ -813,20 +804,20 @@ export const ClinicalSupervisionView: React.FC = () => {
                         placeholder={`Escriba detalladamente la novedad o cuidado brindado a ${selectedResidente.nombreCompleto}...`}
                         value={textoNuevaNota}
                         onChange={(e) => setTextoNuevaNota(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:bg-white transition-all resize-y"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] focus:bg-white transition-all resize-y"
                       />
                     </div>
 
                     {/* Botones de acción */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-                      <div className="flex items-center gap-2 text-xs text-[#5C6058]">
-                        <CheckCircle2 className="w-4 h-4 text-[#1E7A4C]" />
+                      <div className="flex items-center gap-2 text-xs text-[var(--color-text-sec)]">
+                        <CheckCircle2 className="w-4 h-4 text-[var(--color-success-text)]" />
                         <span>Se registrará con zona horaria oficial y visibilidad en el portal</span>
                       </div>
 
                       <div className="flex items-center gap-2">
                         {guardadoExitoso && (
-                          <span className="text-xs font-bold text-[#1E7A4C] flex items-center gap-1 animate-in fade-in">
+                          <span className="text-xs font-bold text-[var(--color-success-text)] flex items-center gap-1 animate-in fade-in">
                             <CheckCircle2 className="w-4 h-4" />
                             <span>¡Nota guardada!</span>
                           </span>
@@ -835,7 +826,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                         <button
                           type="submit"
                           disabled={!textoNuevaNota.trim() || isSaving}
-                          className="px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                          className="px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>{isSaving ? 'Guardando...' : 'Guardar en Bitácora'}</span>
@@ -846,64 +837,44 @@ export const ClinicalSupervisionView: React.FC = () => {
                 </div>
 
                 {/* 3. Historial de Notas del Paciente Seleccionado */}
-                <div className="bg-white rounded-2xl border border-[#DEDBD1] p-5 shadow-xs space-y-4">
+                <div className="bg-white rounded-2xl border border-[var(--color-border)] p-5 shadow-xs space-y-4">
                   {/* Encabezado del Historial */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DEDBD1] pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--color-border)] pb-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-xl bg-[#068591] text-[#DCB87F] flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center">
                         <BookOpen className="w-4 h-4" />
                       </div>
                       <div>
-                        <h4 className="font-serif font-bold text-sm text-[#075158]">
+                        <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                           Historial de Bitácora ({selectedResidente.bitacora?.length || 0} notas)
                         </h4>
-                        <p className="text-[11px] text-[#7A745F]">
+                        <p className="text-[11px] text-[var(--color-text-sec)]">
                           Línea de tiempo de observaciones registradas para este paciente
                         </p>
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={cargandoBitacora}
-                        onClick={async () => {
-                          setCargandoBitacora(true);
-                          try {
-                            await cargarBitacoraResidente(selectedResidente.id);
-                          } finally {
-                            setCargandoBitacora(false);
-                          }
-                        }}
-                        className="p-2 hover:bg-[#EAE7DC] text-[#068591] rounded-xl transition-colors cursor-pointer border border-[#DEDBD1] text-xs flex items-center gap-1.5 font-bold"
-                        title="Sincronizar y recargar desde el servidor"
-                      >
-                        <RefreshCw className={`w-3.5 h-3.5 ${cargandoBitacora ? 'animate-spin' : ''}`} />
-                        <span>Sincronizar</span>
-                      </button>
-                    </div>
                   </div>
 
                   {/* Barra de Filtros Avanzada: Buscador, Categoría, Rango de Fechas, Talento Humano y Selector de Vista */}
-                  <div className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] space-y-3">
+                  <div className="p-3.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] space-y-3">
                     {/* Fila 1: Buscador, Categoría y Selector de Vista */}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
                         {/* Buscador */}
                         <div className="relative flex-1 min-w-[180px]">
-                          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A745F]" />
+                          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)]" />
                           <input
                             type="text"
                             placeholder="Buscar en notas de este paciente..."
                             value={busquedaNota}
                             onChange={(e) => setBusquedaNota(e.target.value)}
-                            className="w-full pl-8 pr-6 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                            className="w-full pl-8 pr-6 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                           />
                           {busquedaNota && (
                             <button
                               type="button"
                               onClick={() => setBusquedaNota('')}
-                              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5"
+                              className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)] hover:text-[var(--color-text-sec)] p-0.5"
                             >
                               <X className="w-3 h-3" />
                             </button>
@@ -914,10 +885,10 @@ export const ClinicalSupervisionView: React.FC = () => {
                         <select
                           value={filtroCategoriaNota}
                           onChange={(e) => setFiltroCategoriaNota(e.target.value)}
-                          className="px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs font-semibold text-[#292A24] focus:outline-none"
+                          className="px-2.5 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                         >
                           <option value="TODAS">Todas las Categorías</option>
-                          <option value="Incidente / Evento Adverso">⚠️ Incidentes / Eventos Adversos</option>
+                          <option value="Incidente / Evento Adverso">️ Incidentes / Eventos Adversos</option>
                           <option value="Rutina">Rutina</option>
                           <option value="Salud">Salud</option>
                           <option value="Comportamiento">Comportamiento</option>
@@ -935,38 +906,38 @@ export const ClinicalSupervisionView: React.FC = () => {
                     </div>
 
                     {/* Fila 2: Rango de Fechas (Desde - Hasta) y Filtro por Talento Humano */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#DEDBD1]/60 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--color-border)]/60 text-xs">
                       <div className="flex flex-wrap items-center gap-3">
                         {/* Rango de Fechas */}
                         <div className="flex items-center gap-1.5">
-                          <CalendarDays className="w-3.5 h-3.5 text-[#068591]" />
-                          <span className="font-mono text-[11px] text-[#7A745F] font-bold">DESDE:</span>
+                          <CalendarDays className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+                          <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">DESDE:</span>
                           <input
                             type="date"
                             value={fechaDesdeNota}
                             onChange={(e) => setFechaDesdeNota(e.target.value)}
-                            className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
+                            className="px-2 py-1 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
                           />
                         </div>
 
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-[11px] text-[#7A745F] font-bold">HASTA:</span>
+                          <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">HASTA:</span>
                           <input
                             type="date"
                             value={fechaHastaNota}
                             onChange={(e) => setFechaHastaNota(e.target.value)}
-                            className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
+                            className="px-2 py-1 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
                           />
                         </div>
 
                         {/* Filtro Talento Humano */}
                         <div className="flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-[#C68A3D]" />
-                          <span className="font-mono text-[11px] text-[#7A745F] font-bold">TALENTO HUMANO:</span>
+                          <Users className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                          <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">TALENTO HUMANO:</span>
                           <select
                             value={filtroAutorNota}
                             onChange={(e) => setFiltroAutorNota(e.target.value)}
-                            className="px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs font-semibold text-[#292A24] focus:outline-none max-w-[200px] truncate"
+                            className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-text-main)] focus:outline-none max-w-[200px] truncate"
                           >
                             <option value="TODOS">Todos los Autores</option>
                             {autoresDisponibles.map((autor, idx) => (
@@ -984,13 +955,13 @@ export const ClinicalSupervisionView: React.FC = () => {
                           <button
                             type="button"
                             onClick={limpiarFiltrosNota}
-                            className="text-xs text-[#A4453A] hover:underline flex items-center gap-1 font-bold cursor-pointer"
+                            className="text-xs text-[var(--color-alert-text)] hover:underline flex items-center gap-1 font-bold cursor-pointer"
                           >
                             <RotateCcw className="w-3 h-3" />
                             <span>Limpiar Filtros</span>
                           </button>
                         )}
-                        <span className="font-mono text-[11px] text-[#7A745F]">
+                        <span className="font-sans text-[11px] text-[var(--color-text-sec)]">
                           {notasFiltradas.length} nota(s) encontrada(s)
                         </span>
                       </div>
@@ -1011,29 +982,29 @@ export const ClinicalSupervisionView: React.FC = () => {
                             key={item.id || idx}
                             className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
                               esRegistroAdmision
-                                ? 'bg-[#F2F8F5] border-[#068591]/40 shadow-xs'
+                                ? 'bg-[#F2F8F5] border-[var(--color-primary)]/40 shadow-xs'
                                 : esCambioEstado
-                                ? 'bg-[#FEF9F2] border-amber-300/80 shadow-xs'
+                                ? 'bg-[#FEF9F2] border-[var(--color-pending-border)]/80 shadow-xs'
                                 : datosIncidente
                                 ? 'bg-[#FFF8F7] border-[#F5C2BC] shadow-xs'
-                                : 'bg-[#F7F7F8]/40 hover:bg-[#F7F7F8] border-[#DEDBD1] shadow-2xs'
+                                : 'bg-[var(--color-page-bg)]/40 hover:bg-[var(--color-page-bg)] border-[var(--color-border)] shadow-2xs'
                             }`}
                           >
                             <div>
                               <div className="flex items-center justify-between gap-2 mb-2">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   {esRegistroAdmision ? (
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#075158] text-[#DCB87F]">
-                                      ⭐ Admisión
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-primary-dark)] text-white">
+                                      Admisión
                                     </span>
                                   ) : esCambioEstado ? (
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                                      🔄 Cambio Estado
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
+                                      Cambio Estado
                                     </span>
                                   ) : datosIncidente ? (
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
-                                        <ShieldAlert className="w-3 h-3 text-[#A4453A] shrink-0" />
+                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
+                                        <ShieldAlert className="w-3 h-3 text-[var(--color-alert-text)] shrink-0" />
                                         <span>Incidente: {datosIncidente.tipo}</span>
                                       </span>
                                       <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${obtenerClasesSeveridad(datosIncidente.severidad)}`}>
@@ -1041,29 +1012,29 @@ export const ClinicalSupervisionView: React.FC = () => {
                                       </span>
                                     </div>
                                   ) : (
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[var(--color-primary)] border border-[var(--color-border)]">
                                       {item.categoria || 'Rutina'}
                                     </span>
                                   )}
-                                  <span className="text-xs text-[#7A745F] font-mono flex items-center gap-1">
-                                    <Calendar className="w-3 h-3 text-[#068591]" />
+                                  <span className="text-xs text-[var(--color-text-sec)] font-sans flex items-center gap-1">
+                                    <Calendar className="w-3 h-3 text-[var(--color-primary)]" />
                                     <span>{item.fecha}</span>
                                     <span>•</span>
-                                    <Clock className="w-3 h-3 text-[#068591]" />
+                                    <Clock className="w-3 h-3 text-[var(--color-primary)]" />
                                     <span>{item.hora}</span>
                                   </span>
                                 </div>
                               </div>
 
-                              <p className="text-xs text-[#292A24] font-serif leading-relaxed pl-1 whitespace-pre-line">
+                              <p className="text-xs text-[var(--color-text-main)] font-serif leading-relaxed pl-1 whitespace-pre-line">
                                 {item.contenido}
                               </p>
                             </div>
 
-                            <div className="mt-3 pt-2 border-t border-[#DEDBD1]/60 flex items-center justify-between text-[11px] text-[#7A745F]">
+                            <div className="mt-3 pt-2 border-t border-[var(--color-border)]/60 flex items-center justify-between text-[11px] text-[var(--color-text-sec)]">
                               <span className="flex items-center gap-1">
-                                <User className="w-3 h-3 text-[#C68A3D]" />
-                                <span>Por: <strong className="text-[#075158]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong></span>
+                                <User className="w-3 h-3 text-[var(--color-accent)]" />
+                                <span>Por: <strong className="text-[var(--color-primary-dark)]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong></span>
                               </span>
                             </div>
                           </div>
@@ -1086,28 +1057,28 @@ export const ClinicalSupervisionView: React.FC = () => {
                             key={item.id || idx}
                             className={`p-3.5 rounded-xl border transition-all ${
                               esRegistroAdmision
-                                ? 'bg-[#F2F8F5] border-[#068591]/40 shadow-xs'
+                                ? 'bg-[#F2F8F5] border-[var(--color-primary)]/40 shadow-xs'
                                 : esCambioEstado
-                                ? 'bg-[#FEF9F2] border-amber-300/80 shadow-xs'
+                                ? 'bg-[#FEF9F2] border-[var(--color-pending-border)]/80 shadow-xs'
                                 : datosIncidente
                                 ? 'bg-[#FFF8F7] border-[#F5C2BC] shadow-xs'
-                                : 'bg-white hover:bg-[#F7F7F8]/50 border-[#DEDBD1] shadow-2xs'
+                                : 'bg-white hover:bg-[var(--color-page-bg)]/50 border-[var(--color-border)] shadow-2xs'
                             }`}
                           >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
                               <div className="flex items-center gap-2 flex-wrap">
                                 {esRegistroAdmision ? (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#075158] text-[#DCB87F]">
-                                    ⭐ Admisión
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-primary-dark)] text-white">
+                                    Admisión
                                   </span>
                                 ) : esCambioEstado ? (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                                    🔄 Cambio Estado
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
+                                    Cambio Estado
                                   </span>
                                 ) : datosIncidente ? (
                                   <div className="flex items-center gap-1.5 flex-wrap">
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
-                                      <ShieldAlert className="w-3 h-3 text-[#A4453A] shrink-0" />
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
+                                      <ShieldAlert className="w-3 h-3 text-[var(--color-alert-text)] shrink-0" />
                                       <span>Incidente: {datosIncidente.tipo}</span>
                                     </span>
                                     <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${obtenerClasesSeveridad(datosIncidente.severidad)}`}>
@@ -1115,26 +1086,26 @@ export const ClinicalSupervisionView: React.FC = () => {
                                     </span>
                                   </div>
                                 ) : (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[var(--color-primary)] border border-[var(--color-border)]">
                                     {item.categoria || 'Rutina'}
                                   </span>
                                 )}
 
-                                <span className="text-xs text-[#7A745F] font-mono flex items-center gap-1">
-                                  <Calendar className="w-3 h-3 text-[#068591]" />
+                                <span className="text-xs text-[var(--color-text-sec)] font-sans flex items-center gap-1">
+                                  <Calendar className="w-3 h-3 text-[var(--color-primary)]" />
                                   <span>{item.fecha}</span>
                                   <span>•</span>
-                                  <Clock className="w-3 h-3 text-[#068591]" />
+                                  <Clock className="w-3 h-3 text-[var(--color-primary)]" />
                                   <span>{item.hora}</span>
                                 </span>
                               </div>
 
-                              <span className="text-[11px] text-[#7A745F]">
-                                Por: <strong className="text-[#075158]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
+                              <span className="text-[11px] text-[var(--color-text-sec)]">
+                                Por: <strong className="text-[var(--color-primary-dark)]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
                               </span>
                             </div>
 
-                            <p className="text-xs text-[#292A24] font-serif leading-relaxed pl-1 whitespace-pre-line">
+                            <p className="text-xs text-[var(--color-text-main)] font-serif leading-relaxed pl-1 whitespace-pre-line">
                               {item.contenido}
                             </p>
                           </div>
@@ -1147,11 +1118,11 @@ export const ClinicalSupervisionView: React.FC = () => {
                   {/* VISUALIZACIÓN 3: MODO TABLA DE DATOS */}
                   {/* ============================================================= */}
                   {viewModeNota === 'table' && (
-                    <div className="bg-white rounded-2xl border border-[#DEDBD1] shadow-xs overflow-hidden">
+                    <div className="bg-white rounded-2xl border border-[var(--color-border)] shadow-xs overflow-hidden">
                       <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse text-xs">
                           <thead>
-                            <tr className="bg-[#075158] text-white border-b border-[#068591]">
+                            <tr className="bg-[var(--color-primary-dark)] text-white border-b border-[var(--color-primary)]">
                               <th className="py-3 px-3 font-semibold uppercase tracking-wider text-[11px] whitespace-nowrap">
                                 Fecha & Hora
                               </th>
@@ -1166,33 +1137,33 @@ export const ClinicalSupervisionView: React.FC = () => {
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#DEDBD1]/60">
+                          <tbody className="divide-y divide-[var(--color-border)]/60">
                             {notasPaginadas.map((item, idx) => {
                               const esRegistroAdmision = item.contenido.includes('[REGISTRO DEL RESIDENTE]');
                               const esCambioEstado = item.contenido.includes('[CAMBIO DE ESTADO]');
                               const datosIncidente = extraerDatosIncidente(item);
                               return (
-                                <tr key={item.id || idx} className="hover:bg-[#F7F7F8]/70 transition-colors">
+                                <tr key={item.id || idx} className="hover:bg-[var(--color-page-bg)]/70 transition-colors">
                                   {/* Fecha & Hora */}
-                                  <td className="py-3 px-3 font-mono text-[#5C6058] whitespace-nowrap">
+                                  <td className="py-3 px-3 font-sans text-[var(--color-text-sec)] whitespace-nowrap">
                                     <div>{item.fecha}</div>
-                                    <div className="text-[10px] text-[#7A745F]">{item.hora}</div>
+                                    <div className="text-[10px] text-[var(--color-text-sec)]">{item.hora}</div>
                                   </td>
 
                                   {/* Categoría */}
                                   <td className="py-3 px-3 whitespace-nowrap">
                                     {esRegistroAdmision ? (
-                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#075158] text-[#DCB87F]">
-                                        ⭐ Admisión
+                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-primary-dark)] text-white">
+                                        Admisión
                                       </span>
                                     ) : esCambioEstado ? (
-                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                                        🔄 Cambio
+                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
+                                        Cambio
                                       </span>
                                     ) : datosIncidente ? (
                                       <div className="flex items-center gap-1.5 flex-wrap">
-                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
-                                          <ShieldAlert className="w-3 h-3 text-[#A4453A] shrink-0" />
+                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
+                                          <ShieldAlert className="w-3 h-3 text-[var(--color-alert-text)] shrink-0" />
                                           <span>Incidente: {datosIncidente.tipo}</span>
                                         </span>
                                         <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${obtenerClasesSeveridad(datosIncidente.severidad)}`}>
@@ -1200,19 +1171,19 @@ export const ClinicalSupervisionView: React.FC = () => {
                                         </span>
                                       </div>
                                     ) : (
-                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
+                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[var(--color-primary)] border border-[var(--color-border)]">
                                         {item.categoria || 'Rutina'}
                                       </span>
                                     )}
                                   </td>
 
                                   {/* Talento Humano */}
-                                  <td className="py-3 px-3 font-bold text-[#075158] whitespace-nowrap">
+                                  <td className="py-3 px-3 font-bold text-[var(--color-primary-dark)] whitespace-nowrap">
                                     {item.nombreUsuario || item.nombreEmpleado || 'Administrador'}
                                   </td>
 
                                   {/* Observación */}
-                                  <td className="py-3 px-4 text-[#292A24] font-serif leading-relaxed max-w-[380px]">
+                                  <td className="py-3 px-4 text-[var(--color-text-main)] font-serif leading-relaxed max-w-[380px]">
                                     {item.contenido}
                                   </td>
                                 </tr>
@@ -1226,19 +1197,19 @@ export const ClinicalSupervisionView: React.FC = () => {
 
                   {/* Estado cuando no hay notas */}
                   {cargandoBitacora ? (
-                    <div className="p-8 text-center text-xs text-[#7A745F] flex items-center justify-center gap-2">
-                      <RefreshCw className="w-4 h-4 animate-spin text-[#068591]" />
+                    <div className="p-8 text-center text-xs text-[var(--color-text-sec)] flex items-center justify-center gap-2">
+                      <RefreshCw className="w-4 h-4 animate-spin text-[var(--color-primary)]" />
                       <span>Consultando bitácora...</span>
                     </div>
                   ) : notasFiltradas.length === 0 ? (
-                    <div className="p-8 text-center bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-2">
-                      <BookOpen className="w-8 h-8 text-[#C68A3D] mx-auto opacity-70" />
-                      <h5 className="font-serif font-bold text-sm text-[#075158]">
+                    <div className="p-8 text-center bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-2">
+                      <BookOpen className="w-8 h-8 text-[var(--color-accent)] mx-auto opacity-70" />
+                      <h5 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                         {hayFiltrosActivosNota
                           ? 'No hay notas con los filtros aplicados'
                           : 'Sin notas registradas'}
                       </h5>
-                      <p className="text-xs text-[#7A745F] max-w-sm mx-auto">
+                      <p className="text-xs text-[var(--color-text-sec)] max-w-sm mx-auto">
                         {hayFiltrosActivosNota
                           ? 'Intente ajustar el rango de fechas, la categoría o el talento humano.'
                           : 'Aún no se han añadido observaciones en la bitácora de este residente.'}
@@ -1254,17 +1225,17 @@ export const ClinicalSupervisionView: React.FC = () => {
                     itemsPorPagina={itemsPorPaginaNota}
                     itemLabel="notas del paciente"
                     onCambiarPagina={setPaginaNota}
-                    className="rounded-xl border border-[#DEDBD1]"
+                    className="rounded-xl border border-[var(--color-border)]"
                   />
                 </div>
               </>
             ) : (
-              <div className="p-12 text-center bg-white rounded-3xl border border-[#DEDBD1] space-y-3">
-                <User className="w-10 h-10 text-[#7A745F] mx-auto" />
-                <h4 className="font-serif font-bold text-base text-[#075158]">
+              <div className="p-12 text-center bg-white rounded-2xl border border-[var(--color-border)] space-y-3">
+                <User className="w-10 h-10 text-[var(--color-text-sec)] mx-auto" />
+                <h4 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
                   Seleccione un paciente de la lista
                 </h4>
-                <p className="text-xs text-[#7A745F]">
+                <p className="text-xs text-[var(--color-text-sec)]">
                   Haga clic en cualquiera de los pacientes de la columna izquierda para abrir su bitácora y registrar novedades.
                 </p>
               </div>
@@ -1279,25 +1250,25 @@ export const ClinicalSupervisionView: React.FC = () => {
       {subTab === 'historial_general' && (
         <div className="space-y-4">
           {/* Barra de Filtros Avanzada de la Sede */}
-          <div className="p-4 bg-white rounded-2xl border border-[#DEDBD1] shadow-xs space-y-3">
+          <div className="p-4 bg-white rounded-2xl border border-[var(--color-border)] shadow-xs space-y-3">
             {/* Fila 1: Buscador, Categoría y Selector de Vista */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
                 {/* Buscador */}
                 <div className="relative flex-1 min-w-[240px]">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A745F]" />
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)]" />
                   <input
                     type="text"
                     placeholder="Buscar por paciente, habitación, contenido o autor..."
                     value={searchHistorialGeneral}
                     onChange={(e) => setSearchHistorialGeneral(e.target.value)}
-                    className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full pl-10 pr-8 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                   />
                   {searchHistorialGeneral && (
                     <button
                       type="button"
                       onClick={() => setSearchHistorialGeneral('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)] hover:text-[var(--color-text-sec)] p-1"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1308,10 +1279,10 @@ export const ClinicalSupervisionView: React.FC = () => {
                 <select
                   value={filtroCategoriaGeneral}
                   onChange={(e) => setFiltroCategoriaGeneral(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#292A24] focus:outline-none"
+                  className="px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
                   <option value="TODAS">Todas las Categorías</option>
-                  <option value="Incidente / Evento Adverso">⚠️ Incidentes / Eventos Adversos</option>
+                  <option value="Incidente / Evento Adverso">️ Incidentes / Eventos Adversos</option>
                   <option value="Rutina">Rutina</option>
                   <option value="Salud">Salud</option>
                   <option value="Comportamiento">Comportamiento</option>
@@ -1329,38 +1300,38 @@ export const ClinicalSupervisionView: React.FC = () => {
             </div>
 
             {/* Fila 2: Rango de Fechas y Filtro por Talento Humano */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[#DEDBD1]/60 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[var(--color-border)]/60 text-xs">
               <div className="flex flex-wrap items-center gap-3">
                 {/* Rango de Fechas */}
                 <div className="flex items-center gap-1.5">
-                  <CalendarDays className="w-3.5 h-3.5 text-[#068591]" />
-                  <span className="font-mono text-[11px] text-[#7A745F] font-bold">DESDE:</span>
+                  <CalendarDays className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+                  <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">DESDE:</span>
                   <input
                     type="date"
                     value={fechaDesdeGeneral}
                     onChange={(e) => setFechaDesdeGeneral(e.target.value)}
-                    className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-[#F7F7F8] text-xs text-[#075158] focus:outline-none"
+                    className="px-2 py-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-primary-dark)] focus:outline-none"
                   />
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-[11px] text-[#7A745F] font-bold">HASTA:</span>
+                  <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">HASTA:</span>
                   <input
                     type="date"
                     value={fechaHastaGeneral}
                     onChange={(e) => setFechaHastaGeneral(e.target.value)}
-                    className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-[#F7F7F8] text-xs text-[#075158] focus:outline-none"
+                    className="px-2 py-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-primary-dark)] focus:outline-none"
                   />
                 </div>
 
                 {/* Filtro Talento Humano */}
                 <div className="flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#C68A3D]" />
-                  <span className="font-mono text-[11px] text-[#7A745F] font-bold">TALENTO HUMANO:</span>
+                  <Users className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                  <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">TALENTO HUMANO:</span>
                   <select
                     value={filtroAutorGeneral}
                     onChange={(e) => setFiltroAutorGeneral(e.target.value)}
-                    className="px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#292A24] focus:outline-none max-w-[220px] truncate"
+                    className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none max-w-[220px] truncate"
                   >
                     <option value="TODOS">Todos los Autores</option>
                     {autoresDisponibles.map((autor, idx) => (
@@ -1378,13 +1349,13 @@ export const ClinicalSupervisionView: React.FC = () => {
                   <button
                     type="button"
                     onClick={limpiarFiltrosGeneral}
-                    className="text-xs text-[#A4453A] hover:underline flex items-center gap-1 font-bold cursor-pointer"
+                    className="text-xs text-[var(--color-alert-text)] hover:underline flex items-center gap-1 font-bold cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Limpiar Filtros</span>
                   </button>
                 )}
-                <span className="font-mono text-[11px] text-[#7A745F]">
+                <span className="font-sans text-[11px] text-[var(--color-text-sec)]">
                   Total {historialGeneralFiltrado.length} nota(s) encontrada(s)
                 </span>
               </div>
@@ -1406,12 +1377,12 @@ export const ClinicalSupervisionView: React.FC = () => {
                     className={`admin-card p-4 transition-all flex flex-col justify-between space-y-3 ${
                       datosIncidente
                         ? 'border-[#F5C2BC] bg-[#FFF8F7] shadow-xs'
-                        : 'hover:border-[#C68A3D]'
+                        : 'hover:border-[var(--color-accent)]'
                     }`}
                   >
                     <div>
                       {/* Cabecera de la tarjeta con Paciente */}
-                      <div className="flex items-center justify-between gap-2 border-b border-[#DEDBD1]/60 pb-2.5">
+                      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)]/60 pb-2.5">
                         <div className="flex items-center gap-2.5 min-w-0">
                           {item.residenteObj && (
                             <img
@@ -1421,31 +1392,31 @@ export const ClinicalSupervisionView: React.FC = () => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = DEFAULT_AVATAR;
                               }}
-                              className="w-10 h-10 rounded-xl object-cover border border-[#DEDBD1] shrink-0"
+                              className="w-10 h-10 rounded-xl object-cover border border-[var(--color-border)] shrink-0"
                             />
                           )}
                           <div className="min-w-0">
-                            <h4 className="font-serif font-bold text-xs text-[#075158] truncate">
+                            <h4 className="font-serif font-bold text-xs text-[var(--color-primary-dark)] truncate">
                               {item.nombreResidente}
                             </h4>
-                            <span className="text-[11px] text-[#7A745F] font-mono">
+                            <span className="text-[11px] text-[var(--color-text-sec)] font-sans">
                               Hab. {item.habitacion || '—'}
                             </span>
                           </div>
                         </div>
 
                         {esRegistroAdmision ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#075158] text-[#DCB87F] shrink-0">
-                            ⭐ Admisión
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-primary-dark)] text-white shrink-0">
+                            Admisión
                           </span>
                         ) : esCambioEstado ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">
-                            🔄 Cambio
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] shrink-0">
+                            Cambio
                           </span>
                         ) : datosIncidente ? (
                           <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs shrink-0">
-                              <ShieldAlert className="w-3 h-3 text-[#A4453A] shrink-0" />
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs shrink-0">
+                              <ShieldAlert className="w-3 h-3 text-[var(--color-alert-text)] shrink-0" />
                               <span>Incidente: {datosIncidente.tipo}</span>
                             </span>
                             <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border shrink-0 ${obtenerClasesSeveridad(datosIncidente.severidad)}`}>
@@ -1453,23 +1424,23 @@ export const ClinicalSupervisionView: React.FC = () => {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1] shrink-0">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[var(--color-primary)] border border-[var(--color-border)] shrink-0">
                             {item.categoria || 'Rutina'}
                           </span>
                         )}
                       </div>
 
                       {/* Contenido */}
-                      <p className="text-xs text-[#292A24] font-serif leading-relaxed pt-1 whitespace-pre-line line-clamp-4">
+                      <p className="text-xs text-[var(--color-text-main)] font-serif leading-relaxed pt-1 whitespace-pre-line line-clamp-4">
                         {item.contenido}
                       </p>
                     </div>
 
                     {/* Pie de tarjeta: Autor, Fecha y Botón Ir a Bitácora */}
-                    <div className="pt-2 border-t border-[#DEDBD1]/60 flex items-center justify-between text-[11px] text-[#7A745F]">
+                    <div className="pt-2 border-t border-[var(--color-border)]/60 flex items-center justify-between text-[11px] text-[var(--color-text-sec)]">
                       <div>
-                        <div>Por: <strong className="text-[#075158]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong></div>
-                        <div className="font-mono text-[10px]">{item.fecha} {item.hora}</div>
+                        <div>Por: <strong className="text-[var(--color-primary-dark)]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong></div>
+                        <div className="font-sans text-[10px]">{item.fecha} {item.hora}</div>
                       </div>
 
                       {item.residenteObj && (
@@ -1479,7 +1450,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                             setSelectedId(item.idResidente);
                             setSubTab('llenar');
                           }}
-                          className="px-2.5 py-1 bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#075158] rounded-lg text-xs font-bold transition-colors cursor-pointer border border-[#DEDBD1]"
+                          className="px-2.5 py-1 bg-[var(--color-page-bg)] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] rounded-lg text-xs font-bold transition-colors cursor-pointer border border-[var(--color-border)]"
                         >
                           Ir a Bitácora
                         </button>
@@ -1506,10 +1477,10 @@ export const ClinicalSupervisionView: React.FC = () => {
                     className={`rounded-2xl border p-4 transition-all shadow-2xs space-y-2 ${
                       datosIncidente
                         ? 'bg-[#FFF8F7] border-[#F5C2BC]'
-                        : 'bg-white border-[#DEDBD1] hover:border-[#C68A3D]'
+                        : 'bg-white border-[var(--color-border)] hover:border-[var(--color-accent)]'
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DEDBD1]/60 pb-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--color-border)]/60 pb-2">
                       <div className="flex items-center gap-3">
                         {item.residenteObj && (
                           <img
@@ -1519,37 +1490,37 @@ export const ClinicalSupervisionView: React.FC = () => {
                               e.currentTarget.onerror = null;
                               e.currentTarget.src = DEFAULT_AVATAR;
                             }}
-                            className="w-9 h-9 rounded-xl object-cover border border-[#DEDBD1] shrink-0"
+                            className="w-9 h-9 rounded-xl object-cover border border-[var(--color-border)] shrink-0"
                           />
                         )}
                         <div>
                           <div className="flex items-center gap-2">
-                            <h4 className="font-serif font-bold text-sm text-[#075158]">
+                            <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                               {item.nombreResidente}
                             </h4>
-                            <span className="text-xs text-[#5C6058]">
+                            <span className="text-xs text-[var(--color-text-sec)]">
                               (Hab. {item.habitacion || '—'})
                             </span>
                           </div>
-                          <span className="text-[11px] text-[#7A745F]">
-                            Por: <strong className="text-[#075158]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
+                          <span className="text-[11px] text-[var(--color-text-sec)]">
+                            Por: <strong className="text-[var(--color-primary-dark)]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
                           </span>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2">
                         {esRegistroAdmision ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#075158] text-[#DCB87F]">
-                            ⭐ Admisión
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-primary-dark)] text-white">
+                            Admisión
                           </span>
                         ) : esCambioEstado ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                            🔄 Cambio Estado
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
+                            Cambio Estado
                           </span>
                         ) : datosIncidente ? (
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
-                              <ShieldAlert className="w-3 h-3 text-[#A4453A] shrink-0" />
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
+                              <ShieldAlert className="w-3 h-3 text-[var(--color-alert-text)] shrink-0" />
                               <span>Incidente: {datosIncidente.tipo}</span>
                             </span>
                             <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${obtenerClasesSeveridad(datosIncidente.severidad)}`}>
@@ -1557,13 +1528,13 @@ export const ClinicalSupervisionView: React.FC = () => {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591]">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[var(--color-primary)]">
                             {item.categoria || 'Rutina'}
                           </span>
                         )}
 
-                        <span className="text-xs font-mono text-[#7A745F] flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[#068591]" />
+                        <span className="text-xs font-sans text-[var(--color-text-sec)] flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-[var(--color-primary)]" />
                           <span>{item.fecha} {item.hora}</span>
                         </span>
 
@@ -1574,7 +1545,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                               setSelectedId(item.idResidente);
                               setSubTab('llenar');
                             }}
-                            className="px-2.5 py-1 bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#075158] rounded-lg text-xs font-bold transition-colors cursor-pointer border border-[#DEDBD1]"
+                            className="px-2.5 py-1 bg-[var(--color-page-bg)] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] rounded-lg text-xs font-bold transition-colors cursor-pointer border border-[var(--color-border)]"
                             title="Ir a la bitácora de este paciente"
                           >
                             Ir a Bitácora
@@ -1583,7 +1554,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                       </div>
                     </div>
 
-                    <p className="text-xs text-[#292A24] font-serif leading-relaxed whitespace-pre-line pl-1">
+                    <p className="text-xs text-[var(--color-text-main)] font-serif leading-relaxed whitespace-pre-line pl-1">
                       {item.contenido}
                     </p>
                   </div>
@@ -1596,11 +1567,11 @@ export const ClinicalSupervisionView: React.FC = () => {
           {/* VISUALIZACIÓN 3: MODO TABLA COMPLETA */}
           {/* ============================================================= */}
           {viewModeGeneral === 'table' && (
-            <div className="bg-white rounded-2xl border border-[#DEDBD1] shadow-xs overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[var(--color-border)] shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-[#075158] text-white border-b border-[#068591]">
+                    <tr className="bg-[var(--color-primary-dark)] text-white border-b border-[var(--color-primary)]">
                       <th className="py-3 px-3 font-semibold uppercase tracking-wider text-[11px] whitespace-nowrap">
                         Fecha & Hora
                       </th>
@@ -1624,21 +1595,21 @@ export const ClinicalSupervisionView: React.FC = () => {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DEDBD1]/60">
+                  <tbody className="divide-y divide-[var(--color-border)]/60">
                     {historialGeneralPaginado.map((item, idx) => {
                       const esRegistroAdmision = item.contenido.includes('[REGISTRO DEL RESIDENTE]');
                       const esCambioEstado = item.contenido.includes('[CAMBIO DE ESTADO]');
                       const datosIncidente = extraerDatosIncidente(item);
                       return (
-                        <tr key={item.id || idx} className="hover:bg-[#F7F7F8]/70 transition-colors">
+                        <tr key={item.id || idx} className="hover:bg-[var(--color-page-bg)]/70 transition-colors">
                           {/* Fecha & Hora */}
-                          <td className="py-3 px-3 font-mono text-[#5C6058] whitespace-nowrap">
+                          <td className="py-3 px-3 font-sans text-[var(--color-text-sec)] whitespace-nowrap">
                             <div>{item.fecha}</div>
-                            <div className="text-[10px] text-[#7A745F]">{item.hora}</div>
+                            <div className="text-[10px] text-[var(--color-text-sec)]">{item.hora}</div>
                           </td>
 
                           {/* Paciente */}
-                          <td className="py-3 px-3 font-semibold text-[#075158] whitespace-nowrap">
+                          <td className="py-3 px-3 font-semibold text-[var(--color-primary-dark)] whitespace-nowrap">
                             <div className="flex items-center gap-2">
                               {item.residenteObj && (
                                 <img
@@ -1648,7 +1619,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src = DEFAULT_AVATAR;
                                   }}
-                                  className="w-7 h-7 rounded-lg object-cover border border-[#DEDBD1] shrink-0"
+                                  className="w-7 h-7 rounded-lg object-cover border border-[var(--color-border)] shrink-0"
                                 />
                               )}
                               <span>{item.nombreResidente}</span>
@@ -1656,24 +1627,24 @@ export const ClinicalSupervisionView: React.FC = () => {
                           </td>
 
                           {/* Habitación */}
-                          <td className="py-3 px-3 font-mono text-[#7A745F] whitespace-nowrap">
+                          <td className="py-3 px-3 font-sans text-[var(--color-text-sec)] whitespace-nowrap">
                             Hab. {item.habitacion || '—'}
                           </td>
 
                           {/* Categoría */}
                           <td className="py-3 px-3 whitespace-nowrap">
                             {esRegistroAdmision ? (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#075158] text-[#DCB87F]">
-                                ⭐ Admisión
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-primary-dark)] text-white">
+                                Admisión
                               </span>
                             ) : esCambioEstado ? (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                                🔄 Cambio
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
+                                Cambio
                               </span>
                             ) : datosIncidente ? (
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
-                                  <ShieldAlert className="w-3 h-3 text-[#A4453A] shrink-0" />
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
+                                  <ShieldAlert className="w-3 h-3 text-[var(--color-alert-text)] shrink-0" />
                                   <span>Incidente: {datosIncidente.tipo}</span>
                                 </span>
                                 <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${obtenerClasesSeveridad(datosIncidente.severidad)}`}>
@@ -1681,19 +1652,19 @@ export const ClinicalSupervisionView: React.FC = () => {
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[var(--color-primary)] border border-[var(--color-border)]">
                                 {item.categoria || 'Rutina'}
                               </span>
                             )}
                           </td>
 
                           {/* Talento Humano */}
-                          <td className="py-3 px-3 font-bold text-[#075158] whitespace-nowrap">
+                          <td className="py-3 px-3 font-bold text-[var(--color-primary-dark)] whitespace-nowrap">
                             {item.nombreUsuario || item.nombreEmpleado || 'Administrador'}
                           </td>
 
                           {/* Observación */}
-                          <td className="py-3 px-4 text-[#292A24] font-serif leading-relaxed max-w-[340px]">
+                          <td className="py-3 px-4 text-[var(--color-text-main)] font-serif leading-relaxed max-w-[340px]">
                             {item.contenido}
                           </td>
 
@@ -1706,7 +1677,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                                   setSelectedId(item.idResidente);
                                   setSubTab('llenar');
                                 }}
-                                className="px-2.5 py-1 bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#075158] rounded-lg text-xs font-bold transition-colors cursor-pointer border border-[#DEDBD1]"
+                                className="px-2.5 py-1 bg-[var(--color-page-bg)] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] rounded-lg text-xs font-bold transition-colors cursor-pointer border border-[var(--color-border)]"
                               >
                                 Ver
                               </button>
@@ -1722,12 +1693,12 @@ export const ClinicalSupervisionView: React.FC = () => {
           )}
 
           {historialGeneralFiltrado.length === 0 && (
-            <div className="p-12 text-center bg-white rounded-3xl border border-[#DEDBD1] space-y-2">
-              <BookOpen className="w-10 h-10 text-[#7A745F] mx-auto" />
-              <h4 className="font-serif font-bold text-base text-[#075158]">
+            <div className="p-12 text-center bg-white rounded-2xl border border-[var(--color-border)] space-y-2">
+              <BookOpen className="w-10 h-10 text-[var(--color-text-sec)] mx-auto" />
+              <h4 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
                 No se encontraron notas en el historial
               </h4>
-              <p className="text-xs text-[#7A745F]">
+              <p className="text-xs text-[var(--color-text-sec)]">
                 Intente ajustar el rango de fechas, la categoría o el colaborador seleccionado.
               </p>
             </div>
@@ -1741,7 +1712,7 @@ export const ClinicalSupervisionView: React.FC = () => {
             itemsPorPagina={itemsPorPaginaGeneral}
             itemLabel="notas de bitácora"
             onCambiarPagina={setPaginaGeneral}
-            className="rounded-2xl border border-[#DEDBD1]"
+            className="rounded-2xl border border-[var(--color-border)]"
           />
         </div>
       )}
@@ -1752,17 +1723,17 @@ export const ClinicalSupervisionView: React.FC = () => {
       {subTab === 'incidentes' && (
         <div className="space-y-5 animate-in fade-in duration-200">
           {/* BARRA SUPERIOR DE ACCIONES Y CONTADORES */}
-          <div className="bg-white rounded-2xl border border-[#DEDBD1] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+          <div className="bg-white rounded-2xl border border-[var(--color-border)] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="flex items-center gap-2">
-                <div className="w-10 h-10 rounded-xl bg-[#FBE8E6] text-[#A4453A] border border-[#A4453A]/30 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30 flex items-center justify-center shrink-0">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-serif font-bold text-base text-[#075158]">
+                  <h3 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
                     Supervisión de Incidentes & Eventos Adversos
                   </h3>
-                  <p className="text-xs text-[#7A745F]">
+                  <p className="text-xs text-[var(--color-text-sec)]">
                     Monitoreo en tiempo real, trazabilidad y activación de protocolos en {activeSede.nombre}
                   </p>
                 </div>
@@ -1770,16 +1741,16 @@ export const ClinicalSupervisionView: React.FC = () => {
 
               {/* Badges de estados */}
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#F7F7F8] border border-[#DEDBD1] text-[#292A24]">
+                <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-[var(--color-page-bg)] border border-[var(--color-border)] text-[var(--color-text-main)]">
                   Total: {sedeIncidentes.length}
                 </span>
-                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FBE8E6] border border-[#A4453A]/30 text-[#A4453A]">
+                <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)]/30 text-[var(--color-alert-text)]">
                   Abiertos: {sedeIncidentes.filter((i) => i.estado === 'Abierto').length}
                 </span>
-                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEF7EE] border border-[#DCB87F]/40 text-[#9A5B12]">
+                <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] border border-[var(--color-accent)]/40 text-[var(--color-pending-text)]">
                   En Seguimiento: {sedeIncidentes.filter((i) => i.estado === 'En Seguimiento').length}
                 </span>
-                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#DFF3E7] border border-[#1E7A4C]/30 text-[#1E7A4C]">
+                <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-[var(--color-success-bg)] border border-[var(--color-success-text)]/30 text-[var(--color-success-text)]">
                   Cerrados: {sedeIncidentes.filter((i) => i.estado === 'Cerrado').length}
                 </span>
               </div>
@@ -1789,7 +1760,7 @@ export const ClinicalSupervisionView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsRegisterIncidentOpen(true)}
-              className="px-4 py-2.5 bg-[#A4453A] hover:bg-[#8B3A31] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              className="px-4 py-2.5 bg-[var(--color-alert-text)] hover:bg-[#8B3A31] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Reportar Incidente</span>
@@ -1797,23 +1768,23 @@ export const ClinicalSupervisionView: React.FC = () => {
           </div>
 
           {/* FILTROS DE INCIDENTES */}
-          <div className="bg-white rounded-2xl border border-[#DEDBD1] p-3.5 shadow-2xs space-y-3">
+          <div className="bg-white rounded-2xl border border-[var(--color-border)] p-3.5 shadow-2xs space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
               {/* Buscador */}
               <div className="lg:col-span-5 relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A745F]" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)]" />
                 <input
                   type="text"
                   placeholder="Buscar por paciente, habitación, descripción o quién reportó..."
                   value={searchIncidente}
                   onChange={(e) => setSearchIncidente(e.target.value)}
-                  className="w-full pl-8 pr-7 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                  className="w-full pl-8 pr-7 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                 />
                 {searchIncidente && (
                   <button
                     type="button"
                     onClick={() => setSearchIncidente('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5 cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)] hover:text-[var(--color-text-sec)] p-0.5 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1825,7 +1796,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                 <select
                   value={filtroSeveridadIncidente}
                   onChange={(e) => setFiltroSeveridadIncidente(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                 >
                   <option value="TODAS">Todas las Severidades</option>
                   <option value="Crítica">Crítica (Rojo intenso)</option>
@@ -1840,7 +1811,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                 <select
                   value={filtroEstadoIncidente}
                   onChange={(e) => setFiltroEstadoIncidente(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                 >
                   <option value="TODOS">Todos los Estados</option>
                   <option value="Abierto">Abiertos</option>
@@ -1856,12 +1827,12 @@ export const ClinicalSupervisionView: React.FC = () => {
                     type="button"
                     onClick={limpiarFiltrosIncidentes}
                     title="Limpiar filtros"
-                    className="p-2 rounded-xl border border-[#DEDBD1] hover:bg-[#F7F7F8] text-[#A4453A] text-xs font-bold transition-colors cursor-pointer flex items-center justify-center w-full"
+                    className="p-2 rounded-xl border border-[var(--color-border)] hover:bg-[var(--color-page-bg)] text-[var(--color-alert-text)] text-xs font-bold transition-colors cursor-pointer flex items-center justify-center w-full"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
                 ) : (
-                  <span className="text-[11px] font-mono text-[#7A745F] text-center w-full">
+                  <span className="text-[11px] font-sans text-[var(--color-text-sec)] text-center w-full">
                     {incidentesFiltrados.length} reg.
                   </span>
                 )}
@@ -1876,41 +1847,41 @@ export const ClinicalSupervisionView: React.FC = () => {
               return (
                 <div
                   key={inc.id}
-                  className="bg-white rounded-2xl border border-[#DEDBD1] p-5 space-y-4 hover:border-[#C68A3D] transition-all shadow-xs"
+                  className="bg-white rounded-2xl border border-[var(--color-border)] p-5 space-y-4 hover:border-[var(--color-accent)] transition-all shadow-xs"
                 >
                   {/* Fila Superior */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DEDBD1] pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--color-border)] pb-3">
                     <div className="flex items-center gap-3">
                       <div
                         className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
                           inc.severidad === 'Crítica' || inc.severidad === 'Alta'
-                            ? 'bg-[#FBE8E6] text-[#A4453A] border border-[#A4453A]/30'
+                            ? 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30'
                             : inc.severidad === 'Media'
-                            ? 'bg-[#FEF7EE] text-[#9A5B12] border border-[#DCB87F]/40'
-                            : 'bg-[#DFF3E7] text-[#1E7A4C] border border-[#1E7A4C]/30'
+                            ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-accent)]/40'
+                            : 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30'
                         }`}
                       >
                         <ShieldAlert className="w-5 h-5" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="font-serif font-bold text-base text-[#075158]">
+                          <h4 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
                             {inc.nombreResidente}
                           </h4>
-                          <span className="text-xs text-[#5C6058]">
+                          <span className="text-xs text-[var(--color-text-sec)]">
                             (Habitación {inc.habitacion})
                           </span>
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#F7F7F8] text-[#292A24] border border-[#DEDBD1]">
+                          <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-md bg-[var(--color-page-bg)] text-[var(--color-text-main)] border border-[var(--color-border)]">
                             Tipo: {inc.tipo}
                           </span>
                         </div>
-                        <div className="text-xs text-[#7A745F] flex items-center gap-2 mt-0.5">
+                        <div className="text-xs text-[var(--color-text-sec)] flex items-center gap-2 mt-0.5">
                           <span>
-                            Reportado por: <strong className="text-[#075158]">{inc.reportadoPor}</strong>
+                            Reportado por: <strong className="text-[var(--color-primary-dark)]">{inc.reportadoPor}</strong>
                           </span>
                           <span>•</span>
-                          <span className="flex items-center gap-1 font-mono">
-                            <Clock className="w-3 h-3 text-[#C68A3D]" />
+                          <span className="flex items-center gap-1 font-sans">
+                            <Clock className="w-3 h-3 text-[var(--color-accent)]" />
                             {inc.fechaHora}
                           </span>
                         </div>
@@ -1922,12 +1893,12 @@ export const ClinicalSupervisionView: React.FC = () => {
                       <span
                         className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${
                           inc.severidad === 'Crítica'
-                            ? 'bg-[#A4453A] text-white border-[#A4453A]'
+                            ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]'
                             : inc.severidad === 'Alta'
-                            ? 'bg-[#FBE8E6] text-[#A4453A] border-[#A4453A]/40'
+                            ? 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border-[var(--color-alert-text)]/40'
                             : inc.severidad === 'Media'
-                            ? 'bg-[#FEF7EE] text-[#9A5B12] border-[#DCB87F]/60'
-                            : 'bg-[#DFF3E7] text-[#1E7A4C] border-[#1E7A4C]/40'
+                            ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-accent)]/60'
+                            : 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-text)]/40'
                         }`}
                       >
                         Severidad {inc.severidad}
@@ -1944,10 +1915,10 @@ export const ClinicalSupervisionView: React.FC = () => {
                         }
                         className={`text-xs font-bold px-3 py-1 rounded-full border cursor-pointer focus:outline-none ${
                           inc.estado === 'Cerrado'
-                            ? 'bg-[#DFF3E7] text-[#1E7A4C] border-[#1E7A4C]/30'
+                            ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-text)]/30'
                             : inc.estado === 'En Seguimiento'
-                            ? 'bg-[#FEF7EE] text-[#9A5B12] border-[#DCB87F]/40'
-                            : 'bg-[#FBE8E6] text-[#A4453A] border-[#A4453A]/30'
+                            ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-accent)]/40'
+                            : 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border-[var(--color-alert-text)]/30'
                         }`}
                       >
                         <option value="Abierto">Abierto</option>
@@ -1960,36 +1931,36 @@ export const ClinicalSupervisionView: React.FC = () => {
                   {/* Cuerpo: Descripción y Acciones */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     <div className="space-y-1">
-                      <span className="font-mono text-[#7A745F] uppercase font-bold text-[10px] block">
+                      <span className="font-sans text-[var(--color-text-sec)] uppercase font-bold text-[10px] block">
                         Descripción del Evento:
                       </span>
-                      <p className="font-medium bg-[#F7F7F8] p-3 rounded-xl border border-[#DEDBD1] text-[#292A24] min-h-[58px]">
+                      <p className="font-medium bg-[var(--color-page-bg)] p-3 rounded-xl border border-[var(--color-border)] text-[var(--color-text-main)] min-h-[58px]">
                         {inc.descripcion}
                       </p>
                     </div>
 
                     <div className="space-y-1">
-                      <span className="font-mono text-[#7A745F] uppercase font-bold text-[10px] block">
+                      <span className="font-sans text-[var(--color-text-sec)] uppercase font-bold text-[10px] block">
                         Acciones Tomadas / Protocolo Activado:
                       </span>
-                      <p className="font-medium bg-[#E8F1EC] p-3 rounded-xl border border-[#1E7A4C]/20 text-[#075158] min-h-[58px]">
+                      <p className="font-medium bg-[#E8F1EC] p-3 rounded-xl border border-[var(--color-success-text)]/20 text-[var(--color-primary-dark)] min-h-[58px]">
                         {inc.accionesTomadas}
                       </p>
                     </div>
                   </div>
 
                   {/* Pie de la tarjeta */}
-                  <div className="pt-2 border-t border-[#DEDBD1]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div className="pt-2 border-t border-[var(--color-border)]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2">
-                      <HeartHandshake className="w-4 h-4 text-[#C68A3D]" />
-                      <span className="text-[#5C6058]">Notificación a Acudiente:</span>
+                      <HeartHandshake className="w-4 h-4 text-[var(--color-accent)]" />
+                      <span className="text-[var(--color-text-sec)]">Notificación a Acudiente:</span>
                       {inc.notificadoFamiliar ? (
-                        <span className="text-[#1E7A4C] font-bold flex items-center gap-1">
+                        <span className="text-[var(--color-success-text)] font-bold flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Notificado oportunamente
                         </span>
                       ) : (
-                        <span className="text-[#7A745F] italic">No requerida / Pendiente</span>
+                        <span className="text-[var(--color-text-sec)] italic">No requerida / Pendiente</span>
                       )}
                     </div>
 
@@ -2001,11 +1972,11 @@ export const ClinicalSupervisionView: React.FC = () => {
                           setSelectedId(resAsociado.id);
                           setSubTab('llenar');
                         }}
-                        className="px-3 py-1.5 bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#075158] rounded-xl text-xs font-bold transition-colors cursor-pointer border border-[#DEDBD1] flex items-center gap-1.5 self-end sm:self-auto"
+                        className="px-3 py-1.5 bg-[var(--color-page-bg)] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] rounded-xl text-xs font-bold transition-colors cursor-pointer border border-[var(--color-border)] flex items-center gap-1.5 self-end sm:self-auto"
                       >
-                        <BookOpen className="w-3.5 h-3.5 text-[#C68A3D]" />
+                        <BookOpen className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                         <span>Ver Bitácora del Residente</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#7A745F]" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[var(--color-text-sec)]" />
                       </button>
                     )}
                   </div>
@@ -2015,12 +1986,12 @@ export const ClinicalSupervisionView: React.FC = () => {
 
             {/* Estado Vacío */}
             {incidentesFiltrados.length === 0 && (
-              <div className="p-12 text-center bg-white rounded-3xl border border-[#DEDBD1] space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-[#1E7A4C] mx-auto" />
-                <h4 className="font-serif font-bold text-base text-[#075158]">
+              <div className="p-12 text-center bg-white rounded-2xl border border-[var(--color-border)] space-y-3">
+                <CheckCircle2 className="w-12 h-12 text-[var(--color-success-text)] mx-auto" />
+                <h4 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
                   No se encontraron incidentes registrados
                 </h4>
-                <p className="text-xs text-[#7A745F] max-w-md mx-auto">
+                <p className="text-xs text-[var(--color-text-sec)] max-w-md mx-auto">
                   {hayFiltrosActivosIncidentes
                     ? 'No hay registros que coincidan con los filtros aplicados. Intente restablecer los filtros de búsqueda.'
                     : 'No se registran eventos adversos ni incidentes clínicos activos en esta sede.'}
@@ -2030,7 +2001,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                     <button
                       type="button"
                       onClick={limpiarFiltrosIncidentes}
-                      className="px-4 py-2 bg-[#F7F7F8] text-[#075158] rounded-xl text-xs font-bold border border-[#DEDBD1] hover:bg-[#EAE7DC] transition-colors cursor-pointer"
+                      className="px-4 py-2 bg-[var(--color-page-bg)] text-[var(--color-primary-dark)] rounded-xl text-xs font-bold border border-[var(--color-border)] hover:bg-[#EAE7DC] transition-colors cursor-pointer"
                     >
                       Limpiar Filtros
                     </button>
@@ -2038,7 +2009,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsRegisterIncidentOpen(true)}
-                    className="px-4 py-2 bg-[#A4453A] text-white rounded-xl text-xs font-bold hover:bg-[#8B3A31] transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
+                    className="px-4 py-2 bg-[var(--color-alert-text)] text-white rounded-xl text-xs font-bold hover:bg-[#8B3A31] transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Reportar Incidente</span>
@@ -2057,7 +2028,7 @@ export const ClinicalSupervisionView: React.FC = () => {
               itemsPorPagina={itemsPorPaginaIncidentes}
               itemLabel="incidentes registrados"
               onCambiarPagina={setPaginaIncidentes}
-              className="rounded-2xl border border-[#DEDBD1]"
+              className="rounded-2xl border border-[var(--color-border)]"
             />
           )}
         </div>

@@ -9,7 +9,7 @@
   --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-mono: var(--font-body);
 
   /* Paleta de marca oficial */
   --color-primary: #068591;
@@ -64,7 +64,7 @@
   --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: var(--font-heading);
   --font-sans: var(--font-body);
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-mono: var(--font-body);
 
   --color-primary: #068591;
   --color-primary-dark: #075158;

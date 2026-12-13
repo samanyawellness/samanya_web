@@ -1,3 +1,4 @@
+import { usePersistedViewState } from '../../hooks/usePersistedViewState';
 import React, { useState, useMemo } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import {
@@ -11,6 +12,7 @@ import {
   CalendarPlus,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Filter,
   Search,
   X,
@@ -43,10 +45,10 @@ export const ShiftsView: React.FC = () => {
   } = useAdmin();
 
   // Modo de visualización principal: 'calendario' o 'cuadrantes'
-  const [modoVista, setModoVista] = useState<'calendario' | 'cuadrantes'>('calendario');
+  const [modoVista, setModoVista] = usePersistedViewState<'calendario' | 'cuadrantes'>('turnos.modoVista', 'calendario');
 
   // Sub-vista dentro del Calendario: 'mes' | 'dia' | 'agenda'
-  const [subVistaCalendario, setSubVistaCalendario] = useState<'mes' | 'dia' | 'agenda'>('mes');
+  const [subVistaCalendario, setSubVistaCalendario] = usePersistedViewState<'mes' | 'dia' | 'agenda'>('turnos.subVistaCalendario', 'mes');
 
   // Fecha seleccionada para la sub-vista Día
   const [fechaDiaVista, setFechaDiaVista] = useState<string>(() => {
@@ -62,13 +64,13 @@ export const ShiftsView: React.FC = () => {
 
   // Control del mes en el calendario
   const hoy = new Date();
-  const [currentYear, setCurrentYear] = useState<number>(hoy.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState<number>(hoy.getMonth()); // 0-11
+  const [currentYear, setCurrentYear] = usePersistedViewState<number>('turnos.currentYear', hoy.getFullYear());
+  const [currentMonth, setCurrentMonth] = usePersistedViewState<number>('turnos.currentMonth', hoy.getMonth());
 
   // Filtros del calendario
-  const [filtroTipoTurno, setFiltroTipoTurno] = useState<string>('TODOS');
-  const [filtroTrabajadorId, setFiltroTrabajadorId] = useState<number>(0);
-  const [filtroCobertura, setFiltroCobertura] = useState<string>('TODOS');
+  const [filtroTipoTurno, setFiltroTipoTurno] = usePersistedViewState<string>('turnos.filtroTipoTurno', 'TODOS');
+  const [filtroTrabajadorId, setFiltroTrabajadorId] = usePersistedViewState<number>('turnos.filtroTrabajadorId', 0);
+  const [filtroFechaTurnos, setFiltroFechaTurnos] = usePersistedViewState<string>('turnos.filtroFechaTurnos', '');
 
   // Inspección de un día específico
   const [diaSeleccionadoStr, setDiaSeleccionadoStr] = useState<string | null>(null);
@@ -85,20 +87,39 @@ export const ShiftsView: React.FC = () => {
   // Turnos filtrados
   const turnosFiltrados = useMemo(() => {
     return sedeTurnos.filter((t) => {
+      const matchFecha = !filtroFechaTurnos || t.fecha === filtroFechaTurnos;
       const matchTipo = filtroTipoTurno === 'TODOS' || t.tipo === filtroTipoTurno;
       const matchTrabajador =
         filtroTrabajadorId === 0 ||
         t.trabajadoresAsignados.some((w) => w.idTrabajador === filtroTrabajadorId);
-      const personalCount = t.trabajadoresAsignados.length;
-      const cumple = personalCount >= t.coberturaMinimaRequerida;
-      const matchCobertura =
-        filtroCobertura === 'TODOS' ||
-        (filtroCobertura === 'COMPLETA' && cumple) ||
-        (filtroCobertura === 'ALERTA' && !cumple);
 
-      return matchTipo && matchTrabajador && matchCobertura;
+      return matchFecha && matchTipo && matchTrabajador;
     });
-  }, [sedeTurnos, filtroTipoTurno, filtroTrabajadorId, filtroCobertura]);
+  }, [sedeTurnos, filtroFechaTurnos, filtroTipoTurno, filtroTrabajadorId]);
+
+  const formatFechaFiltroLabel = (dateStr: string) => {
+    if (!dateStr) return 'Todas las fechas';
+    const [y, m, d] = dateStr.split('-').map(Number);
+    if (!y || !m || !d) return dateStr;
+    const dateObj = new Date(y, m - 1, d);
+    const hoyDate = new Date();
+    const toYMD = (dt: Date) =>
+      `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    const ayerDate = new Date(hoyDate);
+    ayerDate.setDate(hoyDate.getDate() - 1);
+    const mananaDate = new Date(hoyDate);
+    mananaDate.setDate(hoyDate.getDate() + 1);
+
+    let prefix = '';
+    if (dateStr === toYMD(hoyDate)) prefix = 'Hoy · ';
+    else if (dateStr === toYMD(ayerDate)) prefix = 'Ayer · ';
+    else if (dateStr === toYMD(mananaDate)) prefix = 'Mañana · ';
+
+    const dayName = dateObj.toLocaleDateString('es-CO', { weekday: 'long' });
+    const monthName = dateObj.toLocaleDateString('es-CO', { month: 'long' });
+    const capDay = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+    return `${prefix}${capDay}, ${d} de ${monthName}`;
+  };
 
   // Mapa de turnos por fecha YYYY-MM-DD
   const turnosPorFecha = useMemo(() => {
@@ -302,95 +323,79 @@ export const ShiftsView: React.FC = () => {
   const getBadgeStyle = (tipo: TurnoAsignado['tipo']) => {
     switch (tipo) {
       case 'Mañana':
-        return 'bg-amber-100 text-amber-900 border-amber-300';
+        return 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-pending-border)]';
       case 'Tarde':
-        return 'bg-sky-100 text-sky-900 border-sky-300';
+        return 'bg-[var(--color-special-bg)] text-[var(--color-special-text)] border-[var(--color-primary)]/30';
       case 'Noche':
-        return 'bg-purple-100 text-purple-900 border-purple-300';
+        return 'bg-[var(--color-special-bg)] text-[var(--color-primary-dark)] border-[var(--color-primary)]/30';
       case '24 Horas':
-        return 'bg-rose-100 text-rose-900 border-rose-300';
+        return 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border-[var(--color-alert-text)]/30';
       default:
-        return 'bg-emerald-100 text-emerald-900 border-emerald-300';
+        return 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-text)]/30';
     }
   };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Header Principal con Controles y Acciones */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-[#DEDBD1] shadow-xs">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono uppercase font-bold text-[#C68A3D] tracking-wider">
-              Recursos Asistenciales & Cuadrantes
-            </span>
-          </div>
-          <h2 className="font-serif text-2xl font-bold text-[#075158] mt-0.5">
-            Turnos & Control de Cobertura
-          </h2>
-          <p className="text-xs text-[#5C6058] mt-1 flex items-center gap-1.5">
-            <Building className="w-3.5 h-3.5 text-[#C68A3D]" />
-            <span>Sede actual: <strong>{activeSede.nombre}</strong> ({activeSede.ciudad})</span>
-          </p>
-        </div>
+      {/* Header Principal */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h2 className="font-serif text-2xl font-bold text-[var(--color-text-main)]">
+          Turnos
+        </h2>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Selector de Vista: Calendario vs Cuadrantes */}
-          <div className="flex items-center bg-[#F7F7F8] p-1 rounded-2xl border border-[#DEDBD1]">
-            <button
-              type="button"
-              onClick={() => setModoVista('calendario')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                modoVista === 'calendario'
-                  ? 'bg-[#068591] text-white shadow-xs'
-                  : 'text-[#5C6058] hover:text-[#075158]'
-              }`}
-            >
-              <CalendarDays className="w-4 h-4" />
-              <span>Vista Calendario</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setModoVista('cuadrantes')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                modoVista === 'cuadrantes'
-                  ? 'bg-[#068591] text-white shadow-xs'
-                  : 'text-[#5C6058] hover:text-[#075158]'
-              }`}
-            >
-              <LayoutGrid className="w-4 h-4" />
-              <span>Vista Tarjetas ({sedeTurnos.length})</span>
-            </button>
-          </div>
-
-          {/* Botón Principal: Programar por Rango */}
-          <button
-            type="button"
-            onClick={() => {
-              setTurnoModalFechaInicial(undefined);
-              setIsProgramarTurnosOpen(true);
-            }}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-2xl text-xs shadow-xs transition-all cursor-pointer"
-          >
-            <CalendarPlus className="w-4 h-4" />
-            <span>Programar Turnos por Rango</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setTurnoModalFechaInicial(undefined);
+            setIsProgramarTurnosOpen(true);
+          }}
+          className="min-h-[44px] flex items-center gap-2 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <CalendarPlus className="w-4 h-4" />
+          <span>Programar Turnos</span>
+        </button>
       </div>
 
       {/* Barra de Filtros */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-[#DEDBD1]">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-[var(--color-border)]">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#075158]">
-            <Filter className="w-3.5 h-3.5 text-[#C68A3D]" />
-            <span>FILTROS:</span>
+          {/* 1. Filtro de Fecha (estilo móvil) */}
+          <div className="flex items-center gap-1.5">
+            <div className="relative min-w-[210px]">
+              <div className="w-full min-h-[40px] inline-flex items-center justify-between gap-2 text-xs font-bold text-[var(--color-text-main)] bg-[var(--color-page-bg)] hover:bg-white px-3.5 py-2 rounded-xl border border-[var(--color-border)] transition-all pointer-events-none">
+                <span className="truncate">{formatFechaFiltroLabel(filtroFechaTurnos)}</span>
+                <ChevronDown className="w-4 h-4 text-[var(--color-text-sec)] shrink-0" />
+              </div>
+              <input
+                type="date"
+                value={filtroFechaTurnos}
+                onChange={(e) => setFiltroFechaTurnos(e.target.value)}
+                onClick={(e) => {
+                  try {
+                    (e.target as any).showPicker?.();
+                  } catch {}
+                }}
+                aria-label="Seleccionar fecha de turnos"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+              />
+            </div>
+            {filtroFechaTurnos && (
+              <button
+                type="button"
+                onClick={() => setFiltroFechaTurnos('')}
+                title="Mostrar todas las fechas"
+                className="w-9 h-9 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
-          {/* Filtro por Tipo */}
+          {/* 2. Filtro por Tipo */}
           <select
             value={filtroTipoTurno}
             onChange={(e) => setFiltroTipoTurno(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
           >
             <option value="TODOS">Todos los Tipos de Turno</option>
             <option value="Mañana">Mañana (07:00 - 15:00)</option>
@@ -399,11 +404,11 @@ export const ShiftsView: React.FC = () => {
             <option value="24 Horas">24 Horas / Guardia</option>
           </select>
 
-          {/* Filtro por Colaborador */}
+          {/* 3. Filtro por Colaborador */}
           <select
             value={filtroTrabajadorId}
             onChange={(e) => setFiltroTrabajadorId(Number(e.target.value))}
-            className="px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none max-w-xs truncate"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] max-w-xs truncate"
           >
             <option value={0}>Todos los Colaboradores</option>
             {trabajadores
@@ -414,22 +419,91 @@ export const ShiftsView: React.FC = () => {
                 </option>
               ))}
           </select>
-
-          {/* Filtro por Cobertura */}
-          <select
-            value={filtroCobertura}
-            onChange={(e) => setFiltroCobertura(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
-          >
-            <option value="TODOS">Todas las Coberturas</option>
-            <option value="COMPLETA">✓ Cobertura Cumplida</option>
-            <option value="ALERTA">⚠️ Alerta Cobertura Deficitaria</option>
-          </select>
         </div>
 
-        <div className="text-xs text-[#5C6058] font-mono">
+        <div className="text-xs text-[var(--color-text-sec)] font-sans">
           Mostrando <strong>{turnosFiltrados.length}</strong> turno(s) programado(s)
         </div>
+      </div>
+
+      {/* Barra de Selectores de Vista justo arriba de lo que se muestra */}
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[var(--color-card-bg)] rounded-2xl border border-[var(--color-border)]">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Selector principal a la izquierda: Calendario / Tarjetas (sin íconos) */}
+          <div className="flex items-center bg-[#ECECEC] p-1 rounded-2xl border border-[var(--color-border)] gap-1">
+            <button
+              type="button"
+              onClick={() => setModoVista('calendario')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                modoVista === 'calendario'
+                  ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                  : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+              }`}
+            >
+              Calendario
+            </button>
+            <button
+              type="button"
+              onClick={() => setModoVista('cuadrantes')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                modoVista === 'cuadrantes'
+                  ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                  : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+              }`}
+            >
+              Tarjetas ({sedeTurnos.length})
+            </button>
+          </div>
+
+          {modoVista === 'calendario' && (
+            <div className="flex items-center bg-[#ECECEC] p-1 rounded-2xl border border-[var(--color-border)] gap-1">
+              <button
+                type="button"
+                onClick={() => setSubVistaCalendario('mes')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  subVistaCalendario === 'mes'
+                    ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                    : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+                }`}
+              >
+                Mes
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubVistaCalendario('dia')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  subVistaCalendario === 'dia'
+                    ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                    : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+                }`}
+              >
+                Día
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubVistaCalendario('agenda')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  subVistaCalendario === 'agenda'
+                    ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                    : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+                }`}
+              >
+                Agenda
+              </button>
+            </div>
+          )}
+        </div>
+
+        {modoVista === 'calendario' && subVistaCalendario === 'mes' && (
+          <button
+            type="button"
+            title="Ubica el ratón sobre un turno para ver los colaboradores asignados."
+            aria-label="Ayuda del calendario"
+            className="w-7 h-7 rounded-full bg-[var(--color-page-bg)] border border-[var(--color-border)] text-[var(--color-text-sec)] hover:text-[var(--color-primary)] flex items-center justify-center text-xs font-bold cursor-help"
+          >
+            ?
+          </button>
+        )}
       </div>
 
       {/* ============================================================== */}
@@ -437,75 +511,20 @@ export const ShiftsView: React.FC = () => {
       {/* ============================================================== */}
       {modoVista === 'calendario' && (
         <div className="space-y-4">
-          {/* Sub-barra de Vistas del Calendario */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white rounded-2xl border border-[#DEDBD1]">
-            <div className="flex items-center bg-[#F7F7F8] p-1 rounded-xl border border-[#DEDBD1] gap-1">
-              <button
-                type="button"
-                onClick={() => setSubVistaCalendario('mes')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  subVistaCalendario === 'mes'
-                    ? 'bg-[#068591] text-white shadow-xs'
-                    : 'text-[#5C6058] hover:text-[#075158]'
-                }`}
-              >
-                <CalendarDays className="w-3.5 h-3.5" />
-                <span>Mes</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSubVistaCalendario('dia')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  subVistaCalendario === 'dia'
-                    ? 'bg-[#068591] text-white shadow-xs'
-                    : 'text-[#5C6058] hover:text-[#075158]'
-                }`}
-              >
-                <CalendarIcon className="w-3.5 h-3.5" />
-                <span>Día</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSubVistaCalendario('agenda')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  subVistaCalendario === 'agenda'
-                    ? 'bg-[#068591] text-white shadow-xs'
-                    : 'text-[#5C6058] hover:text-[#075158]'
-                }`}
-              >
-                <ListTodo className="w-3.5 h-3.5" />
-                <span>Agenda</span>
-              </button>
-            </div>
-
-            <div className="text-xs text-[#5C6058]">
-              {subVistaCalendario === 'mes' && (
-                <span>Ubica el ratón sobre un turno para ver los colaboradores asignados.</span>
-              )}
-              {subVistaCalendario === 'dia' && (
-                <span>Gestión detallada de cuadrante y colaboradores para el día seleccionado.</span>
-              )}
-              {subVistaCalendario === 'agenda' && (
-                <span>Relación cronológica ordenada de todos los turnos asistenciales.</span>
-              )}
-            </div>
-          </div>
 
           {/* SUB-VISTA 1: MES */}
           {subVistaCalendario === 'mes' && (
-            <div className="bg-white rounded-3xl border border-[#DEDBD1] shadow-xs overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[var(--color-border)] shadow-xs overflow-hidden">
               {/* Cabecera del Mes & Navegación */}
-              <div className="p-5 border-b border-[#DEDBD1] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FAF9F5]">
+              <div className="p-5 border-b border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FAF9F5]">
                 <div className="flex items-center gap-3">
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#075158] capitalize">
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[var(--color-primary-dark)] capitalize">
                     {NOMBRES_MESES[currentMonth]} {currentYear}
                   </h3>
                   <button
                     type="button"
                     onClick={handleGoToToday}
-                    className="px-2.5 py-1 text-xs font-bold text-[#068591] bg-white border border-[#DEDBD1] rounded-lg hover:bg-[#068591] hover:text-white transition-colors cursor-pointer"
+                    className="px-2.5 py-1 text-xs font-bold text-[var(--color-primary)] bg-white border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-primary-dark)] hover:text-white transition-colors cursor-pointer"
                   >
                     Hoy
                   </button>
@@ -515,7 +534,7 @@ export const ShiftsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handlePrevMonth}
-                    className="p-2 rounded-xl border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#F7F7F8] transition-colors cursor-pointer"
+                    className="p-2 rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer"
                     title="Mes anterior"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -524,7 +543,7 @@ export const ShiftsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleNextMonth}
-                    className="p-2 rounded-xl border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#F7F7F8] transition-colors cursor-pointer"
+                    className="p-2 rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer"
                     title="Mes siguiente"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -533,7 +552,7 @@ export const ShiftsView: React.FC = () => {
               </div>
 
               {/* Días de la Semana (Headers) */}
-              <div className="grid grid-cols-7 border-b border-[#DEDBD1] bg-[#F7F7F8] text-center text-xs font-mono font-bold text-[#7A745F] py-2.5">
+              <div className="grid grid-cols-7 border-b border-[var(--color-border)] bg-[var(--color-page-bg)] text-center text-xs font-sans font-bold text-[var(--color-text-sec)] py-2.5">
                 {DIAS_SEMANA_HEADERS.map((dia) => (
                   <div key={dia} className="uppercase tracking-wider">
                     {dia}
@@ -542,7 +561,7 @@ export const ShiftsView: React.FC = () => {
               </div>
 
               {/* Matriz del Calendario */}
-              <div className="grid grid-cols-7 divide-x divide-y divide-[#DEDBD1] bg-white">
+              <div className="grid grid-cols-7 divide-x divide-y divide-[var(--color-border)] bg-white">
                 {calendarDays.map((dia, idx) => {
                   const turnosDelDia = turnosPorFecha[dia.dateStr] || [];
                   const tieneTurnos = turnosDelDia.length > 0;
@@ -556,17 +575,17 @@ export const ShiftsView: React.FC = () => {
                       onClick={() => setDiaSeleccionadoStr(dia.dateStr)}
                       className={`min-h-[125px] p-2 flex flex-col justify-between transition-colors cursor-pointer group relative ${
                         dia.isCurrentMonth ? 'bg-white hover:bg-[#FEFBF6]' : 'bg-[#FAFAFA] text-[#A39E93]'
-                      } ${dia.isToday ? 'ring-2 ring-inset ring-[#C68A3D]' : ''}`}
+                      } ${dia.isToday ? 'ring-2 ring-inset ring-[var(--color-accent)]' : ''}`}
                     >
                       {/* Número del día y acciones rápidas */}
                       <div className="flex items-center justify-between mb-1.5">
                         <span
                           className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${
                             dia.isToday
-                              ? 'bg-[#C68A3D] text-white'
+                              ? 'bg-[var(--color-accent-strong)] text-white'
                               : dia.isCurrentMonth
-                              ? 'text-[#075158]'
-                              : 'text-[#CFC9B8]'
+                              ? 'text-[var(--color-primary-dark)]'
+                              : 'text-[var(--color-border)]'
                           }`}
                         >
                           {dia.dayNumber}
@@ -576,7 +595,7 @@ export const ShiftsView: React.FC = () => {
                           {hayAlertaCobertura && (
                             <span
                               title="Alerta de cobertura deficitaria en este día"
-                              className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"
+                              className="w-2 h-2 rounded-full bg-[var(--color-accent-strong)] animate-pulse"
                             />
                           )}
 
@@ -586,7 +605,7 @@ export const ShiftsView: React.FC = () => {
                               e.stopPropagation();
                               handleProgramarEnFecha(dia.dateStr);
                             }}
-                            className="opacity-0 group-hover:opacity-100 p-1 hover:bg-[#068591] hover:text-white text-[#7A745F] rounded-md transition-all cursor-pointer"
+                            className="opacity-0 group-hover:opacity-100 p-1 hover:bg-[var(--color-primary-dark)] hover:text-white text-[var(--color-text-sec)] rounded-md transition-all cursor-pointer"
                             title="Programar turnos en esta fecha"
                           >
                             <CalendarPlus className="w-3.5 h-3.5" />
@@ -619,7 +638,7 @@ export const ShiftsView: React.FC = () => {
                                 <span className="truncate">{t.tipo}</span>
                               </div>
 
-                              <span className="font-mono text-[9px] font-bold shrink-0 ml-1">
+                              <span className="font-sans text-[9px] font-bold shrink-0 ml-1">
                                 {totalWorkers}/{t.coberturaMinimaRequerida}
                               </span>
                             </div>
@@ -635,15 +654,15 @@ export const ShiftsView: React.FC = () => {
 
                       {/* Resumen inferior de cuidadores si hay turnos */}
                       {tieneTurnos && (
-                        <div className="pt-1 mt-1 border-t border-[#DEDBD1]/40 flex items-center justify-between text-[10px] text-[#7A745F]">
-                          <span className="flex items-center gap-1 font-mono">
-                            <Users className="w-2.5 h-2.5 text-[#C68A3D]" />
+                        <div className="pt-1 mt-1 border-t border-[var(--color-border)]/40 flex items-center justify-between text-[10px] text-[var(--color-text-sec)]">
+                          <span className="flex items-center gap-1 font-sans">
+                            <Users className="w-2.5 h-2.5 text-[var(--color-accent)]" />
                             <span>
                               {turnosDelDia.reduce((acc, t) => acc + t.trabajadoresAsignados.length, 0)}
                             </span>
                           </span>
 
-                          <span className="text-[9px] text-[#068591] font-bold">
+                          <span className="text-[9px] text-[var(--color-primary)] font-bold">
                             {turnosDelDia.length} turno(s)
                           </span>
                         </div>
@@ -657,24 +676,24 @@ export const ShiftsView: React.FC = () => {
 
           {/* SUB-VISTA 2: DÍA */}
           {subVistaCalendario === 'dia' && (
-            <div className="bg-white rounded-3xl border border-[#DEDBD1] shadow-xs overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[var(--color-border)] shadow-xs overflow-hidden">
               {/* Cabecera del Día */}
-              <div className="p-5 border-b border-[#DEDBD1] flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#FAF9F5]">
+              <div className="p-5 border-b border-[var(--color-border)] flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#FAF9F5]">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <button
                     type="button"
                     onClick={handlePrevDay}
-                    className="p-2 rounded-xl border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#F7F7F8] transition-colors cursor-pointer"
+                    className="p-2 rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer"
                     title="Día anterior"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
 
                   <div>
-                    <span className="text-[10px] font-mono uppercase font-bold text-[#C68A3D] tracking-wider">
+                    <span className="text-[10px] font-sans uppercase font-bold text-[var(--color-accent)] tracking-wider">
                       Cuadrante Asistencial Diario
                     </span>
-                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#075158] capitalize">
+                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[var(--color-primary-dark)] capitalize">
                       {formatearFechaLarga(fechaDiaVista)}
                     </h3>
                   </div>
@@ -682,7 +701,7 @@ export const ShiftsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleNextDay}
-                    className="p-2 rounded-xl border border-[#DEDBD1] bg-white text-[#075158] hover:bg-[#F7F7F8] transition-colors cursor-pointer"
+                    className="p-2 rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-primary-dark)] hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer"
                     title="Día siguiente"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -691,7 +710,7 @@ export const ShiftsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleGoToTodayDay}
-                    className="px-2.5 py-1 text-xs font-bold text-[#068591] bg-white border border-[#DEDBD1] rounded-lg hover:bg-[#068591] hover:text-white transition-colors cursor-pointer ml-1"
+                    className="px-2.5 py-1 text-xs font-bold text-[var(--color-primary)] bg-white border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-primary-dark)] hover:text-white transition-colors cursor-pointer ml-1"
                   >
                     Hoy
                   </button>
@@ -702,15 +721,15 @@ export const ShiftsView: React.FC = () => {
                     type="date"
                     value={fechaDiaVista}
                     onChange={(e) => e.target.value && setFechaDiaVista(e.target.value)}
-                    className="px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-bold text-[#075158] focus:outline-none"
+                    className="px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs font-bold text-[var(--color-primary-dark)] focus:outline-none"
                   />
 
                   <button
                     type="button"
                     onClick={() => handleProgramarEnFecha(fechaDiaVista)}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[#068591] hover:bg-[#075158] text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
-                    <CalendarPlus className="w-3.5 h-3.5 text-[#DCB87F]" />
+                    <CalendarPlus className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                     <span>Programar en Este Día</span>
                   </button>
                 </div>
@@ -727,7 +746,7 @@ export const ShiftsView: React.FC = () => {
                       return (
                         <div
                           key={turno.id}
-                          className="p-5 bg-white rounded-2xl border border-[#DEDBD1] space-y-4 shadow-2xs"
+                          className="p-5 bg-white rounded-2xl border border-[var(--color-border)] space-y-4 shadow-2xs"
                         >
                           <div className="flex items-start justify-between">
                             <div>
@@ -735,22 +754,22 @@ export const ShiftsView: React.FC = () => {
                                 <span className={`px-2 py-0.5 rounded-md text-xs font-bold border ${getBadgeStyle(turno.tipo)}`}>
                                   {turno.tipo}
                                 </span>
-                                <h4 className="font-serif font-bold text-base text-[#075158]">
+                                <h4 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
                                   {turno.nombre}
                                 </h4>
                               </div>
-                              <div className="text-xs text-[#075158] font-bold mt-1.5 flex items-center gap-2">
+                              <div className="text-xs text-[var(--color-primary-dark)] font-bold mt-1.5 flex items-center gap-2">
                                 <Clock className="w-3.5 h-3.5" />
                                 <span>{turno.horario}</span>
-                                {turno.area && <span className="text-[#7A745F] font-normal">• {turno.area}</span>}
+                                {turno.area && <span className="text-[var(--color-text-sec)] font-normal">• {turno.area}</span>}
                               </div>
                             </div>
 
                             <span
-                              className={`text-xs font-mono font-bold px-2.5 py-1 rounded-lg ${
+                              className={`text-xs font-sans font-bold px-2.5 py-1 rounded-lg ${
                                 cumple
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-amber-100 text-amber-800 border border-amber-300'
+                                  ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
+                                  : 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]'
                               }`}
                             >
                               {personalCount} / Mín. {turno.coberturaMinimaRequerida}
@@ -758,14 +777,14 @@ export const ShiftsView: React.FC = () => {
                           </div>
 
                           {turno.observaciones && (
-                            <p className="text-xs text-[#5C6058] italic bg-[#FEFBF6] p-2 rounded-lg border border-[#DEDBD1]/60">
+                            <p className="text-xs text-[var(--color-text-sec)] italic bg-[#FEFBF6] p-2 rounded-lg border border-[var(--color-border)]/60">
                               "{turno.observaciones}"
                             </p>
                           )}
 
                           {/* Lista de Colaboradores Asignados en este turno */}
-                          <div className="space-y-2 pt-2 border-t border-[#DEDBD1]">
-                            <div className="flex items-center justify-between text-xs font-mono font-bold text-[#7A745F]">
+                          <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
+                            <div className="flex items-center justify-between text-xs font-sans font-bold text-[var(--color-text-sec)]">
                               <span>PERSONAS ASIGNADAS ({personalCount}):</span>
                             </div>
 
@@ -780,7 +799,7 @@ export const ShiftsView: React.FC = () => {
                                 return (
                                   <div
                                     key={worker.idTrabajador}
-                                    className="p-2.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between"
+                                    className="p-2.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex items-center justify-between"
                                   >
                                     <div className="flex items-center gap-2.5">
                                       <img
@@ -790,18 +809,18 @@ export const ShiftsView: React.FC = () => {
                                           e.currentTarget.onerror = null;
                                           e.currentTarget.src = DEFAULT_AVATAR;
                                         }}
-                                        className="w-8 h-8 rounded-full object-cover border border-[#DEDBD1]"
+                                        className="w-8 h-8 rounded-full object-cover border border-[var(--color-border)]"
                                       />
                                       <div>
-                                        <div className="text-xs font-bold text-[#075158]">{nombre}</div>
-                                        <div className="text-[11px] text-[#5C6058]">{cargo} • {area}</div>
+                                        <div className="text-xs font-bold text-[var(--color-primary-dark)]">{nombre}</div>
+                                        <div className="text-[11px] text-[var(--color-text-sec)]">{cargo} • {area}</div>
                                       </div>
                                     </div>
 
                                     <button
                                       type="button"
                                       onClick={() => desasignarTrabajadorDeTurno(turno.id, worker.idTrabajador)}
-                                      className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                      className="p-1.5 text-[var(--color-alert-text)] hover:text-[var(--color-alert-text)] hover:bg-[var(--color-alert-bg)] rounded-lg transition-colors cursor-pointer"
                                       title="Quitar de este turno"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -811,24 +830,24 @@ export const ShiftsView: React.FC = () => {
                               })}
 
                               {personalCount === 0 && (
-                                <div className="p-4 text-center text-xs text-[#9A5B12] bg-[#FEF7EE] rounded-xl border border-dashed border-[#DCB87F]">
-                                  ⚠️ Sin personal asignado para este turno.
+                                <div className="p-4 text-center text-xs text-[var(--color-pending-text)] bg-[var(--color-pending-bg)] rounded-xl border border-dashed border-[var(--color-accent)]">
+                                  ️ Sin personal asignado para este turno.
                                 </div>
                               )}
                             </div>
                           </div>
 
                           {/* Asignación rápida de personal */}
-                          <div className="pt-2 border-t border-[#DEDBD1]/60">
+                          <div className="pt-2 border-t border-[var(--color-border)]/60">
                             {selectedTurnoId === turno.id ? (
-                              <div className="space-y-2 p-3 bg-[#F7F7F8] rounded-xl border border-[#C68A3D]">
-                                <label className="block text-xs font-bold text-[#075158]">
+                              <div className="space-y-2 p-3 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-accent)]">
+                                <label className="block text-xs font-bold text-[var(--color-primary-dark)]">
                                   Seleccionar colaborador activo:
                                 </label>
                                 <select
                                   value={selectedWorkerId}
                                   onChange={(e) => setSelectedWorkerId(Number(e.target.value))}
-                                  className="w-full px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none"
+                                  className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs focus:outline-none"
                                 >
                                   <option value={0}>Seleccionar colaborador...</option>
                                   {trabajadores
@@ -848,14 +867,14 @@ export const ShiftsView: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => setSelectedTurnoId(null)}
-                                    className="px-2.5 py-1 text-xs text-[#5C6058] hover:bg-white rounded-lg cursor-pointer"
+                                    className="px-2.5 py-1 text-xs text-[var(--color-text-sec)] hover:bg-white rounded-lg cursor-pointer"
                                   >
                                     Cancelar
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleAsignar(turno.id)}
-                                    className="px-3 py-1 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-lg text-xs cursor-pointer"
+                                    className="px-3 py-1 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-lg text-xs cursor-pointer"
                                   >
                                     Confirmar Asignación
                                   </button>
@@ -868,9 +887,9 @@ export const ShiftsView: React.FC = () => {
                                   setSelectedTurnoId(turno.id);
                                   setSelectedWorkerId(0);
                                 }}
-                                className="w-full py-2 px-3 bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
+                                className="w-full py-2 px-3 bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-primary-dark)] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[var(--color-border)]"
                               >
-                                <UserPlus className="w-3.5 h-3.5 text-[#C68A3D]" />
+                                <UserPlus className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                                 <span>Asignar Colaborador Adicional</span>
                               </button>
                             )}
@@ -880,24 +899,24 @@ export const ShiftsView: React.FC = () => {
                     })}
                   </div>
                 ) : (
-                  <div className="p-12 text-center bg-[#FAF9F5] rounded-3xl border border-dashed border-[#DEDBD1] space-y-4 max-w-lg mx-auto">
-                    <div className="w-12 h-12 rounded-2xl bg-[#D9F0F1] text-[#075158] mx-auto flex items-center justify-center">
+                  <div className="p-12 text-center bg-[#FAF9F5] rounded-2xl border border-dashed border-[var(--color-border)] space-y-4 max-w-lg mx-auto">
+                    <div className="w-12 h-12 rounded-2xl bg-[var(--color-special-bg)] text-[var(--color-primary-dark)] mx-auto flex items-center justify-center">
                       <Clock className="w-6 h-6" />
                     </div>
                     <div>
-                      <h4 className="font-serif font-bold text-lg text-[#075158]">
+                      <h4 className="font-serif font-bold text-lg text-[var(--color-primary-dark)]">
                         Sin Turnos Programados para Este Día
                       </h4>
-                      <p className="text-xs text-[#7A745F] mt-1">
+                      <p className="text-xs text-[var(--color-text-sec)] mt-1">
                         No hay turnos registrados en la sede para el {formatearFechaLarga(fechaDiaVista)}.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleProgramarEnFecha(fechaDiaVista)}
-                      className="px-4 py-2 bg-[#068591] text-white font-bold text-xs rounded-xl hover:bg-[#075158] cursor-pointer inline-flex items-center gap-1.5"
+                      className="px-4 py-2 bg-[var(--color-primary-dark)] text-white font-bold text-xs rounded-xl hover:bg-[var(--color-primary-dark)] cursor-pointer inline-flex items-center gap-1.5"
                     >
-                      <CalendarPlus className="w-3.5 h-3.5 text-[#DCB87F]" />
+                      <CalendarPlus className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                       <span>Programar Turno en Este Día</span>
                     </button>
                   </div>
@@ -923,34 +942,34 @@ export const ShiftsView: React.FC = () => {
                   return (
                     <div
                       key={fecha}
-                      className="bg-white rounded-3xl border border-[#DEDBD1] shadow-xs overflow-hidden"
+                      className="bg-white rounded-2xl border border-[var(--color-border)] shadow-xs overflow-hidden"
                     >
                       {/* Header de la Fecha */}
-                      <div className="p-4 sm:p-5 bg-[#FAF9F5] border-b border-[#DEDBD1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="p-4 sm:p-5 bg-[#FAF9F5] border-b border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-[#068591] text-white flex flex-col items-center justify-center shrink-0">
-                            <span className="text-[11px] uppercase font-mono font-bold leading-none">
+                          <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-dark)] text-white flex flex-col items-center justify-center shrink-0">
+                            <span className="text-[11px] uppercase font-sans font-bold leading-none">
                               {fecha.split('-')[2]}
                             </span>
-                            <span className="text-[8px] font-bold text-[#DCB87F] uppercase mt-0.5">
+                            <span className="text-[8px] font-bold text-[var(--color-accent)] uppercase mt-0.5">
                               {NOMBRES_MESES[Number(fecha.split('-')[1]) - 1]?.slice(0, 3)}
                             </span>
                           </div>
 
                           <div>
-                            <h4 className="font-serif font-bold text-base sm:text-lg text-[#075158] capitalize">
+                            <h4 className="font-serif font-bold text-base sm:text-lg text-[var(--color-primary-dark)] capitalize">
                               {formatearFechaLarga(fecha)}
                             </h4>
-                            <div className="flex items-center gap-3 text-xs text-[#5C6058] mt-0.5 font-mono">
+                            <div className="flex items-center gap-3 text-xs text-[var(--color-text-sec)] mt-0.5 font-sans">
                               <span>{turnosFecha.length} turno(s)</span>
                               <span>•</span>
                               <span className="flex items-center gap-1">
-                                <Users className="w-3 h-3 text-[#C68A3D]" />
+                                <Users className="w-3 h-3 text-[var(--color-accent)]" />
                                 {totalAsistentes} personas asignadas
                               </span>
                               {hayAlerta && (
-                                <span className="text-amber-700 font-bold flex items-center gap-1">
-                                  • ⚠️ Cobertura pendiente
+                                <span className="text-[var(--color-pending-text)] font-bold flex items-center gap-1">
+                                  • ️ Cobertura pendiente
                                 </span>
                               )}
                             </div>
@@ -964,7 +983,7 @@ export const ShiftsView: React.FC = () => {
                               setFechaDiaVista(fecha);
                               setSubVistaCalendario('dia');
                             }}
-                            className="px-3 py-1.5 text-xs font-bold text-[#068591] bg-white border border-[#DEDBD1] rounded-xl hover:bg-[#068591] hover:text-white transition-colors cursor-pointer"
+                            className="px-3 py-1.5 text-xs font-bold text-[var(--color-primary)] bg-white border border-[var(--color-border)] rounded-xl hover:bg-[var(--color-primary-dark)] hover:text-white transition-colors cursor-pointer"
                           >
                             Ver en Día
                           </button>
@@ -972,7 +991,7 @@ export const ShiftsView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleProgramarEnFecha(fecha)}
-                            className="px-3 py-1.5 text-xs font-bold text-white bg-[#C68A3D] hover:bg-[#9a6c32] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1"
+                            className="px-3 py-1.5 text-xs font-bold text-white bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1"
                           >
                             <CalendarPlus className="w-3.5 h-3.5" />
                             <span>+ Turno</span>
@@ -981,7 +1000,7 @@ export const ShiftsView: React.FC = () => {
                       </div>
 
                       {/* Listado de Turnos en esa Fecha */}
-                      <div className="p-4 sm:p-5 divide-y divide-[#DEDBD1]">
+                      <div className="p-4 sm:p-5 divide-y divide-[var(--color-border)]">
                         {turnosFecha.map((turno) => {
                           const totalWorkers = turno.trabajadoresAsignados.length;
                           const cumple = totalWorkers >= turno.coberturaMinimaRequerida;
@@ -996,22 +1015,22 @@ export const ShiftsView: React.FC = () => {
                                   <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${getBadgeStyle(turno.tipo)}`}>
                                     {turno.tipo}
                                   </span>
-                                  <h5 className="font-serif font-bold text-sm text-[#075158]">
+                                  <h5 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                                     {turno.nombre}
                                   </h5>
                                 </div>
-                                <div className="text-xs text-[#075158] font-bold flex items-center gap-1.5">
+                                <div className="text-xs text-[var(--color-primary-dark)] font-bold flex items-center gap-1.5">
                                   <Clock className="w-3.5 h-3.5" />
                                   <span>{turno.horario}</span>
                                   {turno.area && (
-                                    <span className="text-[#7A745F] font-normal">• {turno.area}</span>
+                                    <span className="text-[var(--color-text-sec)] font-normal">• {turno.area}</span>
                                   )}
                                 </div>
                                 <span
-                                  className={`inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded-md mt-1 ${
+                                  className={`inline-block text-[10px] font-sans font-bold px-2 py-0.5 rounded-md mt-1 ${
                                     cumple
-                                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                      : 'bg-amber-50 text-amber-800 border border-amber-300'
+                                      ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30'
+                                      : 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]'
                                   }`}
                                 >
                                   Cobertura: {totalWorkers} / Mín. {turno.coberturaMinimaRequerida}
@@ -1020,7 +1039,7 @@ export const ShiftsView: React.FC = () => {
 
                               {/* Personas Asignadas */}
                               <div className="flex-1">
-                                <div className="text-[10px] font-mono font-bold text-[#7A745F] uppercase mb-1.5">
+                                <div className="text-[10px] font-sans font-bold text-[var(--color-text-sec)] uppercase mb-1.5">
                                   Personas Asignadas ({totalWorkers}):
                                 </div>
 
@@ -1036,7 +1055,7 @@ export const ShiftsView: React.FC = () => {
                                       return (
                                         <div
                                           key={worker.idTrabajador}
-                                          className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#F7F7F8] border border-[#DEDBD1]"
+                                          className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--color-page-bg)] border border-[var(--color-border)]"
                                         >
                                           <img
                                             src={resolverAvatarUrl(avatar)}
@@ -1045,13 +1064,13 @@ export const ShiftsView: React.FC = () => {
                                               e.currentTarget.onerror = null;
                                               e.currentTarget.src = DEFAULT_AVATAR;
                                             }}
-                                            className="w-6 h-6 rounded-full object-cover border border-[#DEDBD1]"
+                                            className="w-6 h-6 rounded-full object-cover border border-[var(--color-border)]"
                                           />
                                           <div className="text-left">
-                                            <div className="text-xs font-bold text-[#075158] leading-tight">
+                                            <div className="text-xs font-bold text-[var(--color-primary-dark)] leading-tight">
                                               {nombre}
                                             </div>
-                                            <div className="text-[10px] text-[#5C6058] leading-tight">
+                                            <div className="text-[10px] text-[var(--color-text-sec)] leading-tight">
                                               {cargo} {area ? `• ${area}` : ''}
                                             </div>
                                           </div>
@@ -1060,8 +1079,8 @@ export const ShiftsView: React.FC = () => {
                                     })}
                                   </div>
                                 ) : (
-                                  <div className="text-xs text-[#9A5B12] bg-[#FEF7EE] px-3 py-2 rounded-xl border border-dashed border-[#DCB87F] inline-block">
-                                    ⚠️ Sin colaboradores asignados para este turno
+                                  <div className="text-xs text-[var(--color-pending-text)] bg-[var(--color-pending-bg)] px-3 py-2 rounded-xl border border-dashed border-[var(--color-accent)] inline-block">
+                                    ️ Sin colaboradores asignados para este turno
                                   </div>
                                 )}
                               </div>
@@ -1073,12 +1092,12 @@ export const ShiftsView: React.FC = () => {
                   );
                 })
               ) : (
-                <div className="p-12 text-center bg-white rounded-3xl border border-[#DEDBD1] space-y-3 max-w-lg mx-auto shadow-xs">
+                <div className="p-12 text-center bg-white rounded-2xl border border-[var(--color-border)] space-y-3 max-w-lg mx-auto shadow-xs">
                   <Clock className="w-10 h-10 text-[#A39E93] mx-auto" />
-                  <h4 className="font-serif font-bold text-lg text-[#075158]">
+                  <h4 className="font-serif font-bold text-lg text-[var(--color-primary-dark)]">
                     Sin Turnos en la Agenda
                   </h4>
-                  <p className="text-xs text-[#7A745F]">
+                  <p className="text-xs text-[var(--color-text-sec)]">
                     No hay turnos que coincidan con los filtros de búsqueda actuales.
                   </p>
                 </div>
@@ -1089,223 +1108,106 @@ export const ShiftsView: React.FC = () => {
       )}
 
       {/* ============================================================== */}
-      {/* MODO 2: VISTA TARJETAS / CUADRANTES */}
+      {/* MODO 2: VISTA TARJETAS (Diseño adaptado de móvil) */}
       {/* ============================================================== */}
       {modoVista === 'cuadrantes' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {turnosFiltrados.map((turno) => {
             const personalCount = turno.trabajadoresAsignados.length;
-            const cumpleCobertura = personalCount >= turno.coberturaMinimaRequerida;
+            const isActive = turno.estado === 'Activo';
+            const isClosed = turno.estado === 'Finalizado';
+            const workerNames = turno.trabajadoresAsignados
+              .map((w) => {
+                const master = trabajadores.find((t) => t.id === w.idTrabajador);
+                const fullName = master?.nombreCompleto || w.nombre || '';
+                return fullName.split(' ')[0];
+              })
+              .filter(Boolean)
+              .join(', ');
 
             return (
               <div
                 key={turno.id}
-                className={`admin-card p-6 space-y-4 border-t-4 transition-all hover:shadow-md ${
-                  turno.estado === 'Activo'
-                    ? 'border-t-[#1E7A4C]'
-                    : cumpleCobertura
-                    ? 'border-t-[#068591]'
-                    : 'border-t-[#C68A3D]'
+                onClick={() => setDiaSeleccionadoStr(turno.fecha)}
+                className={`rounded-2xl transition-all cursor-pointer p-5 bg-[var(--color-card-bg)] ${
+                  isActive
+                    ? 'ring-2 ring-[var(--color-primary)]/40 shadow-sm'
+                    : 'hover:shadow-md'
                 }`}
               >
-                {/* Cabecera Turno */}
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-[11px] font-mono uppercase font-bold text-[#7A745F]">
-                      {turno.tipo} • {turno.area || 'Asistencial'}
-                    </span>
-                    <h3 className="font-serif font-bold text-lg text-[#075158]">
-                      {turno.nombre}
-                    </h3>
-                  </div>
-
-                  <span
-                    className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
-                      turno.estado === 'Activo'
-                        ? 'bg-[#DFF3E7] text-[#1E7A4C]'
-                        : cumpleCobertura
-                        ? 'bg-[#F7F7F8] text-[#068591] border border-[#DEDBD1]'
-                        : 'bg-amber-100 text-amber-900 border border-amber-300'
-                    }`}
-                  >
-                    {cumpleCobertura ? turno.estado : 'Alerta Cobertura'}
-                  </span>
-                </div>
-
-                {/* Franja Horaria y Fecha */}
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-[#075158] font-bold">
-                    <Clock className="w-4 h-4" />
-                    <span>{turno.horario}</span>
-                  </div>
-                  <span className="text-[#5C6058] font-mono flex items-center gap-1">
-                    <CalendarIcon className="w-3.5 h-3.5 text-[#C68A3D]" />
-                    <span>{turno.fecha}</span>
-                  </span>
-                </div>
-
-                {/* Observaciones si las hay */}
-                {turno.observaciones && (
-                  <p className="text-xs text-[#5C6058] italic bg-[#FEFBF6] p-2 rounded-lg border border-[#DEDBD1]/60">
-                    "{turno.observaciones}"
-                  </p>
-                )}
-
-                {/* Alerta de Cobertura */}
-                {!cumpleCobertura && (
-                  <div className="p-3 bg-[#FEF7EE] rounded-xl border border-[#DCB87F] flex items-center gap-2 text-xs text-[#9A5B12] font-semibold">
-                    <AlertTriangle className="w-4 h-4 shrink-0" />
-                    <span>
-                      Faltan {turno.coberturaMinimaRequerida - personalCount} persona(s) para la cobertura mínima requerida.
-                    </span>
-                  </div>
-                )}
-
-                {/* Lista de Personal Asignado */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-[#7A745F] font-mono">
-                    <span>PERSONAL ASIGNADO</span>
-                    <span className="font-bold text-[#075158]">
-                      {personalCount} / Mín. {turno.coberturaMinimaRequerida}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                    {turno.trabajadoresAsignados.map((worker) => {
-                      const master = trabajadores.find((t) => t.id === worker.idTrabajador);
-                      const nombre = master?.nombreCompleto || worker.nombre;
-                      const cargo = master?.cargo || worker.cargo;
-                      const area = master?.area || worker.area;
-                      const avatar = master?.avatarUrl || worker.avatarUrl;
-
-                      return (
-                        <div
-                          key={worker.idTrabajador}
-                          className="p-2.5 bg-white rounded-xl border border-[#DEDBD1] flex items-center justify-between group"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <img
-                              src={resolverAvatarUrl(avatar)}
-                              alt={nombre}
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = DEFAULT_AVATAR;
-                              }}
-                              className="w-8 h-8 rounded-full object-cover border border-[#DEDBD1]"
-                            />
-                            <div>
-                              <div className="text-xs font-bold text-[#075158]">{nombre}</div>
-                              <div className="text-[11px] text-[#5C6058]">{cargo}</div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#F7F7F8] text-[#068591]">
-                              {area}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => desasignarTrabajadorDeTurno(turno.id, worker.idTrabajador)}
-                              className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                              title="Desasignar de este turno"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-
-                    {personalCount === 0 && (
-                      <div className="p-4 text-center text-xs text-[#7A745F] bg-[#F7F7F8] rounded-xl border border-dashed border-[#DEDBD1]">
-                        Sin colaboradores asignados aún para esta fecha.
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Asignar Personal Adicional */}
-                <div className="pt-3 border-t border-[#DEDBD1]/60">
-                  {selectedTurnoId === turno.id ? (
-                    <div className="space-y-2 p-3 bg-[#F7F7F8] rounded-xl border border-[#C68A3D]">
-                      <label className="block text-xs font-bold text-[#075158]">
-                        Seleccione colaborador activo:
-                      </label>
-                      <select
-                        value={selectedWorkerId}
-                        onChange={(e) => setSelectedWorkerId(Number(e.target.value))}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none"
-                      >
-                        <option value={0}>Seleccionar colaborador...</option>
-                        {trabajadores
-                          .filter(
-                            (t) =>
-                              t.estado === 'Activo' &&
-                              !turno.trabajadoresAsignados.some((w) => w.idTrabajador === t.id)
-                          )
-                          .map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.nombreCompleto} ({t.cargo} - {t.area})
-                            </option>
-                          ))}
-                      </select>
-
-                      <div className="flex items-center justify-end gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedTurnoId(null)}
-                          className="px-2.5 py-1 text-xs text-[#5C6058] hover:bg-white rounded-lg cursor-pointer"
-                        >
-                          Cancelar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleAsignar(turno.id)}
-                          className="px-3 py-1 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-lg text-xs cursor-pointer"
-                        >
-                          Confirmar
-                        </button>
-                      </div>
+                {/* Fila superior: Nombre, Tag de estado, Horario y Chevron */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-serif font-bold text-base text-[var(--color-text-main)]">
+                        {turno.nombre}
+                      </h3>
+                      {isActive ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[var(--color-success-bg)] text-[var(--color-success-text)]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success-text)] animate-pulse" />
+                          Activo ahora
+                        </span>
+                      ) : isClosed ? (
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[var(--color-page-bg)] text-[var(--color-text-sec)]">
+                          Cerrado
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)]">
+                          Próximo
+                        </span>
+                      )}
                     </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedTurnoId(turno.id);
-                        setSelectedWorkerId(0);
-                      }}
-                      className="w-full py-2 px-3 bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
-                    >
-                      <UserPlus className="w-3.5 h-3.5 text-[#C68A3D]" />
-                      <span>Asignar Colaborador al Turno</span>
-                    </button>
-                  )}
+
+                    <div className="flex items-center gap-1.5 text-xs text-[var(--color-text-sec)] mt-1">
+                      <Clock className="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
+                      <span className="font-semibold">{turno.horario}</span>
+                      <span>•</span>
+                      <span>{turno.fecha}</span>
+                    </div>
+                  </div>
+
+                  <div className="w-8 h-8 rounded-full bg-[var(--color-page-bg)] flex items-center justify-center text-[var(--color-text-sec)] shrink-0">
+                    <ChevronRight className="w-4 h-4" />
+                  </div>
+                </div>
+
+                {/* Fila inferior: Personal asignado */}
+                <div className="mt-3 pt-3 border-t border-[var(--color-border)]/60 flex items-center justify-between text-xs text-[var(--color-text-sec)]">
+                  <span className="flex items-center gap-1.5 truncate">
+                    <Users className="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
+                    <span className="truncate">
+                      {workerNames || 'Sin personal asignado'}
+                    </span>
+                  </span>
+                  <span className="text-[11px] font-semibold text-[var(--color-special-text)] bg-[var(--color-special-bg)] px-2 py-0.5 rounded-lg shrink-0 ml-2">
+                    {personalCount} {personalCount === 1 ? 'persona' : 'personas'}
+                  </span>
                 </div>
               </div>
             );
           })}
 
           {turnosFiltrados.length === 0 && (
-            <div className="col-span-full p-12 text-center bg-white rounded-3xl border border-[#DEDBD1] space-y-4 max-w-xl mx-auto shadow-xs">
-              <div className="w-14 h-14 rounded-2xl bg-[#D9F0F1] text-[#075158] mx-auto flex items-center justify-center">
+            <div className="col-span-full p-12 text-center bg-white rounded-2xl border border-[var(--color-border)] space-y-4 max-w-xl mx-auto shadow-xs">
+              <div className="w-14 h-14 rounded-2xl bg-[var(--color-special-bg)] text-[var(--color-primary-dark)] mx-auto flex items-center justify-center">
                 <Clock className="w-7 h-7" />
               </div>
               <div className="space-y-1">
-                <h4 className="font-serif font-bold text-lg text-[#075158]">
+                <h4 className="font-serif font-bold text-lg text-[var(--color-text-main)]">
                   Sin Turnos con los Filtros Seleccionados
                 </h4>
-                <p className="text-xs text-[#7A745F] max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-[var(--color-text-sec)] max-w-md mx-auto leading-relaxed">
                   No se registran cuadrantes asistenciales que coincidan con los filtros aplicados.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => {
+                  setFiltroFechaTurnos('');
                   setFiltroTipoTurno('TODOS');
                   setFiltroTrabajadorId(0);
-                  setFiltroCobertura('TODOS');
                 }}
-                className="px-4 py-2 bg-[#F7F7F8] text-[#075158] font-bold text-xs rounded-xl hover:bg-[#EAE8DF] cursor-pointer"
+                className="px-4 py-2 bg-[var(--color-page-bg)] text-[var(--color-text-main)] font-bold text-xs rounded-xl hover:bg-[var(--color-surface-subtle)] cursor-pointer"
               >
                 Limpiar Filtros
               </button>
@@ -1319,18 +1221,18 @@ export const ShiftsView: React.FC = () => {
       {/* ============================================================== */}
       {diaSeleccionadoStr && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-2xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-white rounded-2xl max-w-2xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Header del Día */}
-            <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
+            <div className="p-6 bg-[var(--color-primary-dark)] text-white flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#068591] flex items-center justify-center text-[#DCB87F] border border-[#DCB87F]/30">
+                <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)] flex items-center justify-center text-white border border-transparent">
                   <CalendarDays className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="font-serif text-lg font-bold text-white">
                     Cuadrante del Día: {diaSeleccionadoStr}
                   </h3>
-                  <p className="text-xs text-[#DCB87F]">
+                  <p className="text-xs text-[var(--color-accent)]">
                     {activeSede.nombre} • Personal asignado y cobertura de guardia
                   </p>
                 </div>
@@ -1339,7 +1241,7 @@ export const ShiftsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDiaSeleccionadoStr(null)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[var(--color-border)] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1348,10 +1250,10 @@ export const ShiftsView: React.FC = () => {
             {/* Contenido del Día */}
             <div className="p-6 overflow-y-auto space-y-4 flex-1">
               {/* Botón rápido para programar en esta fecha */}
-              <div className="flex items-center justify-between p-3.5 bg-[#FEF7EE] rounded-2xl border border-[#DCB87F]">
-                <div className="text-xs text-[#9A5B12]">
+              <div className="flex items-center justify-between p-3.5 bg-[var(--color-pending-bg)] rounded-2xl border border-[var(--color-accent)]">
+                <div className="text-xs text-[var(--color-pending-text)]">
                   <strong>¿Desea agregar un turno a esta fecha?</strong>
-                  <div className="text-[11px] text-[#5C6058] mt-0.5">
+                  <div className="text-[11px] text-[var(--color-text-sec)] mt-0.5">
                     Se abrirá el programador con la fecha {diaSeleccionadoStr} pre-seleccionada.
                   </div>
                 </div>
@@ -1364,9 +1266,9 @@ export const ShiftsView: React.FC = () => {
                       setSubVistaCalendario('dia');
                       setDiaSeleccionadoStr(null);
                     }}
-                    className="px-3.5 py-1.5 bg-white hover:bg-[#F7F7F8] text-[#075158] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer border border-[#DEDBD1] transition-colors"
+                    className="px-3.5 py-1.5 bg-white hover:bg-[var(--color-page-bg)] text-[var(--color-primary-dark)] font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer border border-[var(--color-border)] transition-colors"
                   >
-                    <CalendarIcon className="w-3.5 h-3.5 text-[#C68A3D]" />
+                    <CalendarIcon className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                     <span>Ver en Vista Día</span>
                   </button>
 
@@ -1376,9 +1278,9 @@ export const ShiftsView: React.FC = () => {
                       handleProgramarEnFecha(diaSeleccionadoStr);
                       setDiaSeleccionadoStr(null);
                     }}
-                    className="px-3.5 py-1.5 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                    className="px-3.5 py-1.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
                   >
-                    <CalendarPlus className="w-3.5 h-3.5 text-[#DCB87F]" />
+                    <CalendarPlus className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                     <span>Programar Turno</span>
                   </button>
                 </div>
@@ -1394,7 +1296,7 @@ export const ShiftsView: React.FC = () => {
                     return (
                       <div
                         key={turno.id}
-                        className="p-4 bg-white rounded-2xl border border-[#DEDBD1] space-y-3 shadow-2xs"
+                        className="p-4 bg-white rounded-2xl border border-[var(--color-border)] space-y-3 shadow-2xs"
                       >
                         <div className="flex items-start justify-between">
                           <div>
@@ -1402,25 +1304,25 @@ export const ShiftsView: React.FC = () => {
                               <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${getBadgeStyle(turno.tipo)}`}>
                                 {turno.tipo}
                               </span>
-                              <span className="text-xs font-bold text-[#075158]">
+                              <span className="text-xs font-bold text-[var(--color-primary-dark)]">
                                 {turno.nombre}
                               </span>
                             </div>
-                            <div className="text-xs text-[#075158] font-bold mt-1 flex items-center gap-1.5">
+                            <div className="text-xs text-[var(--color-primary-dark)] font-bold mt-1 flex items-center gap-1.5">
                               <Clock className="w-3.5 h-3.5" />
                               <span>{turno.horario}</span>
                               {turno.area && (
-                                <span className="text-[#7A745F] font-normal">• {turno.area}</span>
+                                <span className="text-[var(--color-text-sec)] font-normal">• {turno.area}</span>
                               )}
                             </div>
                           </div>
 
                           <div className="text-right">
                             <span
-                              className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md ${
+                              className={`text-[10px] font-sans font-bold px-2 py-0.5 rounded-md ${
                                 cumple
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-amber-100 text-amber-800 border border-amber-300'
+                                  ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
+                                  : 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]'
                               }`}
                             >
                               {personalCount} / Mín. {turno.coberturaMinimaRequerida}
@@ -1429,8 +1331,8 @@ export const ShiftsView: React.FC = () => {
                         </div>
 
                         {/* Lista de personal asignado */}
-                        <div className="space-y-1.5 pt-2 border-t border-[#DEDBD1]">
-                          <div className="text-[10px] font-mono font-bold text-[#7A745F] uppercase">
+                        <div className="space-y-1.5 pt-2 border-t border-[var(--color-border)]">
+                          <div className="text-[10px] font-sans font-bold text-[var(--color-text-sec)] uppercase">
                             Colaboradores en turno ({personalCount}):
                           </div>
 
@@ -1443,7 +1345,7 @@ export const ShiftsView: React.FC = () => {
                             return (
                               <div
                                 key={worker.idTrabajador}
-                                className="p-2 bg-[#F7F7F8] rounded-xl flex items-center justify-between"
+                                className="p-2 bg-[var(--color-page-bg)] rounded-xl flex items-center justify-between"
                               >
                                 <div className="flex items-center gap-2">
                                   <img
@@ -1453,18 +1355,18 @@ export const ShiftsView: React.FC = () => {
                                       e.currentTarget.onerror = null;
                                       e.currentTarget.src = DEFAULT_AVATAR;
                                     }}
-                                    className="w-7 h-7 rounded-full object-cover border border-[#DEDBD1]"
+                                    className="w-7 h-7 rounded-full object-cover border border-[var(--color-border)]"
                                   />
                                   <div>
-                                    <div className="text-xs font-bold text-[#075158]">{nombre}</div>
-                                    <div className="text-[10px] text-[#5C6058]">{cargo}</div>
+                                    <div className="text-xs font-bold text-[var(--color-primary-dark)]">{nombre}</div>
+                                    <div className="text-[10px] text-[var(--color-text-sec)]">{cargo}</div>
                                   </div>
                                 </div>
 
                                 <button
                                   type="button"
                                   onClick={() => desasignarTrabajadorDeTurno(turno.id, worker.idTrabajador)}
-                                  className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                  className="p-1 text-[var(--color-alert-text)] hover:text-[var(--color-alert-text)] hover:bg-[var(--color-alert-bg)] rounded-lg transition-colors cursor-pointer"
                                   title="Quitar colaborador"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1474,7 +1376,7 @@ export const ShiftsView: React.FC = () => {
                           })}
 
                           {personalCount === 0 && (
-                            <div className="p-3 text-center text-xs text-[#7A745F]">
+                            <div className="p-3 text-center text-xs text-[var(--color-text-sec)]">
                               No hay cuidadores asignados a este turno.
                             </div>
                           )}
@@ -1484,12 +1386,12 @@ export const ShiftsView: React.FC = () => {
                   })}
                 </div>
               ) : (
-                <div className="p-8 text-center bg-[#F7F7F8] rounded-2xl border border-dashed border-[#DEDBD1] space-y-2">
+                <div className="p-8 text-center bg-[var(--color-page-bg)] rounded-2xl border border-dashed border-[var(--color-border)] space-y-2">
                   <Clock className="w-8 h-8 text-[#A39E93] mx-auto" />
-                  <div className="text-xs font-bold text-[#075158]">
+                  <div className="text-xs font-bold text-[var(--color-primary-dark)]">
                     No hay turnos programados para el {diaSeleccionadoStr}
                   </div>
-                  <p className="text-[11px] text-[#7A745F]">
+                  <p className="text-[11px] text-[var(--color-text-sec)]">
                     Puede programar una franja horaria individual o masiva para esta fecha.
                   </p>
                 </div>
@@ -1497,11 +1399,11 @@ export const ShiftsView: React.FC = () => {
             </div>
 
             {/* Footer Modal de Inspección */}
-            <div className="p-4 bg-[#F7F7F8] border-t border-[#DEDBD1] flex justify-end">
+            <div className="p-4 bg-[var(--color-page-bg)] border-t border-[var(--color-border)] flex justify-end">
               <button
                 type="button"
                 onClick={() => setDiaSeleccionadoStr(null)}
-                className="px-4 py-2 bg-[#068591] text-white font-bold text-xs rounded-xl hover:bg-[#075158] cursor-pointer"
+                className="px-4 py-2 bg-[var(--color-primary-dark)] text-white font-bold text-xs rounded-xl hover:bg-[var(--color-primary-dark)] cursor-pointer"
               >
                 Cerrar
               </button>
@@ -1521,10 +1423,10 @@ export const ShiftsView: React.FC = () => {
             left: hoveredTurnoData.left,
             zIndex: 9999
           }}
-          className="w-80 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xl p-4 space-y-3 pointer-events-none animate-in fade-in zoom-in-95 duration-150"
+          className="w-80 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xl p-4 space-y-3 pointer-events-none animate-in fade-in zoom-in-95 duration-150"
         >
           {/* Cabecera del Turno */}
-          <div className="border-b border-[#DEDBD1]/60 pb-2">
+          <div className="border-b border-[var(--color-border)]/60 pb-2">
             <div className="flex items-center justify-between gap-2">
               <span
                 className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${getBadgeStyle(
@@ -1534,11 +1436,11 @@ export const ShiftsView: React.FC = () => {
                 {hoveredTurnoData.turno.tipo}
               </span>
               <span
-                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md ${
+                className={`text-[10px] font-sans font-bold px-2 py-0.5 rounded-md ${
                   hoveredTurnoData.turno.trabajadoresAsignados.length >=
                   hoveredTurnoData.turno.coberturaMinimaRequerida
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-amber-100 text-amber-800 border border-amber-300'
+                    ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
+                    : 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]'
                 }`}
               >
                 {hoveredTurnoData.turno.trabajadoresAsignados.length} / Mín.{' '}
@@ -1546,23 +1448,23 @@ export const ShiftsView: React.FC = () => {
               </span>
             </div>
 
-            <h5 className="font-serif font-bold text-sm text-[#075158] mt-1.5 leading-snug">
+            <h5 className="font-serif font-bold text-sm text-[var(--color-primary-dark)] mt-1.5 leading-snug">
               {hoveredTurnoData.turno.nombre}
             </h5>
 
-            <div className="text-[11px] text-[#075158] font-bold mt-1 flex items-center gap-1.5">
+            <div className="text-[11px] text-[var(--color-primary-dark)] font-bold mt-1 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5" />
               <span>{hoveredTurnoData.turno.horario}</span>
               {hoveredTurnoData.turno.area && (
-                <span className="text-[#7A745F] font-normal">• {hoveredTurnoData.turno.area}</span>
+                <span className="text-[var(--color-text-sec)] font-normal">• {hoveredTurnoData.turno.area}</span>
               )}
             </div>
           </div>
 
           {/* Lista de Personas Asignadas */}
           <div className="space-y-1.5">
-            <div className="text-[10px] font-mono font-bold text-[#7A745F] uppercase flex items-center gap-1">
-              <Users className="w-3 h-3 text-[#C68A3D]" />
+            <div className="text-[10px] font-sans font-bold text-[var(--color-text-sec)] uppercase flex items-center gap-1">
+              <Users className="w-3 h-3 text-[var(--color-accent)]" />
               <span>
                 Personas Asignadas ({hoveredTurnoData.turno.trabajadoresAsignados.length}):
               </span>
@@ -1580,7 +1482,7 @@ export const ShiftsView: React.FC = () => {
                   return (
                     <div
                       key={worker.idTrabajador}
-                      className="flex items-center gap-2.5 p-1.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]"
+                      className="flex items-center gap-2.5 p-1.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)]"
                     >
                       <img
                         src={resolverAvatarUrl(avatar)}
@@ -1589,11 +1491,11 @@ export const ShiftsView: React.FC = () => {
                           e.currentTarget.onerror = null;
                           e.currentTarget.src = DEFAULT_AVATAR;
                         }}
-                        className="w-7 h-7 rounded-full object-cover border border-[#DEDBD1] shrink-0"
+                        className="w-7 h-7 rounded-full object-cover border border-[var(--color-border)] shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-[#075158] truncate">{nombre}</div>
-                        <div className="text-[10px] text-[#5C6058] truncate">
+                        <div className="text-xs font-bold text-[var(--color-primary-dark)] truncate">{nombre}</div>
+                        <div className="text-[10px] text-[var(--color-text-sec)] truncate">
                           {cargo} {area ? `• ${area}` : ''}
                         </div>
                       </div>
@@ -1602,14 +1504,14 @@ export const ShiftsView: React.FC = () => {
                 })}
               </div>
             ) : (
-              <div className="p-2.5 bg-[#FEF7EE] rounded-xl border border-dashed border-[#DCB87F] text-[11px] text-[#9A5B12] text-center font-medium">
-                ⚠️ Sin colaboradores asignados a este turno
+              <div className="p-2.5 bg-[var(--color-pending-bg)] rounded-xl border border-dashed border-[var(--color-accent)] text-[11px] text-[var(--color-pending-text)] text-center font-medium">
+                ️ Sin colaboradores asignados a este turno
               </div>
             )}
           </div>
 
-          <div className="text-[10px] text-[#7A745F] text-center pt-1 border-t border-[#DEDBD1]/40">
-            💡 Clic en el día para ver opciones completas
+          <div className="text-[10px] text-[var(--color-text-sec)] text-center pt-1 border-t border-[var(--color-border)]/40">
+            Clic en el día para ver opciones completas
           </div>
         </div>
       )}

@@ -207,34 +207,19 @@ export const SolicitarDotacionModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-white rounded-2xl max-w-4xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal Institucional */}
-        <div className="p-5 sm:p-6 bg-[#075158] text-white flex items-center justify-between border-b border-[#068591]">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#068591] border border-[#DCB87F]/40 flex items-center justify-center text-[#DCB87F] shadow-inner">
-              <ClipboardList className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-serif text-lg sm:text-xl font-bold text-white tracking-wide">
-                  Solicitud de Dotación para Residente
-                </h3>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#DCB87F] text-[#075158]">
-                  MULTI-ARTÍCULO
-                </span>
-              </div>
-              <p className="text-xs text-[#DCB87F] mt-0.5">
-                Seleccione uno o varios artículos para tramitar la dotación de {activeSede?.nombre || 'la Sede'}
-              </p>
-            </div>
-          </div>
+        <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
+          <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+            Solicitud de Dotación para Residente
+          </h3>
 
           <button
             type="button"
             onClick={handleClose}
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -242,28 +227,20 @@ export const SolicitarDotacionModal: React.FC = () => {
         <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 p-5 sm:p-6 space-y-6">
           {/* Alerta de Error de Validación */}
           {errorValidacion && (
-            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl flex items-center gap-2.5 text-rose-700 text-xs font-semibold animate-in fade-in duration-150">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+            <div className="p-3.5 bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)]/30 rounded-2xl flex items-center gap-2.5 text-[var(--color-alert-text)] text-xs font-semibold animate-in fade-in duration-150">
+              <AlertCircle className="w-4 h-4 shrink-0 text-[var(--color-alert-text)]" />
               <span>{errorValidacion}</span>
             </div>
           )}
 
           {/* 1. SELECCIÓN DE RESIDENTE DESTINATARIO */}
           <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-[#C68A3D]" />
-                <span>1. Residente Destinatario de la Dotación *</span>
-              </label>
-              {residenteActual && (
-                <span className="text-[11px] text-[#5C6058] font-mono">
-                  Habitación: <strong>{residenteActual.habitacion}</strong> (Cama {residenteActual.cama})
-                </span>
-              )}
-            </div>
+            <label className="text-xs font-bold text-[var(--color-text-main)] font-sans block">
+              1. Residente Destinatario de la Dotación *
+            </label>
 
             {residenteActual ? (
-              <div className="p-3.5 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] flex items-center justify-between gap-3">
+              <div className="p-3.5 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <ResidentAvatar
                     fotoUrl={residenteActual.fotoUrl}
@@ -273,18 +250,18 @@ export const SolicitarDotacionModal: React.FC = () => {
                     sizeClass="w-11 h-11"
                     roundedClass="rounded-xl"
                     textClass="text-base"
-                    className="border border-[#DCB87F]"
+                    className="border border-[var(--color-accent)]"
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-serif font-bold text-sm text-[#075158] truncate">
+                      <span className="font-serif font-bold text-sm text-[var(--color-text-main)] truncate">
                         {residenteActual.nombreCompleto}
                       </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white text-[#075158] font-bold border border-[#DEDBD1]">
+                      <span className="text-[10px] font-sans px-2 py-0.5 rounded-md bg-white text-[var(--color-primary-dark)] font-bold border border-[var(--color-border)]">
                         {residenteActual.codigoExpediente}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#5C6058] truncate">
+                    <p className="text-[11px] text-[var(--color-text-sec)] truncate">
                       {residenteActual.tipoIdentificacion} {residenteActual.identificacion} • Movilidad: {residenteActual.nivelMovilidad || 'Estándar'}
                     </p>
                   </div>
@@ -294,7 +271,7 @@ export const SolicitarDotacionModal: React.FC = () => {
                   <select
                     value={selectedResId || ''}
                     onChange={(e) => setSelectedResId(Number(e.target.value))}
-                    className="text-xs font-semibold px-2.5 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-[#075158] hover:border-[#075158] focus:outline-none cursor-pointer"
+                    className="text-xs font-semibold px-2.5 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-[var(--color-primary-dark)] hover:border-[var(--color-primary-dark)] focus:outline-none cursor-pointer"
                   >
                     {residentes.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -305,34 +282,28 @@ export const SolicitarDotacionModal: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+              <div className="p-3 bg-[var(--color-pending-bg)] border border-[var(--color-pending-border)] rounded-xl text-xs text-[var(--color-pending-text)]">
                 No hay residentes registrados actualmente.
               </div>
             )}
           </div>
 
           {/* 2. SELECCIÓN DE ARTÍCULOS (CATÁLOGO O LIBRE) */}
-          <div className="space-y-3 pt-2 border-t border-[#DEDBD1]/60">
-            <div className="flex items-center justify-between">
-              <div>
-                <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1.5">
-                  <Package className="w-3.5 h-3.5 text-[#C68A3D]" />
-                  <span>2. Artículos de Dotación a Solicitar (Seleccione uno o más) *</span>
-                </label>
-                <p className="text-[11px] text-[#7A745F] mt-0.5">
-                  Haga clic en los artículos que necesita para agregarlos o quitarlos de la solicitud
-                </p>
-              </div>
+          <div className="space-y-3 pt-2 border-t border-[var(--color-border)]/60">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs font-bold text-[var(--color-text-main)] font-sans block">
+                2. Artículos de Dotación a Solicitar (Seleccione uno o más) *
+              </label>
 
               {/* Selector de modo: Catálogo o Personalizado */}
-              <div className="flex items-center bg-[#F2EFE9] p-0.5 rounded-xl border border-[#DEDBD1]">
+              <div className="flex items-center bg-[var(--color-surface-subtle)] p-0.5 rounded-xl border border-[var(--color-border)]">
                 <button
                   type="button"
                   onClick={() => setOrigenArticulo('catalogo')}
                   className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     origenArticulo === 'catalogo'
-                      ? 'bg-white text-[#075158] shadow-2xs'
-                      : 'text-[#7A745F] hover:text-[#075158]'
+                      ? 'bg-white text-[var(--color-primary-dark)] shadow-2xs'
+                      : 'text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)]'
                   }`}
                 >
                   Desde Catálogo
@@ -342,8 +313,8 @@ export const SolicitarDotacionModal: React.FC = () => {
                   onClick={() => setOrigenArticulo('personalizado')}
                   className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     origenArticulo === 'personalizado'
-                      ? 'bg-white text-[#075158] shadow-2xs'
-                      : 'text-[#7A745F] hover:text-[#075158]'
+                      ? 'bg-white text-[var(--color-primary-dark)] shadow-2xs'
+                      : 'text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)]'
                   }`}
                 >
                   Artículo Libre / Personalizado
@@ -353,22 +324,22 @@ export const SolicitarDotacionModal: React.FC = () => {
 
             {/* Catálogo de Artículos con Selección Múltiple */}
             {origenArticulo === 'catalogo' ? (
-              <div className="p-3.5 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
+              <div className="p-3.5 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-3">
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#7A745F]" />
+                    <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[var(--color-text-sec)]" />
                     <input
                       type="text"
                       placeholder="Buscar en catálogo (sábanas, toallas, cobijas, pañales, menaje...)"
                       value={busquedaCatalogo}
                       onChange={(e) => setBusquedaCatalogo(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] placeholder-[#9C9889] focus:outline-none focus:border-[#075158]"
+                      className="w-full pl-8 pr-3 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] placeholder-[#9C9889] focus:outline-none focus:border-[var(--color-primary-dark)]"
                     />
                   </div>
                   <select
                     value={categoriaSeleccionada}
                     onChange={(e) => setCategoriaSeleccionada(e.target.value)}
-                    className="px-2.5 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] focus:outline-none"
+                    className="px-2.5 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                   >
                     {categoriasCatalogo.map((cat) => (
                       <option key={cat} value={cat}>
@@ -390,8 +361,8 @@ export const SolicitarDotacionModal: React.FC = () => {
                         onClick={() => handleToggleArticuloCatalogo(item)}
                         className={`p-3 rounded-2xl border text-left cursor-pointer transition-all flex items-center justify-between gap-2.5 select-none ${
                           isSelected
-                            ? 'bg-[#075158] text-white border-[#075158] shadow-sm'
-                            : 'bg-white hover:bg-[#F2EFE9] border-[#DEDBD1] text-[#075158]'
+                            ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-primary-dark)] shadow-sm'
+                            : 'bg-white hover:bg-[var(--color-surface-subtle)] border-[var(--color-border)] text-[var(--color-primary-dark)]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -400,7 +371,7 @@ export const SolicitarDotacionModal: React.FC = () => {
                           </div>
                           <span
                             className={`text-[10px] font-semibold block mt-0.5 ${
-                              isSelected ? 'text-[#DCB87F]' : 'text-[#7A745F]'
+                              isSelected ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-sec)]'
                             }`}
                           >
                             {item.categoria} {item.frecuenciaCambioMeses ? `• Recambio: ${item.frecuenciaCambioMeses}m` : ''}
@@ -409,15 +380,15 @@ export const SolicitarDotacionModal: React.FC = () => {
 
                         {isSelected ? (
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30">
+                            <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-md bg-[var(--color-primary)] text-white border border-transparent">
                               Cant: {articuloSeleccionado.cantidad}
                             </span>
-                            <div className="w-6 h-6 rounded-full bg-[#DCB87F] text-[#075158] flex items-center justify-center font-bold">
+                            <div className="w-6 h-6 rounded-full bg-[var(--color-accent)] text-[var(--color-primary-dark)] flex items-center justify-center font-bold">
                               <Check className="w-3.5 h-3.5 stroke-[3]" />
                             </div>
                           </div>
                         ) : (
-                          <div className="w-6 h-6 rounded-full border-2 border-[#DEDBD1] text-[#7A745F] flex items-center justify-center shrink-0">
+                          <div className="w-6 h-6 rounded-full border-2 border-[var(--color-border)] text-[var(--color-text-sec)] flex items-center justify-center shrink-0">
                             <Plus className="w-3.5 h-3.5" />
                           </div>
                         )}
@@ -425,7 +396,7 @@ export const SolicitarDotacionModal: React.FC = () => {
                     );
                   })}
                   {catalogoFiltrado.length === 0 && (
-                    <div className="col-span-full py-4 text-center text-xs text-[#7A745F]">
+                    <div className="col-span-full py-4 text-center text-xs text-[var(--color-text-sec)]">
                       No se encontraron artículos con ese criterio. Puede ingresar uno personalizado arriba.
                     </div>
                   )}
@@ -433,13 +404,13 @@ export const SolicitarDotacionModal: React.FC = () => {
               </div>
             ) : (
               /* Agregar Artículo Libre / Personalizado */
-              <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
-                <span className="text-xs font-bold text-[#075158] uppercase font-mono block">
+              <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-3">
+                <span className="text-xs font-bold text-[var(--color-text-main)] font-sans block">
                   Registrar Artículo Personalizado a la Solicitud
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                       Nombre del Artículo *
                     </label>
                     <input
@@ -447,17 +418,17 @@ export const SolicitarDotacionModal: React.FC = () => {
                       placeholder="Ej. Cojín antiescaras especial, Pijama abrigada, Bastón 4 apoyos"
                       value={nombrePersonalizado}
                       onChange={(e) => setNombrePersonalizado(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] font-semibold focus:outline-none focus:border-[#075158]"
+                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] font-semibold focus:outline-none focus:border-[var(--color-primary-dark)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                       Categoría
                     </label>
                     <select
                       value={categoriaPersonalizada}
                       onChange={(e) => setCategoriaPersonalizada(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] focus:outline-none"
+                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none"
                     >
                       <option value="Lencería y Ropa de Cama">Lencería y Ropa de Cama</option>
                       <option value="Aseo y Cuidado Personal">Aseo y Cuidado Personal</option>
@@ -469,7 +440,7 @@ export const SolicitarDotacionModal: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                       Cantidad
                     </label>
                     <input
@@ -478,14 +449,14 @@ export const SolicitarDotacionModal: React.FC = () => {
                       max={100}
                       value={cantidadPersonalizada}
                       onChange={(e) => setCantidadPersonalizada(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="w-full px-3 py-2 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] font-bold focus:outline-none"
+                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] font-bold focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                       Especificaciones / Talla / Características
                     </label>
                     <input
@@ -493,11 +464,11 @@ export const SolicitarDotacionModal: React.FC = () => {
                       placeholder="Ej. Talla L, Algodón hipoalergénico, Cama sencilla 1.00m"
                       value={especificacionesPersonalizadas}
                       onChange={(e) => setEspecificacionesPersonalizadas(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] focus:outline-none"
+                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                       Ciclo de Reposición
                     </label>
                     <select
@@ -506,7 +477,7 @@ export const SolicitarDotacionModal: React.FC = () => {
                         const val = e.target.value === '' ? null : parseInt(e.target.value);
                         setFrecuenciaPersonalizada(val);
                       }}
-                      className="w-full px-3 py-2 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] focus:outline-none"
+                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none"
                     >
                       <option value="">Entrega única</option>
                       <option value="3">Cada 3 meses</option>
@@ -521,9 +492,9 @@ export const SolicitarDotacionModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleAgregarPersonalizado}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[#075158] hover:bg-[#068591] text-white text-xs font-bold rounded-xl transition-all cursor-pointer shadow-xs"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold rounded-xl transition-all cursor-pointer shadow-xs"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#DCB87F]" />
+                    <Plus className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                     <span>Agregar a la Solicitud</span>
                   </button>
                 </div>
@@ -534,8 +505,8 @@ export const SolicitarDotacionModal: React.FC = () => {
             <div className="space-y-2 pt-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <ShoppingBag className="w-4 h-4 text-[#C68A3D]" />
-                  <span className="text-xs font-bold text-[#075158] uppercase font-mono">
+                  <ShoppingBag className="w-4 h-4 text-[var(--color-accent)]" />
+                  <span className="text-xs font-bold text-[var(--color-text-main)] font-sans">
                     Artículos en la Solicitud ({articulosSolicitados.length} artículos • {totalUnidades} unidades)
                   </span>
                 </div>
@@ -543,7 +514,7 @@ export const SolicitarDotacionModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setArticulosSolicitados([])}
-                    className="text-[11px] font-bold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[var(--color-alert-text)] hover:text-[var(--color-alert-text)] hover:underline cursor-pointer"
                   >
                     Limpiar selección
                   </button>
@@ -555,18 +526,18 @@ export const SolicitarDotacionModal: React.FC = () => {
                   {articulosSolicitados.map((art, idx) => (
                     <div
                       key={idx}
-                      className="p-3 bg-white rounded-2xl border border-[#DEDBD1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs hover:border-[#DCB87F] transition-all"
+                      className="p-3 bg-white rounded-2xl border border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs hover:border-[var(--color-accent)] transition-all"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-xs text-[#075158]">
+                          <span className="font-bold text-xs text-[var(--color-text-main)]">
                             {art.nombreElemento}
                           </span>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#DCB87F]/30 text-[#694819]">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-accent)]/30 text-[#694819]">
                             {art.categoria}
                           </span>
                           {art.frecuenciaCambioMeses && (
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#F7F7F8] text-[#5C6058] border border-[#DEDBD1]">
+                            <span className="text-[10px] font-sans px-2 py-0.5 rounded-md bg-[var(--color-page-bg)] text-[var(--color-text-sec)] border border-[var(--color-border)]">
                               Ciclo: {art.frecuenciaCambioMeses}m
                             </span>
                           )}
@@ -579,28 +550,28 @@ export const SolicitarDotacionModal: React.FC = () => {
                             placeholder="Especificaciones o talla para este artículo (opcional)"
                             value={art.especificaciones || ''}
                             onChange={(e) => handleCambiarEspecificacion(idx, e.target.value)}
-                            className="w-full px-2.5 py-1 bg-[#F7F7F8] border border-[#DEDBD1] rounded-lg text-[11px] text-[#075158] focus:bg-white focus:outline-none focus:border-[#075158]"
+                            className="w-full px-2.5 py-1 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-lg text-[11px] text-[var(--color-text-main)] focus:bg-white focus:outline-none focus:border-[var(--color-primary-dark)]"
                           />
                         </div>
                       </div>
 
                       {/* Controles de cantidad y botón eliminar */}
                       <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
-                        <div className="flex items-center border border-[#DEDBD1] rounded-xl overflow-hidden bg-white">
+                        <div className="flex items-center border border-[var(--color-border)] rounded-xl overflow-hidden bg-white">
                           <button
                             type="button"
                             onClick={() => handleCambiarCantidad(idx, art.cantidad - 1)}
-                            className="w-7 h-7 bg-[#F7F7F8] hover:bg-[#EAE6DD] text-[#075158] font-bold text-xs flex items-center justify-center cursor-pointer"
+                            className="w-7 h-7 bg-[var(--color-page-bg)] hover:bg-[#EAE6DD] text-[var(--color-primary-dark)] font-bold text-xs flex items-center justify-center cursor-pointer"
                           >
                             -
                           </button>
-                          <span className="w-9 text-center text-xs font-bold text-[#075158]">
+                          <span className="w-9 text-center text-xs font-bold text-[var(--color-primary-dark)]">
                             {art.cantidad}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleCambiarCantidad(idx, art.cantidad + 1)}
-                            className="w-7 h-7 bg-[#F7F7F8] hover:bg-[#EAE6DD] text-[#075158] font-bold text-xs flex items-center justify-center cursor-pointer"
+                            className="w-7 h-7 bg-[var(--color-page-bg)] hover:bg-[#EAE6DD] text-[var(--color-primary-dark)] font-bold text-xs flex items-center justify-center cursor-pointer"
                           >
                             +
                           </button>
@@ -609,7 +580,7 @@ export const SolicitarDotacionModal: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleEliminarArticulo(idx)}
-                          className="w-7 h-7 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-xl bg-[var(--color-alert-bg)] hover:bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] flex items-center justify-center transition-colors cursor-pointer"
                           title="Quitar artículo de la solicitud"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -619,7 +590,7 @@ export const SolicitarDotacionModal: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <div className="p-4 bg-[#FEF7EE] rounded-2xl border border-dashed border-[#DCB87F] text-center text-xs text-[#9A5B12]">
+                <div className="p-4 bg-[var(--color-pending-bg)] rounded-2xl border border-dashed border-[var(--color-accent)] text-center text-xs text-[var(--color-pending-text)]">
                   No has agregado artículos a la solicitud. Haz clic en las tarjetas del catálogo arriba o usa la pestaña de artículo personalizado.
                 </div>
               )}
@@ -627,16 +598,16 @@ export const SolicitarDotacionModal: React.FC = () => {
           </div>
 
           {/* 3. PARÁMETROS GENERALES DE LA SOLICITUD */}
-          <div className="space-y-4 pt-2 border-t border-[#DEDBD1]/60">
-            <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#C68A3D]" />
+          <div className="space-y-4 pt-2 border-t border-[var(--color-border)]/60">
+            <label className="text-xs font-bold text-[var(--color-text-main)] font-sans flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[var(--color-accent)]" />
               <span>3. Parámetros Generales de la Solicitud</span>
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* Nivel de Prioridad */}
               <div>
-                <label className="block text-[11px] font-bold text-[#5C6058] mb-1">
+                <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                   Prioridad de Solicitud *
                 </label>
                 <div className="grid grid-cols-3 gap-1">
@@ -645,8 +616,8 @@ export const SolicitarDotacionModal: React.FC = () => {
                     onClick={() => setPrioridad('Normal')}
                     className={`py-2 px-1 text-[11px] font-bold rounded-xl border text-center transition-all cursor-pointer ${
                       prioridad === 'Normal'
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 font-extrabold shadow-2xs'
-                        : 'bg-white text-[#5C6058] border-[#DEDBD1] hover:bg-[#F7F7F8]'
+                        ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-text)]/30 font-bold shadow-2xs'
+                        : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-page-bg)]'
                     }`}
                   >
                     Normal
@@ -656,8 +627,8 @@ export const SolicitarDotacionModal: React.FC = () => {
                     onClick={() => setPrioridad('Alta')}
                     className={`py-2 px-1 text-[11px] font-bold rounded-xl border text-center transition-all cursor-pointer ${
                       prioridad === 'Alta'
-                        ? 'bg-amber-50 text-amber-800 border-amber-300 font-extrabold shadow-2xs'
-                        : 'bg-white text-[#5C6058] border-[#DEDBD1] hover:bg-[#F7F7F8]'
+                        ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-pending-border)] font-bold shadow-2xs'
+                        : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-page-bg)]'
                     }`}
                   >
                     Alta
@@ -667,8 +638,8 @@ export const SolicitarDotacionModal: React.FC = () => {
                     onClick={() => setPrioridad('Urgente')}
                     className={`py-2 px-1 text-[11px] font-bold rounded-xl border text-center transition-all cursor-pointer ${
                       prioridad === 'Urgente'
-                        ? 'bg-rose-50 text-rose-800 border-rose-300 font-extrabold shadow-2xs'
-                        : 'bg-white text-[#5C6058] border-[#DEDBD1] hover:bg-[#F7F7F8]'
+                        ? 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border-[var(--color-alert-text)]/30 font-bold shadow-2xs'
+                        : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-page-bg)]'
                     }`}
                   >
                     Urgente
@@ -678,13 +649,13 @@ export const SolicitarDotacionModal: React.FC = () => {
 
               {/* Motivo de la Solicitud */}
               <div>
-                <label className="block text-[11px] font-bold text-[#5C6058] mb-1">
+                <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                   Motivo de la Solicitud *
                 </label>
                 <select
                   value={motivoSolicitud}
                   onChange={(e) => setMotivoSolicitud(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] font-semibold focus:outline-none focus:border-[#075158]"
+                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] font-semibold focus:outline-none focus:border-[var(--color-primary-dark)]"
                 >
                   <option value="Nuevo ingreso al centro">Nuevo ingreso al centro</option>
                   <option value="Reposición por desgaste natural">Reposición por desgaste natural</option>
@@ -698,16 +669,16 @@ export const SolicitarDotacionModal: React.FC = () => {
 
               {/* Fecha Requerida / Estimada */}
               <div>
-                <label className="block text-[11px] font-bold text-[#5C6058] mb-1">
+                <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                   Fecha Estimada / Requerida
                 </label>
                 <div className="relative">
-                  <Calendar className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#7A745F]" />
+                  <Calendar className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[var(--color-text-sec)]" />
                   <input
                     type="date"
                     value={fechaRequerida}
                     onChange={(e) => setFechaRequerida(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] font-semibold focus:outline-none focus:border-[#075158]"
+                    className="w-full pl-8 pr-3 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] font-semibold focus:outline-none focus:border-[var(--color-primary-dark)]"
                   />
                 </div>
               </div>
@@ -715,7 +686,7 @@ export const SolicitarDotacionModal: React.FC = () => {
 
             {/* Observaciones generales para almacén */}
             <div>
-              <label className="block text-[11px] font-bold text-[#5C6058] mb-1">
+              <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                 Observaciones Generales para Almacén / Compras
               </label>
               <input
@@ -723,16 +694,16 @@ export const SolicitarDotacionModal: React.FC = () => {
                 placeholder="Observaciones generales para compras o personal de almacén/enfermería"
                 value={notasGenerales}
                 onChange={(e) => setNotasGenerales(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-[#DEDBD1] rounded-xl text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
+                className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary-dark)]"
               />
             </div>
           </div>
 
           {/* Resumen Informativo */}
-          <div className="p-3.5 bg-[#FEF7EE] rounded-2xl border border-[#DCB87F]/40 flex items-start gap-3">
-            <Info className="w-4 h-4 text-[#9A5B12] shrink-0 mt-0.5" />
+          <div className="p-3.5 bg-[var(--color-pending-bg)] rounded-2xl border border-[var(--color-accent)]/40 flex items-start gap-3">
+            <Info className="w-4 h-4 text-[var(--color-pending-text)] shrink-0 mt-0.5" />
             <div className="text-xs text-[#694819] leading-relaxed">
-              <p className="font-bold text-[#9A5B12]">
+              <p className="font-bold text-[var(--color-pending-text)]">
                 Flujo Operativo de Solicitud Multi-Artículo:
               </p>
               <p className="mt-0.5 text-[11px]">
@@ -742,11 +713,11 @@ export const SolicitarDotacionModal: React.FC = () => {
           </div>
 
           {/* Botones de Acción */}
-          <div className="pt-3 border-t border-[#DEDBD1] flex items-center justify-between gap-3">
+          <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2.5 text-xs text-[#5C6058] font-bold hover:bg-[#F2EFE9] rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2.5 text-xs text-[var(--color-text-sec)] font-bold hover:bg-[var(--color-surface-subtle)] rounded-xl transition-colors cursor-pointer"
             >
               Cancelar
             </button>
@@ -754,9 +725,8 @@ export const SolicitarDotacionModal: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting || !selectedResId || articulosSolicitados.length === 0}
-              className="flex items-center gap-2 px-6 py-2.5 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="min-h-[44px] flex items-center justify-center px-6 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ClipboardList className="w-4 h-4 text-[#DCB87F]" />
               <span>
                 {isSubmitting
                   ? 'Registrando...'

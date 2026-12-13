@@ -79,26 +79,16 @@ export const GestionDotacionModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-white rounded-2xl max-w-4xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal */}
-        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#068591] border border-[#DCB87F]/40 flex items-center justify-center text-[#DCB87F]">
-              <Package className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-serif text-xl font-bold text-white">
-                  Plantilla y Catálogo de Dotación de Ingreso
-                </h3>
-                <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#DCB87F]/20 text-[#DCB87F] border border-[#DCB87F]/30">
-                  {catalogoDotacion.length} artículos
-                </span>
-              </div>
-              <p className="text-xs text-[#CFC9B8] mt-0.5">
-                Configure la lista genérica sugerida al admitir residentes y su periodicidad obligatoria de recambio
-              </p>
-            </div>
+        <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
+            <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+              Plantilla y Catálogo de Dotación de Ingreso
+            </h3>
+            <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
+              {catalogoDotacion.length} artículos
+            </span>
           </div>
 
           <button
@@ -107,25 +97,25 @@ export const GestionDotacionModal: React.FC = () => {
               setIsGestionDotacionOpen(false);
               setModoEdicion(false);
             }}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content Body */}
         <div className="p-6 overflow-y-auto flex-1 space-y-6">
           {modoEdicion ? (
-            <form onSubmit={handleGuardar} className="p-5 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#DEDBD1]">
-                <h4 className="font-serif font-bold text-sm text-[#075158] flex items-center gap-2">
-                  <Package className="w-4 h-4 text-[#C68A3D]" />
+            <form onSubmit={handleGuardar} className="p-5 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
+                <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)] flex items-center gap-2">
+                  <Package className="w-4 h-4 text-[var(--color-accent)]" />
                   <span>{elementoEditando.id ? 'Editar Artículo del Catálogo' : 'Nuevo Artículo para la Plantilla'}</span>
                 </h4>
                 <button
                   type="button"
                   onClick={() => setModoEdicion(false)}
-                  className="text-xs text-[#7A745F] hover:text-[#075158] font-bold"
+                  className="text-xs text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] font-bold"
                 >
                   Cancelar
                 </button>
@@ -133,7 +123,7 @@ export const GestionDotacionModal: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
                     Nombre del Artículo *
                   </label>
                   <input
@@ -142,18 +132,18 @@ export const GestionDotacionModal: React.FC = () => {
                     value={elementoEditando.nombreElemento || ''}
                     onChange={(e) => setElementoEditando({ ...elementoEditando, nombreElemento: e.target.value })}
                     placeholder="Ej. Juego de sábanas completo"
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-sm text-[#075158] focus:outline-none focus:border-[#075158]"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-sm text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
                     Categoría *
                   </label>
                   <select
                     value={elementoEditando.categoria || 'Lencería y Ropa de Cama'}
                     onChange={(e) => setElementoEditando({ ...elementoEditando, categoria: e.target.value })}
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-sm text-[#075158] focus:outline-none focus:border-[#075158]"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-sm text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                   >
                     <option value="Lencería y Ropa de Cama">Lencería y Ropa de Cama</option>
                     <option value="Aseo y Cuidado Personal">Aseo y Cuidado Personal</option>
@@ -165,7 +155,7 @@ export const GestionDotacionModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
                     Cantidad por Defecto *
                   </label>
                   <input
@@ -174,12 +164,12 @@ export const GestionDotacionModal: React.FC = () => {
                     required
                     value={elementoEditando.cantidadDefecto || 1}
                     onChange={(e) => setElementoEditando({ ...elementoEditando, cantidadDefecto: parseInt(e.target.value) || 1 })}
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-sm text-[#075158] focus:outline-none focus:border-[#075158]"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-sm text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
                     Periodicidad de Cambio (Meses)
                   </label>
                   <select
@@ -188,7 +178,7 @@ export const GestionDotacionModal: React.FC = () => {
                       const val = e.target.value === '' ? null : parseInt(e.target.value);
                       setElementoEditando({ ...elementoEditando, frecuenciaCambioMeses: val });
                     }}
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-sm text-[#075158] focus:outline-none focus:border-[#075158]"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-sm text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                   >
                     <option value="">Entrega Única (Sin reposición periódica)</option>
                     <option value="1">Cada mes (1 mes) - Consumibles de higiene</option>
@@ -201,7 +191,7 @@ export const GestionDotacionModal: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#075158] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
                   Descripción o Especificaciones
                 </label>
                 <textarea
@@ -209,45 +199,44 @@ export const GestionDotacionModal: React.FC = () => {
                   value={elementoEditando.descripcion || ''}
                   onChange={(e) => setElementoEditando({ ...elementoEditando, descripcion: e.target.value })}
                   placeholder="Especificaciones técnicas, telas hipoalergénicas, medidas estándar, etc."
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-sm text-[#075158] focus:outline-none focus:border-[#075158]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-sm text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                 />
               </div>
 
               <div className="flex flex-wrap items-center gap-6 pt-2">
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-[#075158]">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-[var(--color-primary-dark)]">
                   <input
                     type="checkbox"
                     checked={elementoEditando.esSugeridoIngreso ?? true}
                     onChange={(e) => setElementoEditando({ ...elementoEditando, esSugeridoIngreso: e.target.checked })}
-                    className="rounded border-[#DEDBD1] text-[#075158] focus:ring-[#075158]"
+                    className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)] focus:ring-[var(--color-primary-dark)]"
                   />
                   <span>Sugerir automáticamente al admitir un residente</span>
                 </label>
 
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-[#075158]">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-[var(--color-primary-dark)]">
                   <input
                     type="checkbox"
                     checked={elementoEditando.estado === 'Activo'}
                     onChange={(e) => setElementoEditando({ ...elementoEditando, estado: e.target.checked ? 'Activo' : 'Inactivo' })}
-                    className="rounded border-[#DEDBD1] text-[#075158] focus:ring-[#075158]"
+                    className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)] focus:ring-[var(--color-primary-dark)]"
                   />
                   <span>Artículo Activo en el catálogo</span>
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#DEDBD1]">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--color-border)]">
                 <button
                   type="button"
                   onClick={() => setModoEdicion(false)}
-                  className="px-4 py-2 bg-white border border-[#DEDBD1] text-xs font-bold text-[#5C6058] rounded-xl hover:bg-[#EFECE6] cursor-pointer"
+                  className="px-4 py-2 bg-white border border-[var(--color-border)] text-xs font-bold text-[var(--color-text-sec)] rounded-xl hover:bg-[#EFECE6] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 px-5 py-2 bg-[#075158] hover:bg-[#068591] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                  className="flex items-center gap-2 px-5 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
                 >
-                  <Save className="w-3.5 h-3.5" />
                   <span>Guardar Artículo</span>
                 </button>
               </div>
@@ -255,43 +244,44 @@ export const GestionDotacionModal: React.FC = () => {
           ) : (
             <>
               {/* Barra de herramientas */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1]">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-bold text-[#7A745F] font-mono uppercase">Filtrar:</span>
-                  <button
-                    type="button"
-                    onClick={() => setCategoriaFiltro('TODAS')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                      categoriaFiltro === 'TODAS'
-                        ? 'bg-[#075158] text-white'
-                        : 'bg-white text-[#5C6058] border border-[#DEDBD1] hover:bg-[#EFECE6]'
-                    }`}
-                  >
-                    Todas ({catalogoDotacion.length})
-                  </button>
-                  {categorias.map((cat) => (
+              <div className={`flex flex-col sm:flex-row items-start sm:items-center ${catalogoDotacion.length > 0 ? 'justify-between' : 'justify-end'} gap-3 p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)]`}>
+                {catalogoDotacion.length > 0 && (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-semibold text-[var(--color-text-sec)] font-sans">Filtrar:</span>
                     <button
-                      key={cat}
                       type="button"
-                      onClick={() => setCategoriaFiltro(cat)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                        categoriaFiltro === cat
-                          ? 'bg-[#075158] text-white'
-                          : 'bg-white text-[#5C6058] border border-[#DEDBD1] hover:bg-[#EFECE6]'
+                      onClick={() => setCategoriaFiltro('TODAS')}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                        categoriaFiltro === 'TODAS'
+                          ? 'bg-[var(--color-primary-dark)] text-white'
+                          : 'bg-white text-[var(--color-text-sec)] border border-[var(--color-border)] hover:bg-[var(--color-surface-subtle)]'
                       }`}
                     >
-                      {cat}
+                      Todas ({catalogoDotacion.length})
                     </button>
-                  ))}
-                </div>
+                    {categorias.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setCategoriaFiltro(cat)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                          categoriaFiltro === cat
+                            ? 'bg-[var(--color-primary-dark)] text-white'
+                            : 'bg-white text-[var(--color-text-sec)] border border-[var(--color-border)] hover:bg-[var(--color-surface-subtle)]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 <button
                   type="button"
                   onClick={handleIniciarNuevo}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shrink-0"
+                  className="min-h-[44px] flex items-center justify-center px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-semibold rounded-xl text-xs transition-colors cursor-pointer shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#DCB87F]" />
-                  <span>+ Agregar Artículo a la Plantilla</span>
+                  <span>Agregar Artículo a la Plantilla</span>
                 </button>
               </div>
 
@@ -300,15 +290,15 @@ export const GestionDotacionModal: React.FC = () => {
                 {catalogoFiltrado.map((item) => (
                   <div
                     key={item.id}
-                    className="p-4 bg-white rounded-2xl border border-[#DEDBD1] hover:border-[#C68A3D] transition-all shadow-sm space-y-2.5 flex flex-col justify-between"
+                    className="p-4 bg-white rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-all shadow-sm space-y-2.5 flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#DCB87F]/25 text-[#694819]">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--color-accent)]/25 text-[#694819]">
                             {item.categoria}
                           </span>
-                          <h4 className="font-bold text-sm text-[#075158] mt-1">
+                          <h4 className="font-bold text-sm text-[var(--color-primary-dark)] mt-1">
                             {item.nombreElemento}
                           </h4>
                         </div>
@@ -317,7 +307,7 @@ export const GestionDotacionModal: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleIniciarEditar(item)}
-                            className="p-1.5 hover:bg-[#FEF7EE] text-[#9A5B12] rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 hover:bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] rounded-lg transition-colors cursor-pointer"
                             title="Editar artículo"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -336,7 +326,7 @@ export const GestionDotacionModal: React.FC = () => {
                                 eliminarElementoCatalogo(item.id);
                               }
                             }}
-                            className="p-1.5 hover:bg-red-50 text-red-600 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 hover:bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] rounded-lg transition-colors cursor-pointer"
                             title="Eliminar artículo"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -345,19 +335,19 @@ export const GestionDotacionModal: React.FC = () => {
                       </div>
 
                       {item.descripcion && (
-                        <p className="text-xs text-[#5C6058] mt-1 leading-relaxed">
+                        <p className="text-xs text-[var(--color-text-sec)] mt-1 leading-relaxed">
                           {item.descripcion}
                         </p>
                       )}
                     </div>
 
-                    <div className="pt-2 border-t border-[#DEDBD1]/60 flex items-center justify-between text-xs text-[#7A745F]">
+                    <div className="pt-2 border-t border-[var(--color-border)]/60 flex items-center justify-between text-xs text-[var(--color-text-sec)]">
                       <div className="flex items-center gap-3">
                         <span>
-                          Cant. sugerida: <strong className="text-[#075158]">{item.cantidadDefecto}</strong>
+                          Cant. sugerida: <strong className="text-[var(--color-primary-dark)]">{item.cantidadDefecto}</strong>
                         </span>
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[#C68A3D]" />
+                          <Clock className="w-3 h-3 text-[var(--color-accent)]" />
                           {item.frecuenciaCambioMeses
                             ? `Recambio cada ${item.frecuenciaCambioMeses} meses`
                             : 'Entrega única'}
@@ -365,7 +355,7 @@ export const GestionDotacionModal: React.FC = () => {
                       </div>
 
                       {item.esSugeridoIngreso && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1E7A4C]/15 text-[#1E7A4C]">
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-success-text)]/15 text-[var(--color-success-text)]">
                           En Admisión
                         </span>
                       )}
@@ -378,9 +368,9 @@ export const GestionDotacionModal: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-[#DEDBD1] bg-[#F7F7F8] flex items-center justify-between">
-          <span className="text-xs text-[#7A745F]">
-            💡 Los artículos activos con "En Admisión" aparecerán pre-seleccionados al admitir nuevos residentes.
+        <div className="p-4 border-t border-[var(--color-border)] bg-[var(--color-page-bg)] flex items-center justify-between">
+          <span className="text-xs text-[var(--color-text-sec)]">
+            Los artículos activos con "En Admisión" aparecerán pre-seleccionados al admitir nuevos residentes.
           </span>
           <button
             type="button"
@@ -388,7 +378,7 @@ export const GestionDotacionModal: React.FC = () => {
               setIsGestionDotacionOpen(false);
               setModoEdicion(false);
             }}
-            className="px-5 py-2.5 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
+            className="px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
           >
             Cerrar Gestión
           </button>

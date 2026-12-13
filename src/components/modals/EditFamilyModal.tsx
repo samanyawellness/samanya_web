@@ -129,60 +129,55 @@ export const EditFamilyModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-white rounded-2xl max-w-xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
-        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#C68A3D]/30 flex items-center justify-center text-[#DCB87F]">
-              <HeartHandshake className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-serif text-lg font-bold text-white">
-                Editar Información del Familiar / Acudiente
-              </h3>
-              <p className="text-xs text-[#DCB87F]">
-                {editingFamiliar.nombreCompleto} • {editingFamiliar.tipoIdentificacion} {editingFamiliar.identificacion}
-              </p>
-            </div>
+        <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
+          <div>
+            <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+              Editar Información del Acudiente
+            </h3>
+            <p className="text-xs text-[var(--color-text-sec)] mt-0.5">
+              {editingFamiliar.nombreCompleto} • {editingFamiliar.tipoIdentificacion} {editingFamiliar.identificacion}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={handleClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* Foto del Familiar (Opcional) */}
-          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
+          <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex items-center gap-4">
             <div className="relative">
               {fotoPreview ? (
                 <img
                   src={fotoPreview}
                   alt={editingFamiliar.nombreCompleto}
-                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C68A3D] shadow-xs"
+                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[var(--color-accent)] shadow-xs"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-2xl bg-[#E8E4D9] flex items-center justify-center text-[#7A745F] border border-[#DEDBD1]">
-                  <Camera className="w-7 h-7 text-[#9A917A]" />
+                <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-subtle)] flex items-center justify-center text-[var(--color-text-sec)] border border-[var(--color-border)]">
+                  <Camera className="w-7 h-7 text-[var(--color-text-sec)]" />
                 </div>
               )}
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs font-bold text-[#075158] mb-1">
-                Foto del Familiar / Acudiente <span className="text-[#7A745F] font-normal">(Opcional)</span>
+              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+                Foto del Familiar / Acudiente <span className="text-[var(--color-text-sec)] font-normal">(Opcional)</span>
               </label>
-              <p className="text-[11px] text-[#7A745F] mb-2">
+              <p className="text-[11px] text-[var(--color-text-sec)] mb-2">
                 Suba una foto clara en formato JPG o PNG para identificación rápida.
               </p>
               <div className="flex items-center gap-2">
-                <label className="px-3 py-1.5 bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
-                  <Camera className="w-3.5 h-3.5 text-[#C68A3D]" />
+                <label className="px-3 py-1.5 bg-white hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
+                  <Camera className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                   <span>{fotoPreview ? 'Cambiar Foto' : 'Seleccionar Archivo'}</span>
                   <input
                     type="file"
@@ -195,7 +190,7 @@ export const EditFamilyModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleRemovePhoto}
-                    className="px-2.5 py-1.5 text-xs text-[#A4453A] hover:bg-[#FBE8E6] rounded-xl transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs text-[var(--color-alert-text)] hover:bg-[var(--color-alert-bg)] rounded-xl transition-colors cursor-pointer"
                   >
                     Quitar
                   </button>
@@ -205,12 +200,12 @@ export const EditFamilyModal: React.FC = () => {
           </div>
 
           {/* Indicador de Principal */}
-          <div className="p-3.5 bg-[#FEF7EE] rounded-2xl border border-[#DCB87F] flex items-center justify-between">
+          <div className="p-3.5 bg-[var(--color-pending-bg)] rounded-2xl border border-[var(--color-accent)] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Star className={`w-5 h-5 ${esPrincipal ? 'text-[#C68A3D] fill-[#C68A3D]' : 'text-[#9A917A]'}`} />
+              <Star className={`w-5 h-5 ${esPrincipal ? 'text-[var(--color-accent)] fill-[var(--color-accent)]' : 'text-[var(--color-text-sec)]'}`} />
               <div>
-                <div className="text-xs font-bold text-[#075158]">Contacto / Acudiente Principal</div>
-                <div className="text-[11px] text-[#7A745F]">
+                <div className="text-xs font-bold text-[var(--color-primary-dark)]">Contacto / Acudiente Principal</div>
+                <div className="text-[11px] text-[var(--color-text-sec)]">
                   Receptor prioritario de novedades médicas, autorizaciones y pagos
                 </div>
               </div>
@@ -222,19 +217,19 @@ export const EditFamilyModal: React.FC = () => {
                 onChange={(e) => setEsPrincipal(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-[#DEDBD1] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#068591]"></div>
+              <div className="w-11 h-6 bg-[var(--color-border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[var(--color-border)] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--color-primary)]"></div>
             </label>
           </div>
 
           {/* 1. Nombres y Documento */}
           <div>
-            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <HeartHandshake className="w-4 h-4 text-[#C68A3D]" />
+            <h4 className="text-xs font-bold font-sans text-[var(--color-primary-dark)] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <HeartHandshake className="w-4 h-4 text-[var(--color-accent)]" />
               1. Identificación y Nombres
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Nombres *
                 </label>
                 <input
@@ -242,12 +237,12 @@ export const EditFamilyModal: React.FC = () => {
                   required
                   value={formData.nombres || ''}
                   onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Apellidos *
                 </label>
                 <input
@@ -255,18 +250,18 @@ export const EditFamilyModal: React.FC = () => {
                   required
                   value={formData.apellidos || ''}
                   onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Tipo Doc
                 </label>
                 <select
                   value={formData.tipoIdentificacion || 'CC'}
                   onChange={(e) => setFormData({ ...formData, tipoIdentificacion: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                 >
                   <option value="CC">CC - Cédula de Ciudadanía</option>
                   <option value="CE">CE - Cédula de Extranjería</option>
@@ -275,7 +270,7 @@ export const EditFamilyModal: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Número Identificación *
                 </label>
                 <input
@@ -283,21 +278,21 @@ export const EditFamilyModal: React.FC = () => {
                   required
                   value={formData.identificacion || ''}
                   onChange={(e) => setFormData({ ...formData, identificacion: limpiarIdentificacion(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                 />
               </div>
             </div>
           </div>
 
           {/* 2. Canales de Contacto */}
-          <div className="pt-4 border-t border-[#DEDBD1]">
-            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-[#C68A3D]" />
+          <div className="pt-4 border-t border-[var(--color-border)]">
+            <h4 className="text-xs font-bold font-sans text-[var(--color-primary-dark)] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <Phone className="w-4 h-4 text-[var(--color-accent)]" />
               2. Canales de Contacto y Notificación
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Teléfono Principal (Móvil/WhatsApp) *
                 </label>
                 <input
@@ -305,51 +300,51 @@ export const EditFamilyModal: React.FC = () => {
                   required
                   value={formData.telefonoPrincipal || ''}
                   onChange={(e) => setFormData({ ...formData, telefonoPrincipal: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Teléfono Secundario
                 </label>
                 <input
                   type="tel"
                   value={formData.telefonoSecundario || ''}
                   onChange={(e) => setFormData({ ...formData, telefonoSecundario: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-[#4B4636] mb-1 flex items-center justify-between">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center justify-between">
                   <span>Correo Electrónico *</span>
-                  <span className="text-[10px] text-[#C68A3D] font-semibold">Obligatorio</span>
+                  <span className="text-[10px] text-[var(--color-accent)] font-semibold">Obligatorio</span>
                 </label>
                 <input
                   type="email"
                   required
                   value={formData.email || ''}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className={`w-full px-3 py-2 rounded-xl border text-xs font-semibold text-[#075158] focus:outline-none ${
+                  className={`w-full px-3 py-2 rounded-xl border text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none ${
                     !formData.email?.trim()
-                      ? 'border-amber-300 bg-amber-50/20 focus:border-[#C68A3D]'
-                      : 'border-[#DEDBD1] bg-[#F7F7F8] focus:border-[#C68A3D]'
+                      ? 'border-[var(--color-pending-border)] bg-[var(--color-pending-bg)]/20 focus:border-[var(--color-accent)]'
+                      : 'border-[var(--color-border)] bg-[var(--color-page-bg)] focus:border-[var(--color-accent)]'
                   }`}
                 />
-                <span className="text-[10px] text-[#5C6058] mt-0.5 block">
+                <span className="text-[10px] text-[var(--color-text-sec)] mt-0.5 block">
                   Requerido para la cuenta y notificaciones del familiar.
                 </span>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Canal Preferido de Notificación
                 </label>
                 <select
                   value={formData.canalNotificacionPref || 'WhatsApp'}
                   onChange={(e) => setFormData({ ...formData, canalNotificacionPref: e.target.value as 'WhatsApp' | 'Correo' | 'Push App' | 'Llamada' })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                 >
                   <option value="WhatsApp">WhatsApp (Reportes y Signos)</option>
                   <option value="Correo">Correo Electrónico</option>
@@ -361,42 +356,42 @@ export const EditFamilyModal: React.FC = () => {
           </div>
 
           {/* 3. Domicilio */}
-          <div className="pt-4 border-t border-[#DEDBD1]">
-            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#C68A3D]" />
+          <div className="pt-4 border-t border-[var(--color-border)]">
+            <h4 className="text-xs font-bold font-sans text-[var(--color-primary-dark)] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-[var(--color-accent)]" />
               3. Dirección de Residencia
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Dirección
                 </label>
                 <input
                   type="text"
                   value={formData.direccion || ''}
                   onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Ciudad
                 </label>
                 <input
                   type="text"
                   value={formData.ciudad || ''}
                   onChange={(e) => setFormData({ ...formData, ciudad: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* 4. Acceso y Contraseña */}
-          <div className="pt-4 border-t border-[#DEDBD1]">
-            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <KeyRound className="w-4 h-4 text-[#068591]" />
+          <div className="pt-4 border-t border-[var(--color-border)]">
+            <h4 className="text-xs font-bold font-sans text-[var(--color-primary-dark)] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <KeyRound className="w-4 h-4 text-[var(--color-primary)]" />
               Acceso y Contraseña
             </h4>
             <AdminResetPasswordPanel
@@ -419,12 +414,12 @@ export const EditFamilyModal: React.FC = () => {
           </div>
 
           {/* Footer de Acciones con Botón de Eliminar */}
-          <div className="pt-4 border-t border-[#DEDBD1] flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleDelete}
               disabled={deleting || loading}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#FBE8E6] hover:bg-[#f8d2ce] text-[#A4453A] font-bold rounded-xl text-xs transition-colors cursor-pointer border border-[#E9A8A0] disabled:opacity-50"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[var(--color-alert-bg)] hover:bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] font-bold rounded-xl text-xs transition-colors cursor-pointer border border-[var(--color-alert-text)] disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>{deleting ? 'Eliminando...' : 'Eliminar Familiar'}</span>
@@ -434,7 +429,7 @@ export const EditFamilyModal: React.FC = () => {
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] rounded-xl cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] rounded-xl cursor-pointer"
               >
                 Cancelar
               </button>
@@ -442,9 +437,8 @@ export const EditFamilyModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading || deleting}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
               >
-                <Save className="w-4 h-4" />
                 <span>{loading ? 'Guardando...' : 'Guardar Cambios'}</span>
               </button>
             </div>

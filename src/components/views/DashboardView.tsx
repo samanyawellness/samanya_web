@@ -1,15 +1,9 @@
 import React from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import {
-  Users,
   Clock,
-  CheckCircle2,
   AlertTriangle,
-  UserPlus,
-  HeartHandshake,
-  UserCheck,
   Building2,
-  CalendarDays,
   FileCheck2,
   ArrowRight,
   ShieldAlert,
@@ -32,9 +26,6 @@ export const DashboardView: React.FC = () => {
     searchQuery,
     setSearchQuery,
     setActiveTab,
-    setIsRegisterResidentOpen,
-    setIsRegisterFamilyOpen,
-    setIsRegisterWorkerOpen,
     setIsEditSedeOpen,
     setSelectedResidente,
     setIsResidenteDetailOpen
@@ -47,71 +38,32 @@ export const DashboardView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Bienvenida & Resumen Superior */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#075158] to-[#068591] p-6 rounded-3xl text-white shadow-md">
-        <div>
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#DCB87F]">
-            Panel de Dirección • {activeSede.nombre}
-          </span>
-          <h2 className="font-serif text-2xl font-bold mt-1 text-white">
-            Resumen Operativo y Clínico del Día
-          </h2>
-          <p className="text-sm text-[#CFC9B8] mt-1 max-w-xl">
-            Supervisión integral de ocupación de camas, cobertura de turnos asistenciales, talento humano y novedades de residentes.
-          </p>
-        </div>
-
-        {/* Acciones Rápidas */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setIsRegisterResidentOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>Admitir Residente</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsRegisterFamilyOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs border border-white/20 transition-all cursor-pointer"
-          >
-            <HeartHandshake className="w-4 h-4 text-[#DCB87F]" />
-            <span>Registrar Familiar</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsRegisterWorkerOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs border border-white/20 transition-all cursor-pointer"
-          >
-            <UserCheck className="w-4 h-4 text-[#D8B4F8]" />
-            <span>Nuevo Colaborador</span>
-          </button>
-        </div>
+      {/* 1. Título de Resumen General */}
+      <div>
+        <h2 className="font-serif text-[22px] font-bold text-[var(--color-text-main)]">
+          Resumen general del día
+        </h2>
       </div>
 
       {/* 1.5. Sección Activa de Resultados si se busca desde la cabecera */}
       {searchQuery.trim() && (
-        <div className="bg-[#FAF8F5] border-2 border-[#C68A3D] rounded-3xl p-6 shadow-md space-y-4 animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[#DEDBD1] pb-3">
+        <div className="bg-[var(--color-card-bg)] border border-[var(--color-border)] rounded-2xl p-6 space-y-4 animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[var(--color-border)] pb-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#C68A3D]/15 text-[#C68A3D] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-special-bg)] text-[var(--color-primary-dark)] flex items-center justify-center">
                 <Search className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-serif font-bold text-lg text-[#075158]">
-                  Resultados para: <span className="text-[#C68A3D]">"{searchQuery}"</span>
+                <h3 className="font-serif font-bold text-lg text-[var(--color-primary-dark)]">
+                  Resultados para "{searchQuery}"
                 </h3>
-                <p className="text-xs text-[#7A745F]">
-                  Coincidencias en residentes, habitaciones y personal asistencial de {activeSede.nombre}
-                </p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] bg-white border border-[#DEDBD1] rounded-xl hover:bg-[#F7F7F8] transition-colors cursor-pointer shadow-2xs"
+              className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] bg-[var(--color-surface-muted)] rounded-xl hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
               <span>Limpiar búsqueda</span>
@@ -139,11 +91,11 @@ export const DashboardView: React.FC = () => {
 
             if (matchedRes.length === 0 && matchedWork.length === 0) {
               return (
-                <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-[#DEDBD1] space-y-1">
-                  <p className="font-semibold text-sm text-[#075158]">
+                <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-[var(--color-border)] space-y-1">
+                  <p className="font-semibold text-sm text-[var(--color-primary-dark)]">
                     No se encontraron coincidencias para "{searchQuery}"
                   </p>
-                  <p className="text-xs text-[#7A745F]">
+                  <p className="text-xs text-[var(--color-text-sec)]">
                     Prueba buscando por nombre, número de documento, habitación o especialidad.
                   </p>
                 </div>
@@ -159,7 +111,7 @@ export const DashboardView: React.FC = () => {
                       setSelectedResidente(res);
                       setIsResidenteDetailOpen(true);
                     }}
-                    className="p-4 bg-white rounded-2xl border border-[#DEDBD1] hover:border-[#C68A3D] shadow-2xs cursor-pointer transition-all flex flex-col justify-between space-y-3 group"
+                    className="p-4 bg-white rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-accent)] shadow-2xs cursor-pointer transition-all flex flex-col justify-between space-y-3 group"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -173,24 +125,21 @@ export const DashboardView: React.FC = () => {
                           textClass="text-sm"
                         />
                         <div>
-                          <h4 className="font-serif font-bold text-sm text-[#075158] group-hover:text-[#C68A3D] transition-colors">
+                          <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)] group-hover:text-[var(--color-accent)] transition-colors">
                             {res.nombreCompleto}
                           </h4>
-                          <div className="text-xs text-[#7A745F] font-mono">
+                          <div className="text-xs text-[var(--color-text-sec)] font-sans">
                             {res.codigoExpediente} • CC {res.identificacion}
                           </div>
                         </div>
                       </div>
-                      <span className="text-[10px] font-bold text-[#1E7A4C] bg-[#DFF3E7] px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold text-[var(--color-success-text)] bg-[var(--color-success-bg)] px-2 py-0.5 rounded-md">
                         {res.estado}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs pt-2 border-t border-[#DEDBD1]/60 text-[#5C6058]">
-                      <span className="font-semibold text-[#075158]">
-                        Hab. {res.habitacion} • Cama {res.cama}
-                      </span>
-                      <span className="text-[#C68A3D] font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <div className="flex items-center justify-between text-xs pt-2 border-t border-[var(--color-border)]/60 text-[var(--color-text-sec)]">
+                      <span className="text-[var(--color-accent-strong)] font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform ml-auto">
                         Ver Expediente →
                       </span>
                     </div>
@@ -201,7 +150,7 @@ export const DashboardView: React.FC = () => {
                   <div
                     key={w.id}
                     onClick={() => setActiveTab('trabajadores')}
-                    className="p-4 bg-white rounded-2xl border border-[#DEDBD1] hover:border-[#068591] shadow-2xs cursor-pointer transition-all flex flex-col justify-between space-y-3 group"
+                    className="p-4 bg-white rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer transition-all flex flex-col justify-between space-y-3 group"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -212,24 +161,24 @@ export const DashboardView: React.FC = () => {
                             e.currentTarget.onerror = null;
                             e.currentTarget.src = DEFAULT_AVATAR;
                           }}
-                          className="w-11 h-11 rounded-xl object-cover border border-[#068591]/20 shrink-0"
+                          className="w-11 h-11 rounded-full object-cover border border-[var(--color-primary)]/20 shrink-0"
                         />
                         <div>
-                          <h4 className="font-serif font-bold text-sm text-[#075158] group-hover:text-[#068591] transition-colors">
+                          <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)] group-hover:text-[var(--color-primary)] transition-colors">
                             {w.nombreCompleto}
                           </h4>
-                          <div className="text-xs text-[#C68A3D] font-semibold">{w.cargo}</div>
+                          <div className="text-xs text-[var(--color-accent-strong)] font-semibold">{w.cargo}</div>
                         </div>
                       </div>
-                      <span className="text-[10px] font-bold text-[#075158] bg-[#D9F0F1] px-2 py-0.5 rounded-md">
+                      <span className="text-[11px] font-bold text-[var(--color-primary-dark)] bg-[var(--color-special-bg)] px-2 py-0.5 rounded-lg">
                         {w.estado}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs pt-2 border-t border-[#DEDBD1]/60 text-[#5C6058]">
-                      <span>Área: <strong className="text-[#068591]">{w.area}</strong></span>
-                      <span className="text-[#068591] font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                        Ver en Personal →
+                    <div className="flex items-center justify-between text-xs pt-2 border-t border-[var(--color-border)]/60 text-[var(--color-text-sec)]">
+                      <span>Área: <strong className="text-[var(--color-primary-dark)]">{w.area}</strong></span>
+                      <span className="text-[var(--color-primary-dark)] font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                        Ver en Talento →
                       </span>
                     </div>
                   </div>
@@ -245,38 +194,33 @@ export const DashboardView: React.FC = () => {
         {/* KPI 1: Ocupación */}
         <div
           onClick={() => setActiveTab('residentes')}
-          className="admin-card p-5 cursor-pointer hover:border-[#C68A3D] group"
+          className="admin-card p-5 cursor-pointer hover:border-[var(--color-accent)] group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#5C6058] uppercase font-mono">Ocupación de Camas</span>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsEditSedeOpen(true);
-                }}
-                className="p-1.5 bg-[#FEF7EE] hover:bg-[#fcecd7] text-[#9A5B12] rounded-lg border border-[#DCB87F] transition-colors cursor-pointer"
-                title="Editar número de camas y sede"
-              >
-                <Edit3 className="w-3.5 h-3.5" />
-              </button>
-              <div className="w-8 h-8 rounded-xl bg-[#068591]/10 text-[#068591] flex items-center justify-center">
-                <Building2 className="w-4 h-4" />
-              </div>
-            </div>
+            <span className="text-sm font-bold text-[var(--color-text-sec)]">Ocupación de camas</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsEditSedeOpen(true);
+              }}
+              className="p-1.5 bg-[var(--color-pending-bg)] hover:bg-[var(--color-pending-bg-hover)] text-[var(--color-pending-text)] rounded-lg border border-[var(--color-pending-border)] transition-colors cursor-pointer"
+              title="Editar número de camas y sede"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+            </button>
           </div>
           <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-3xl font-black text-[#075158]">
+            <span className="text-3xl font-bold text-[var(--color-primary-dark)]">
               {metrics.porcentajeOcupacion}%
             </span>
-            <span className="text-xs text-[#5C6058]">
+            <span className="text-xs text-[var(--color-text-sec)]">
               ({metrics.totalResidentes} de {metrics.capacidadTotal} camas)
             </span>
           </div>
-          <div className="w-full h-2 bg-[#F1EDE3] rounded-full overflow-hidden mt-3">
+          <div className="w-full h-2 bg-[var(--color-surface-subtle)] rounded-full overflow-hidden mt-3">
             <div
-              className="h-full bg-[#C68A3D] rounded-full"
+              className="h-full bg-[var(--color-accent-strong)] rounded-full"
               style={{ width: `${metrics.porcentajeOcupacion}%` }}
             />
           </div>
@@ -285,23 +229,23 @@ export const DashboardView: React.FC = () => {
         {/* KPI 2: Personal en Turno */}
         <div
           onClick={() => setActiveTab('turnos')}
-          className="admin-card p-5 cursor-pointer hover:border-[#068591] group"
+          className="admin-card p-5 cursor-pointer hover:border-[var(--color-primary)] group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#5C6058] uppercase font-mono">Personal Activo Ahora</span>
-            <div className="w-8 h-8 rounded-xl bg-[#068591]/10 text-[#068591] flex items-center justify-center">
+            <span className="text-sm font-bold text-[var(--color-text-sec)]">Personal activo ahora</span>
+            <div className="w-8 h-8 rounded-xl bg-[var(--color-special-bg)] text-[var(--color-primary-dark)] flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-3xl font-black text-[#075158]">
+            <span className="text-3xl font-bold text-[var(--color-primary-dark)]">
               {activeShift ? activeShift.trabajadoresAsignados.length : metrics.personalActivoTurno}
             </span>
-            <span className="text-xs font-semibold text-[#1E7A4C] bg-[#DFF3E7] px-2 py-0.5 rounded-md">
+            <span className="text-xs font-semibold text-[var(--color-success-text)] bg-[var(--color-success-bg)] px-2 py-0.5 rounded-md">
               {activeShift ? activeShift.tipo : 'Sin turno'}
             </span>
           </div>
-          <p className="text-xs text-[#5C6058] mt-2">
+          <p className="text-xs text-[var(--color-text-sec)] mt-2">
             Cobertura mínima requerida: {activeShift ? activeShift.coberturaMinimaRequerida : 0} personas
           </p>
         </div>
@@ -309,21 +253,21 @@ export const DashboardView: React.FC = () => {
         {/* KPI 3: Permisos Pendientes */}
         <div
           onClick={() => setActiveTab('permisos')}
-          className="admin-card p-5 cursor-pointer hover:border-[#7A4F9E] group"
+          className="admin-card p-5 cursor-pointer hover:border-[var(--color-primary-dark)] group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#5C6058] uppercase font-mono">Permisos Pendientes</span>
-            <div className="w-8 h-8 rounded-xl bg-[#7A4F9E]/10 text-[#7A4F9E] flex items-center justify-center">
+            <span className="text-sm font-bold text-[var(--color-text-sec)]">Permisos pendientes</span>
+            <div className="w-8 h-8 rounded-xl bg-[var(--color-special-bg)] text-[var(--color-primary-dark)] flex items-center justify-center">
               <FileCheck2 className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-3xl font-black text-[#075158]">
+            <span className="text-3xl font-bold text-[var(--color-primary-dark)]">
               {pendingLeaves.length}
             </span>
-            <span className="text-xs text-[#5C6058]">por coordinar</span>
+            <span className="text-xs text-[var(--color-text-sec)]">por coordinar</span>
           </div>
-          <p className="text-xs text-[#5C6058] mt-2">
+          <p className="text-xs text-[var(--color-text-sec)] mt-2">
             Incapacidades y licencias de personal
           </p>
         </div>
@@ -331,23 +275,23 @@ export const DashboardView: React.FC = () => {
         {/* KPI 4: Incidentes Activos */}
         <div
           onClick={() => setActiveTab('clinico')}
-          className="admin-card p-5 cursor-pointer hover:border-[#A4453A] group"
+          className="admin-card p-5 cursor-pointer hover:border-[var(--color-alert-text)] group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#5C6058] uppercase font-mono">Incidentes Clínicos</span>
-            <div className="w-8 h-8 rounded-xl bg-[#A4453A]/10 text-[#A4453A] flex items-center justify-center">
+            <span className="text-sm font-bold text-[var(--color-text-sec)]">Incidentes clínicos</span>
+            <div className="w-8 h-8 rounded-xl bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] flex items-center justify-center">
               <ShieldAlert className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-3xl font-black text-[#075158]">
+            <span className="text-3xl font-bold text-[var(--color-primary-dark)]">
               {activeIncidents.length}
             </span>
-            <span className="text-xs font-semibold text-[#A4453A] bg-[#FBE8E6] px-2 py-0.5 rounded-md">
+            <span className="text-xs font-semibold text-[var(--color-alert-text)] bg-[var(--color-alert-bg)] px-2 py-0.5 rounded-md">
               En seguimiento
             </span>
           </div>
-          <p className="text-xs text-[#5C6058] mt-2">
+          <p className="text-xs text-[var(--color-text-sec)] mt-2">
             Caídas o variaciones de signos vitales
           </p>
         </div>
@@ -359,21 +303,21 @@ export const DashboardView: React.FC = () => {
         <div className="lg:col-span-2 admin-card p-6 space-y-4">
           {activeShift ? (
             <>
-              <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
+              <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-3 h-3 rounded-full bg-[#1E7A4C] animate-pulse" />
-                  <h3 className="font-serif font-bold text-base text-[#075158]">
+                  <div className="w-3 h-3 rounded-full bg-[var(--color-success-text)] animate-pulse" />
+                  <h3 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
                     {activeShift.nombre}
                   </h3>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-mono font-bold text-[#075158] bg-[#D9F0F1] px-2.5 py-1 rounded-lg">
+                  <span className="text-xs font-sans font-bold text-[var(--color-primary-dark)] bg-[var(--color-special-bg)] px-2.5 py-1 rounded-lg">
                     {activeShift.horario}
                   </span>
                   <button
                     type="button"
                     onClick={() => setActiveTab('turnos')}
-                    className="text-xs font-bold text-[#C68A3D] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[var(--color-accent)] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Gestionar Turnos</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -382,7 +326,7 @@ export const DashboardView: React.FC = () => {
               </div>
 
               {activeShift.alertas && (
-                <div className="p-3 bg-[#FEF7EE] border border-[#DCB87F] rounded-xl flex items-center gap-2.5 text-xs text-[#9A5B12] font-semibold">
+                <div className="p-3 bg-[var(--color-pending-bg)] border border-[var(--color-accent)] rounded-xl flex items-center gap-2.5 text-xs text-[var(--color-pending-text)] font-semibold">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>{activeShift.alertas}</span>
                 </div>
@@ -390,7 +334,7 @@ export const DashboardView: React.FC = () => {
 
               <div className="space-y-2.5">
                 {activeShift.trabajadoresAsignados.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-[#7A745F]">
+                  <div className="p-6 text-center text-xs text-[var(--color-text-sec)]">
                     No hay colaboradores asignados a este turno actualmente.
                   </div>
                 ) : (
@@ -404,7 +348,7 @@ export const DashboardView: React.FC = () => {
                     return (
                       <div
                         key={worker.idTrabajador}
-                        className="flex items-center justify-between p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]"
+                        className="flex items-center justify-between p-3 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)]"
                       >
                         <div className="flex items-center gap-3">
                           <img
@@ -414,14 +358,14 @@ export const DashboardView: React.FC = () => {
                               e.currentTarget.onerror = null;
                               e.currentTarget.src = DEFAULT_AVATAR;
                             }}
-                            className="w-10 h-10 rounded-full object-cover border border-[#068591]/20"
+                            className="w-10 h-10 rounded-full object-cover border border-[var(--color-primary)]/20"
                           />
                           <div>
-                            <div className="text-sm font-bold text-[#075158]">{nombre}</div>
-                            <div className="text-xs text-[#5C6058]">{cargo} • <span className="text-[#068591] font-semibold">{area}</span></div>
+                            <div className="text-sm font-bold text-[var(--color-primary-dark)]">{nombre}</div>
+                            <div className="text-xs text-[var(--color-text-sec)]">{cargo} • <span className="text-[var(--color-primary)] font-semibold">{area}</span></div>
                           </div>
                         </div>
-                        <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#DEDBD1] text-[#1E7A4C]">
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[var(--color-border)] text-[var(--color-success-text)]">
                           En servicio activo
                         </span>
                       </div>
@@ -431,13 +375,13 @@ export const DashboardView: React.FC = () => {
               </div>
             </>
           ) : (
-            <div className="p-8 text-center space-y-2">
-              <Clock className="w-8 h-8 text-[#7A745F] mx-auto opacity-40" />
-              <h4 className="font-serif font-bold text-sm text-[#075158]">
+            <div className="p-8 text-center space-y-2 flex flex-col items-center justify-center">
+              <Clock className="w-12 h-12 text-[var(--color-text-sec)] opacity-40" />
+              <h4 className="font-serif font-bold text-base text-[var(--color-text-main)]">
                 Sin turnos activos asignados
               </h4>
-              <p className="text-xs text-[#7A745F]">
-                No hay cuadrantes activos configurados para esta sede.
+              <p className="text-sm text-[var(--color-text-sec)]">
+                No hay cuadrantes configurados actualmente.
               </p>
             </div>
           )}
@@ -445,14 +389,14 @@ export const DashboardView: React.FC = () => {
 
         {/* Columna Derecha: Alertas Clínicas y Novedades */}
         <div className="admin-card p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
-            <h3 className="font-serif font-bold text-base text-[#075158]">
+          <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
+            <h3 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
               Alertas Clínicas Recientes
             </h3>
             <button
               type="button"
               onClick={() => setActiveTab('clinico')}
-              className="text-xs font-bold text-[#C68A3D] hover:underline cursor-pointer"
+              className="text-xs font-bold text-[var(--color-primary-dark)] hover:underline cursor-pointer"
             >
               Ver todas
             </button>
@@ -462,28 +406,28 @@ export const DashboardView: React.FC = () => {
             {activeIncidents.map((inc) => (
               <div
                 key={inc.id}
-                className="p-3 bg-[#FEF7EE] rounded-xl border border-[#DCB87F] space-y-1"
+                className="p-3 bg-[var(--color-pending-bg)] rounded-xl border border-[var(--color-pending-border)] space-y-1"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#9A5B12] flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-[var(--color-pending-text)] flex items-center gap-1.5">
                     <ShieldAlert className="w-3.5 h-3.5" />
-                    {inc.tipo} • Hab. {inc.habitacion}
+                    {inc.tipo}
                   </span>
-                  <span className="text-[10px] font-mono text-[#7A745F]">
+                  <span className="text-xs text-[var(--color-text-sec)]">
                     {inc.fechaHora}
                   </span>
                 </div>
-                <p className="text-xs font-semibold text-[#075158]">
+                <p className="text-xs font-semibold text-[var(--color-primary-dark)]">
                   {inc.nombreResidente}
                 </p>
-                <p className="text-[11px] text-[#5C6058] line-clamp-2">
+                <p className="text-[11px] text-[var(--color-text-sec)] line-clamp-2">
                   {inc.descripcion}
                 </p>
               </div>
             ))}
 
             {activeIncidents.length === 0 && (
-              <div className="p-6 text-center text-xs text-[#7A745F]">
+              <div className="p-6 text-center text-xs text-[var(--color-text-sec)]">
                 No hay alertas críticas activas en este turno.
               </div>
             )}

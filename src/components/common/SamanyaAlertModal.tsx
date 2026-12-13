@@ -42,66 +42,52 @@ export const SamanyaAlertModal: React.FC = () => {
   if (!alertModal?.isOpen) return null;
 
   const type = alertModal.type || (alertModal.isConfirm ? 'info' : 'alert');
+  const isDestructive = type === 'danger' || type === 'alert';
 
   const typeConfig: Record<string, {
     icon: React.ReactNode;
     iconBg: string;
     titleDefault: string;
-    badge: string;
-    badgeColor: string;
-    accentColor: string;
     confirmBtnClass: string;
   }> = {
     danger: {
-      icon: <Trash2 className="w-6 h-6 text-[#A4453A]" />,
-      iconBg: 'bg-[#FBE8E6] border border-[#A4453A]/25 text-[#A4453A]',
+      icon: <Trash2 className="w-5 h-5 text-[var(--color-alert-text)]" />,
+      iconBg: 'bg-[var(--color-alert-bg)]',
       titleDefault: '¿Está seguro de continuar?',
-      badge: 'Acción Crítica',
-      badgeColor: 'bg-[#FBE8E6] text-[#A4453A] border-[#A4453A]/30',
-      accentColor: 'border-l-4 border-l-[#A4453A]',
-      confirmBtnClass: 'bg-[#A4453A] hover:bg-[#8B342A] text-white border border-[#A4453A]/50 shadow-md shadow-[#A4453A]/20'
+      confirmBtnClass: 'bg-[var(--color-alert-text)] hover:bg-[var(--color-alert-strong)] text-white'
     },
     alert: {
-      icon: <AlertCircle className="w-6 h-6 text-[#A4453A]" />,
-      iconBg: 'bg-[#FBE8E6] border border-[#A4453A]/25 text-[#A4453A]',
+      icon: <AlertCircle className="w-5 h-5 text-[var(--color-alert-text)]" />,
+      iconBg: 'bg-[var(--color-alert-bg)]',
       titleDefault: 'Atención requerida',
-      badge: 'Alerta',
-      badgeColor: 'bg-[#FBE8E6] text-[#A4453A] border-[#A4453A]/30',
-      accentColor: 'border-l-4 border-l-[#A4453A]',
-      confirmBtnClass: 'bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#075158]/20'
+      confirmBtnClass: 'bg-[var(--color-alert-text)] hover:bg-[var(--color-alert-strong)] text-white'
     },
     warning: {
-      icon: <AlertTriangle className="w-6 h-6 text-[#C68A3D]" />,
-      iconBg: 'bg-[#FDF6E8] border border-[#C68A3D]/25 text-[#C68A3D]',
-      titleDefault: 'Advertencia',
-      badge: 'Aviso',
-      badgeColor: 'bg-[#FDF6E8] text-[#C68A3D] border-[#C68A3D]/30',
-      accentColor: 'border-l-4 border-l-[#C68A3D]',
-      confirmBtnClass: 'bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#075158]/20'
+      icon: <AlertTriangle className="w-5 h-5 text-[var(--color-pending-text)]" />,
+      iconBg: 'bg-[var(--color-pending-bg)]',
+      titleDefault: '¿Desea continuar?',
+      confirmBtnClass: 'bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white'
     },
     info: {
-      icon: alertModal.isConfirm ? <HelpCircle className="w-6 h-6 text-[#068591]" /> : <Info className="w-6 h-6 text-[#068591]" />,
-      iconBg: 'bg-[#E3F4F6] border border-[#068591]/25 text-[#068591]',
-      titleDefault: alertModal.isConfirm ? 'Confirmación requerida' : 'Información del sistema',
-      badge: alertModal.isConfirm ? 'Confirmación' : 'Información',
-      badgeColor: 'bg-[#E3F4F6] text-[#068591] border-[#068591]/30',
-      accentColor: 'border-l-4 border-l-[#068591]',
-      confirmBtnClass: 'bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#075158]/20'
+      icon: alertModal.isConfirm
+        ? <HelpCircle className="w-5 h-5 text-[var(--color-primary-dark)]" />
+        : <Info className="w-5 h-5 text-[var(--color-primary-dark)]" />,
+      iconBg: 'bg-[var(--color-special-bg)]',
+      titleDefault: alertModal.isConfirm ? '¿Confirmar acción?' : 'Información',
+      confirmBtnClass: 'bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white'
     },
     success: {
-      icon: <CheckCircle2 className="w-6 h-6 text-[#1E7A4C]" />,
-      iconBg: 'bg-[#DFF3E7] border border-[#1E7A4C]/25 text-[#1E7A4C]',
+      icon: <CheckCircle2 className="w-5 h-5 text-[var(--color-success-text)]" />,
+      iconBg: 'bg-[var(--color-success-bg)]',
       titleDefault: 'Operación exitosa',
-      badge: 'Completado',
-      badgeColor: 'bg-[#DFF3E7] text-[#1E7A4C] border-[#1E7A4C]/30',
-      accentColor: 'border-l-4 border-l-[#1E7A4C]',
-      confirmBtnClass: 'bg-[#075158] hover:bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30 shadow-md shadow-[#075158]/20'
+      confirmBtnClass: 'bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white'
     }
   };
 
   const config = typeConfig[type] || typeConfig.info;
 
   const handleBackdropClick = () => {
+    if (isDestructive && alertModal.isConfirm) return;
     if (alertModal.isConfirm) {
       handleCancel();
     } else {
@@ -113,74 +99,58 @@ export const SamanyaAlertModal: React.FC = () => {
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-[#075158]/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200"
       onClick={handleBackdropClick}
     >
       <div
-        className={`bg-white rounded-3xl max-w-md w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 ${config.accentColor}`}
+        className="bg-[var(--color-card-bg)] rounded-3xl max-w-sm w-full p-5 border border-[var(--color-border)] shadow-xl flex flex-col gap-4 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header con gradiente institucional y distinción estética */}
-        <div className="px-6 py-4 bg-[#075158] text-white flex items-center justify-between border-b border-[#068591]">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#DCB87F] animate-pulse"></span>
-            <span className="text-xs font-serif font-bold tracking-wider text-[#DCB87F] uppercase">
-              Samanya OS • Diálogo del Sistema
-            </span>
+        {/* Encabezado */}
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${config.iconBg}`}>
+              {config.icon}
+            </div>
+            <h3 className="font-serif text-base font-bold text-[var(--color-text-main)] leading-snug truncate">
+              {alertModal.title || config.titleDefault}
+            </h3>
           </div>
           <button
             type="button"
-            onClick={handleBackdropClick}
+            onClick={alertModal.isConfirm ? handleCancel : handleConfirm}
             aria-label="Cerrar ventana"
-            className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-full hover:bg-[var(--color-surface-hover)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Contenido principal */}
-        <div className="p-6 space-y-4">
-          <div className="flex items-start gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${config.iconBg}`}>
-              {config.icon}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${config.badgeColor}`}>
-                  {config.badge}
-                </span>
-              </div>
-              <h3 className="font-serif text-lg font-bold text-[#075158] leading-tight">
-                {alertModal.title || config.titleDefault}
-              </h3>
-            </div>
-          </div>
-
-          <div className="bg-[#FAF9F5] p-4.5 rounded-2xl border border-[#EBE7DF] shadow-xs">
-            <p className="text-sm text-[#3E453C] leading-relaxed whitespace-pre-line font-medium">
-              {alertModal.message}
-            </p>
-          </div>
+        {/* Caja resumen plana sin borde */}
+        <div className="bg-[var(--color-page-bg)] p-3 rounded-2xl">
+          <p className="text-sm text-[var(--color-text-main)] leading-relaxed whitespace-pre-line">
+            {alertModal.message}
+          </p>
         </div>
 
-        {/* Footer con botones de confirmación o alerta estilizados */}
-        <div className="px-6 py-4 bg-[#FAF9F5] border-t border-[#DEDBD1] flex flex-col-reverse sm:flex-row justify-end items-stretch sm:items-center gap-2.5">
+        {/* Pie */}
+        <div className="flex items-center gap-2.5">
           {alertModal.isConfirm && (
             <button
               type="button"
               onClick={handleCancel}
-              className="px-5 py-2.5 bg-white hover:bg-[#EBE7DF] text-[#4F574A] font-semibold rounded-xl border border-[#DEDBD1] hover:border-[#CDC8BA] transition-all flex items-center justify-center cursor-pointer text-sm shadow-xs active:scale-[0.98]"
+              className="min-h-[44px] px-4 py-2.5 bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-semibold rounded-xl transition-colors cursor-pointer text-sm shrink-0"
             >
-              <span>{alertModal.cancelText || 'Cancelar'}</span>
+              {alertModal.cancelText || 'Cancelar'}
             </button>
           )}
           <button
             type="button"
             autoFocus
             onClick={handleConfirm}
-            className={`px-6 py-2.5 font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer text-sm active:scale-[0.98] ${config.confirmBtnClass}`}
+            className={`flex-1 min-h-[44px] px-4 py-2.5 font-bold rounded-xl transition-colors flex items-center justify-center cursor-pointer text-sm ${config.confirmBtnClass}`}
           >
-            <span>{alertModal.confirmText || (alertModal.isConfirm ? 'Confirmar' : 'Aceptar')}</span>
+            {alertModal.confirmText || (alertModal.isConfirm ? 'Confirmar' : 'Aceptar')}
           </button>
         </div>
       </div>

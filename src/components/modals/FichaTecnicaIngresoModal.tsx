@@ -42,7 +42,11 @@ import {
 
 type FichaTab = 'historia' | 'genograma' | 'multidimensional' | 'riesgos' | 'formalizacion';
 
-export const FichaTecnicaIngresoModal: React.FC = () => {
+interface FichaTecnicaIngresoModalProps {
+  embeddedResidente?: Residente;
+}
+
+export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> = ({ embeddedResidente }) => {
   const {
     isFichaIngresoOpen,
     cerrarFichaIngreso,
@@ -54,6 +58,9 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
     cargarFichaIngreso,
     familiares
   } = useAdmin();
+
+  const activeResident = embeddedResidente || selectedResidenteParaFicha;
+  const isModalOrEmbeddedOpen = Boolean(embeddedResidente) || isFichaIngresoOpen;
 
   const [activeTab, setActiveTab] = useState<FichaTab>('historia');
   const [cargando, setCargando] = useState(false);
@@ -172,27 +179,27 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
     if (peso > 0 && tallaM > 0.5) {
       const imcVal = Number((peso / (tallaM * tallaM)).toFixed(1));
       let categoria = 'Normal';
-      let color = 'text-emerald-700 bg-emerald-50 border-emerald-300';
+      let color = 'text-[var(--color-success-text)] bg-[var(--color-success-bg)] border-[var(--color-success-text)]/30';
       if (imcVal < 18.5) {
         categoria = 'Bajo Peso / Desnutrición';
-        color = 'text-amber-700 bg-amber-50 border-amber-300';
+        color = 'text-[var(--color-pending-text)] bg-[var(--color-pending-bg)] border-[var(--color-pending-border)]';
       } else if (imcVal >= 25 && imcVal < 30) {
         categoria = 'Sobrepeso';
-        color = 'text-orange-700 bg-orange-50 border-orange-300';
+        color = 'text-[var(--color-pending-text)] bg-[var(--color-pending-bg)] border-[var(--color-pending-border)]';
       } else if (imcVal >= 30) {
         categoria = 'Obesidad';
-        color = 'text-rose-700 bg-rose-50 border-rose-300';
+        color = 'text-[var(--color-alert-text)] bg-[var(--color-alert-bg)] border-[var(--color-alert-text)]/30';
       }
       return { valor: imcVal, categoria, color };
     }
-    return { valor: 0, categoria: 'Pendiente', color: 'text-gray-500 bg-gray-50 border-gray-200' };
+    return { valor: 0, categoria: 'Pendiente', color: 'text-[var(--color-text-sec)] bg-[var(--color-surface-muted)] border-[var(--color-border)]' };
   }, [signosVitales.pesoKg, signosVitales.tallaCm]);
 
-  // Carga inicial de datos de la valoración de ingreso desde Oracle
+  // Carga inicial de datos de la valoración de ingreso
   useEffect(() => {
-    if (!isFichaIngresoOpen || !selectedResidenteParaFicha) return;
+    if (!isModalOrEmbeddedOpen || !activeResident) return;
 
-    const res = selectedResidenteParaFicha;
+    const res = activeResident;
     // Precargar datos existentes del residente
     setLugarNacimiento(res.lugarNacimiento || '');
     if (res.idEstadoCivil) setIdEstadoCivil(res.idEstadoCivil);
@@ -347,7 +354,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
         }
       })
       .finally(() => setCargando(false));
-  }, [isFichaIngresoOpen, selectedResidenteParaFicha]);
+  }, [isModalOrEmbeddedOpen, activeResident]);
 
   // Manejo del canvas de firma
   const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
@@ -422,9 +429,9 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
     setNodosGenograma((prev) => prev.filter((n) => n.id !== id));
   };
 
-  // Guardar la valoración integral completa en Oracle
+  // Guardar la valoración integral completa
   const handleGuardarFicha = async () => {
-    if (!selectedResidenteParaFicha) return;
+    if (!activeResident) return;
     setGuardando(true);
 
     let firmaBase64 = '';
@@ -446,8 +453,8 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
 
     const payload: Record<string, any> = {
       id: idFicha,
-      idResidente: selectedResidenteParaFicha.id,
-      idCentro: selectedResidenteParaFicha.idCentro || activeSede.id,
+      idResidente: activeResident.id,
+      idCentro: activeResident.idCentro || activeSede.id,
       idUsuarioEvaluador: currentUser?.id || 1,
       nombreEvaluador: nombreEvaluador.trim(),
       cargoEvaluador: cargoEvaluador.trim(),
@@ -538,38 +545,65 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
     window.print();
   };
 
-  if (!isFichaIngresoOpen || !selectedResidenteParaFicha) return null;
+  if (!isModalOrEmbeddedOpen || !activeResident) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-[#FAF9F5] w-full max-w-5xl h-[92vh] rounded-3xl shadow-2xl flex flex-col border border-[#DEDBD1] overflow-hidden">
-        
-        {/* Cabecera Principal del Modal */}
-        <div className="bg-gradient-to-r from-[#075158] via-[#224239] to-[#075158] text-white px-6 py-4 flex items-center justify-between shadow-md shrink-0">
+  const content = (
+    <>
+        {/* Cabecera */}
+        {embeddedResidente ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--color-border)]">
+            <div className="flex items-center gap-2">
+              <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
+                Valoración Técnica de Ingreso
+              </h4>
+              {codigoFicha && (
+                <span className="text-[11px] font-sans px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-bold">
+                  {codigoFicha}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="min-h-[40px] px-3 py-2 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Imprimir Ficha</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleGuardarFicha}
+                disabled={guardando}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <span>{guardando ? 'Guardando...' : 'Guardar Ficha'}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+        <div className="bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] px-5 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3.5">
             <ResidentAvatar
-              fotoUrl={selectedResidenteParaFicha.fotoUrl}
-              nombres={selectedResidenteParaFicha.nombres}
-              apellidos={selectedResidenteParaFicha.apellidos}
-              nombreCompleto={selectedResidenteParaFicha.nombreCompleto}
+              fotoUrl={activeResident.fotoUrl}
+              nombres={activeResident.nombres}
+              apellidos={activeResident.apellidos}
+              nombreCompleto={activeResident.nombreCompleto}
               sizeClass="w-12 h-12"
-              roundedClass="rounded-2xl"
+              roundedClass="rounded-full"
               textClass="text-base"
             />
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#DCB87F]/20 text-[#DCB87F] border border-[#DCB87F]/40 font-bold">
+                <h3 className="font-serif font-bold text-base text-[var(--color-text-main)] leading-tight">
+                  {activeResident.nombreCompleto}
+                </h3>
+                <span className="text-[11px] font-sans px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)] font-bold">
                   {codigoFicha || 'Ficha Técnica Oficial'}
                 </span>
-                <span className="text-xs text-[#DCB87F]">
-                  Sede: {activeSede.nombre}
-                </span>
               </div>
-              <h3 className="font-serif font-bold text-lg text-white leading-tight">
-                {selectedResidenteParaFicha.nombreCompleto}
-              </h3>
-              <p className="text-xs text-white/70">
-                {selectedResidenteParaFicha.codigoExpediente} • {selectedResidenteParaFicha.edad} años • Hab. {selectedResidenteParaFicha.habitacion} (Cama {selectedResidenteParaFicha.cama})
+              <p className="text-xs text-[var(--color-text-sec)] mt-0.5">
+                {activeResident.codigoExpediente} • {activeResident.edad} años • {activeResident.tipoIdentificacion} {activeResident.identificacion}
               </p>
             </div>
           </div>
@@ -578,7 +612,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
             <button
               type="button"
               onClick={handlePrint}
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#DCB87F] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border border-white/10"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Imprimir Ficha Técnica de Ingreso"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -589,49 +623,47 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
               type="button"
               onClick={handleGuardarFicha}
               disabled={guardando}
-              className="px-4 py-1.5 rounded-xl bg-[#C68A3D] hover:bg-[#9a6c31] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
-              <Save className="w-3.5 h-3.5" />
               <span>{guardando ? 'Guardando...' : 'Guardar Ficha'}</span>
             </button>
 
             <button
               type="button"
               onClick={cerrarFichaIngreso}
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer ml-1"
+              className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>
+        )}
 
-        {/* Barra de Pestañas (5 Secciones Obligatorias) */}
-        <div className="bg-white border-b border-[#DEDBD1] px-2 sm:px-4 grid grid-cols-5 gap-1 shrink-0 shadow-2xs">
+        {/* Barra de Pestañas (5 Secciones) */}
+        <div className={`bg-[var(--color-surface-hover)] rounded-2xl border border-[var(--color-border)] p-1 grid grid-cols-2 sm:grid-cols-5 gap-1 shrink-0 ${embeddedResidente ? '' : 'mx-4 mt-3'}`}>
           <button
             type="button"
             onClick={() => setActiveTab('historia')}
-            className={`py-3 px-1 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer text-center ${
+            className={`py-2 px-2 text-xs font-bold flex items-center justify-center rounded-xl transition-all cursor-pointer text-center ${
               activeTab === 'historia'
-                ? 'border-[#075158] text-[#075158] bg-[#F7F7F8] rounded-t-lg'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158]'
+                ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <User className="w-4 h-4 text-[#C68A3D] shrink-0" />
             <span className="truncate">1. Historia & Vida</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('genograma')}
-            className={`py-3 px-1 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer text-center ${
+            className={`py-2 px-2 text-xs font-bold flex items-center justify-center gap-1.5 rounded-xl transition-all cursor-pointer text-center ${
               activeTab === 'genograma'
-                ? 'border-[#075158] text-[#075158] bg-[#F7F7F8] rounded-t-lg'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158]'
+                ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <HeartHandshake className="w-4 h-4 text-[#068591] shrink-0" />
             <span className="truncate">2. Red Familiar</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 font-bold shrink-0">
+            <span className="text-[10px] font-sans px-1.5 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-bold shrink-0">
               {nodosGenograma.length}
             </span>
           </button>
@@ -639,32 +671,30 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('multidimensional')}
-            className={`py-3 px-1 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer text-center ${
+            className={`py-2 px-2 text-xs font-bold flex items-center justify-center rounded-xl transition-all cursor-pointer text-center ${
               activeTab === 'multidimensional'
-                ? 'border-[#075158] text-[#075158] bg-[#F7F7F8] rounded-t-lg'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158]'
+                ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <Activity className="w-4 h-4 text-[#E65100] shrink-0" />
             <span className="truncate">3. Multidimensional</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('riesgos')}
-            className={`py-3 px-1 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer text-center ${
+            className={`py-2 px-2 text-xs font-bold flex items-center justify-center gap-1.5 rounded-xl transition-all cursor-pointer text-center ${
               activeTab === 'riesgos'
-                ? 'border-[#075158] text-[#075158] bg-[#F7F7F8] rounded-t-lg'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158]'
+                ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <ShieldAlert className="w-4 h-4 text-[#C2185B] shrink-0" />
             <span className="truncate">4. Riesgos & Cuidados</span>
             <span
-              className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full shrink-0 ${
+              className={`text-[10px] font-bold px-1.5 py-0.5 rounded-lg shrink-0 ${
                 riesgoCaidas === 'ALTO' || riesgoUlcerasPresion === 'ALTO'
-                  ? 'bg-rose-100 text-rose-800'
-                  : 'bg-amber-100 text-amber-800'
+                  ? 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]'
+                  : 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]'
               }`}
             >
               {riesgoCaidas}
@@ -674,22 +704,18 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('formalizacion')}
-            className={`py-3 px-1 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 transition-all cursor-pointer text-center ${
+            className={`py-2 px-2 text-xs font-bold flex items-center justify-center rounded-xl transition-all cursor-pointer text-center ${
               activeTab === 'formalizacion'
-                ? 'border-[#075158] text-[#075158] bg-[#F7F7F8] rounded-t-lg'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158]'
+                ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <FileCheck2 className="w-4 h-4 text-[#2E7D32] shrink-0" />
             <span className="truncate">5. Concepto & Firmas</span>
-            {hasSignature && (
-              <BadgeCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            )}
           </button>
         </div>
 
-        {/* Cuerpo del Formulario con Scroll Interno */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {/* Cuerpo del Formulario */}
+        <div className={embeddedResidente ? 'pt-4 space-y-6' : 'flex-1 overflow-y-auto p-6 space-y-6'}>
           
           {/* ======================================================== */}
           {/* PESTAÑA 1: IDENTIFICACIÓN & HISTORIA DE VIDA            */}
@@ -698,54 +724,54 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
             <div className="space-y-6 animate-in fade-in duration-150">
               
               {/* Bloque Profesional Evaluador */}
-              <div className="p-4 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="p-4 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#7A745F] uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--color-text-sec)] uppercase mb-1">
                     Profesional Evaluador(a)
                   </label>
                   <input
                     type="text"
                     value={nombreEvaluador}
                     onChange={(e) => setNombreEvaluador(e.target.value)}
-                    className="w-full text-xs font-semibold px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                    className="w-full text-xs font-semibold px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#7A745F] uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--color-text-sec)] uppercase mb-1">
                     Cargo / Especialidad
                   </label>
                   <input
                     type="text"
                     value={cargoEvaluador}
                     onChange={(e) => setCargoEvaluador(e.target.value)}
-                    className="w-full text-xs font-semibold px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                    className="w-full text-xs font-semibold px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#7A745F] uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--color-text-sec)] uppercase mb-1">
                     Fecha de la Valoración
                   </label>
                   <input
                     type="date"
                     value={fechaValoracion}
                     onChange={(e) => setFechaValoracion(e.target.value)}
-                    className="w-full text-xs font-semibold px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                    className="w-full text-xs font-semibold px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                   />
                 </div>
               </div>
 
               {/* Bloque Datos Biográficos del Adulto Mayor */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#DEDBD1] pb-2">
-                  <User className="w-4 h-4 text-[#C68A3D]" />
-                  <h4 className="font-serif font-bold text-sm text-[#075158]">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
+                  <User className="w-4 h-4 text-[var(--color-accent)]" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Historia Personal, Biográfica y Civil
                   </h4>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Lugar de Nacimiento
                     </label>
                     <input
@@ -753,12 +779,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Ej. Sonsón, Antioquia"
                       value={lugarNacimiento}
                       onChange={(e) => setLugarNacimiento(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Lugar donde creció
                     </label>
                     <input
@@ -766,18 +792,18 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Ej. Medellín, Barrio Laureles"
                       value={lugarCrecimiento}
                       onChange={(e) => setLugarCrecimiento(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Estado Civil
                     </label>
                     <select
                       value={idEstadoCivil}
                       onChange={(e) => setIdEstadoCivil(Number(e.target.value))}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     >
                       {estadosCiviles.map((ec) => (
                         <option key={ec.id} value={ec.id}>
@@ -788,7 +814,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Oficio / Ocupación Histórica
                     </label>
                     <input
@@ -796,18 +822,18 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Ej. Docente de Primaria / Comerciante"
                       value={ocupacionHistorica}
                       onChange={(e) => setOcupacionHistorica(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Nivel Educativo
                     </label>
                     <select
                       value={nivelEducativo}
                       onChange={(e) => setNivelEducativo(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     >
                       <option value="Primaria Incompleta">Primaria Incompleta</option>
                       <option value="Primaria Completa">Primaria Completa</option>
@@ -820,7 +846,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Religión o Creencia Espiritual
                     </label>
                     <input
@@ -828,14 +854,14 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Ej. Católica practicante / Cristiana / Ninguna"
                       value={religionCreencia}
                       onChange={(e) => setReligionCreencia(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Acontecimientos Importantes y Trayectoria de Vida
                     </label>
                     <textarea
@@ -843,12 +869,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Hitos de vida significativos, matrimonio, viajes, logros profesionales o personales..."
                       value={acontecimientosImportantes}
                       onChange={(e) => setAcontecimientosImportantes(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Pérdidas y Duelos Significativos
                     </label>
                     <textarea
@@ -856,24 +882,24 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Fallecimiento de cónyuge, hijos, hermanos, cambios de domicilio o pérdida de autonomía..."
                       value={perdidasDuelosSignificativos}
                       onChange={(e) => setPerdidasDuelosSignificativos(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Gustos, Hábitos y Factores Emocionales */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#DEDBD1] pb-2">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
                   <Heart className="w-4 h-4 text-[#C2185B]" />
-                  <h4 className="font-serif font-bold text-sm text-[#075158]">
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Personalidad, Gustos y Bienestar Emocional
                   </h4>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Gustos, Pasatiempos y Preferencias Musicales
                     </label>
                     <textarea
@@ -881,12 +907,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Música favorita (boleros, clásica), pasatiempos (lectura, tejido, jardinería, dominó)..."
                       value={gustosPasatiemposMusica}
                       onChange={(e) => setGustosPasatiemposMusica(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Costumbres y Tradiciones Familiares
                     </label>
                     <textarea
@@ -894,12 +920,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Celebraciones especiales, comidas típicas, devociones religiosas o hábitos arraigados..."
                       value={costumbresTradiciones}
                       onChange={(e) => setCostumbresTradiciones(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#1E7A4C] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-success-text)] mb-1">
                       Aspectos que le dan Tranquilidad y Calma
                     </label>
                     <textarea
@@ -907,12 +933,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Estar acompañado, escuchar música suave, ver fotografías, pasear por el jardín..."
                       value={aspectosTranquilidad}
                       onChange={(e) => setAspectosTranquilidad(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F0F8F4] border border-[#BDE0D0] rounded-xl focus:border-[#1E7A4C] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[#F0F8F4] border border-[#BDE0D0] rounded-xl focus:border-[var(--color-success-text)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#A4453A] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-alert-text)] mb-1">
                       Aspectos que le causan Temor o Incomodidad
                     </label>
                     <textarea
@@ -920,14 +946,14 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Ruidos fuertes, oscuridad, estar solo en la noche, personas desconocidas..."
                       value={aspectosTemorIncomodidad}
                       onChange={(e) => setAspectosTemorIncomodidad(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#FDF2F1] border border-[#F5C2BE] rounded-xl focus:border-[#A4453A] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[#FDF2F1] border border-[#F5C2BE] rounded-xl focus:border-[var(--color-alert-text)] outline-hidden resize-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Rasgos Característicos de Personalidad
                     </label>
                     <input
@@ -935,12 +961,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Ej. Alegre, sociable, reflexivo, reservado, con carácter fuerte, afectuoso..."
                       value={rasgosPersonalidad}
                       onChange={(e) => setRasgosPersonalidad(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Rutinas y Hábitos Diarios Previos
                     </label>
                     <input
@@ -948,24 +974,24 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Ej. Se levanta a las 6am, toma café inmediatamente, siesta a las 2pm..."
                       value={rutinasHabitosDiarios}
                       onChange={(e) => setRutinasHabitosDiarios(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Motivo de Ingreso y Adaptación */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#DEDBD1] pb-2">
-                  <Clock className="w-4 h-4 text-[#068591]" />
-                  <h4 className="font-serif font-bold text-sm text-[#075158]">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
+                  <Clock className="w-4 h-4 text-[var(--color-primary)]" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Ingreso a la Institución y Proceso de Adaptación
                   </h4>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Motivo Principal del Ingreso
                     </label>
                     <textarea
@@ -973,18 +999,18 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Causa por la que la familia y el residente deciden institucionalizarse (necesidad de cuidados 24/7, soledad, rehabilitación)..."
                       value={motivoIngreso}
                       onChange={(e) => setMotivoIngreso(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Disposición hacia la Adaptación
                     </label>
                     <select
                       value={disposicionAdaptacion}
                       onChange={(e) => setDisposicionAdaptacion(e.target.value as any)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     >
                       <option value="Muy Favorable">Muy Favorable (Desea ingresar)</option>
                       <option value="Favorable">Favorable (Acepta con agrado)</option>
@@ -995,7 +1021,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Expectativas del Adulto Mayor y su Familia frente a Samanya
                   </label>
                   <input
@@ -1003,7 +1029,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     placeholder="Qué esperan de la estancia, metas de socialización, acompañamiento médico y bienestar..."
                     value={expectativasIngreso}
                     onChange={(e) => setExpectativasIngreso(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                   />
                 </div>
               </div>
@@ -1017,26 +1043,26 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
             <div className="space-y-6 animate-in fade-in duration-150">
               
               {/* Visor Interactivo del Genograma */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-2">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
                   <div className="flex items-center gap-2">
-                    <HeartHandshake className="w-4 h-4 text-[#068591]" />
-                    <h4 className="font-serif font-bold text-sm text-[#075158]">
+                    <HeartHandshake className="w-4 h-4 text-[var(--color-primary)]" />
+                    <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                       Genograma Estructurado y Red Afectiva
                     </h4>
                   </div>
                   <button
                     type="button"
                     onClick={() => setMostrarModalNodo(true)}
-                    className="px-3 py-1.5 rounded-xl bg-[#075158] hover:bg-[#068591] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#DCB87F]" />
+                    <Plus className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                     <span>Agregar Miembro a la Red</span>
                   </button>
                 </div>
 
                 {/* Lienzo Visual SVG del Genograma */}
-                <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] overflow-x-auto min-h-[220px] flex items-center justify-center">
+                <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] overflow-x-auto min-h-[220px] flex items-center justify-center">
                   <div className="flex flex-wrap items-center justify-center gap-4 py-2">
                     {nodosGenograma.map((nodo) => {
                       const esFocal = nodo.parentesco.includes('Residente');
@@ -1045,12 +1071,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           key={nodo.id}
                           className={`relative p-3 rounded-2xl border-2 transition-all flex flex-col items-center min-w-[130px] max-w-[160px] text-center shadow-xs ${
                             esFocal
-                              ? 'bg-gradient-to-b from-[#075158] to-[#068591] text-white border-[#DCB87F] ring-2 ring-[#DCB87F]/30'
+                              ? 'bg-[var(--color-surface-muted)] from-[var(--color-primary-dark)] to-[var(--color-primary)] text-white border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]/30'
                               : nodo.fallecido
-                              ? 'bg-gray-100 text-gray-500 border-gray-300 opacity-70'
+                              ? 'bg-[var(--color-surface-muted)] text-[var(--color-text-sec)] border-[var(--color-border)] opacity-70'
                               : nodo.esCercaniaAfectiva
-                              ? 'bg-[#FEF7EE] text-[#9A5B12] border-[#DCB87F]'
-                              : 'bg-white text-[#075158] border-[#DEDBD1]'
+                              ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-accent)]'
+                              : 'bg-white text-[var(--color-primary-dark)] border-[var(--color-border)]'
                           }`}
                         >
                           {/* Figura geométrica genograma: Cuadrado (M) o Círculo (F) */}
@@ -1059,10 +1085,10 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                               nodo.genero === 'F' ? 'rounded-full' : 'rounded-lg'
                             } ${
                               esFocal
-                                ? 'bg-[#DCB87F] text-[#075158]'
+                                ? 'bg-[var(--color-accent)] text-[var(--color-primary-dark)]'
                                 : nodo.fallecido
-                                ? 'bg-gray-300 text-gray-600 line-through'
-                                : 'bg-[#075158]/10 text-[#075158]'
+                                ? 'bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] line-through'
+                                : 'bg-[var(--color-primary-dark)]/10 text-[var(--color-primary-dark)]'
                             }`}
                           >
                             {nodo.fallecido ? '†' : nodo.genero}
@@ -1079,18 +1105,18 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           <div className="flex items-center gap-1 mt-1.5">
                             {nodo.esCercaniaAfectiva && (
                               <span
-                                className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-rose-100 text-rose-700"
+                                className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]"
                                 title="Persona de mayor cercanía afectiva"
                               >
-                                ♥ Afectivo
+                                Afectivo
                               </span>
                             )}
                             {nodo.asumeCuidado && (
                               <span
-                                className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800"
+                                className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[var(--color-success-bg)] text-[var(--color-success-text)]"
                                 title="Asume principalmente acompañamiento"
                               >
-                                🤝 Cuidador
+                                Cuidador
                               </span>
                             )}
                           </div>
@@ -1099,10 +1125,10 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleEliminarNodo(nodo.id)}
-                              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center text-[10px] shadow-xs cursor-pointer"
+                              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[var(--color-alert-text)] hover:bg-[var(--color-alert-text)] text-white flex items-center justify-center text-[10px] shadow-xs cursor-pointer"
                               title="Remover miembro"
                             >
-                              ✕
+                              
                             </button>
                           )}
                         </div>
@@ -1112,21 +1138,21 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                 </div>
 
                 {/* Leyenda del Genograma */}
-                <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#7A745F] pt-1">
+                <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[var(--color-text-sec)] pt-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded-lg bg-gray-200 border border-gray-400 inline-block" />
+                    <span className="w-3.5 h-3.5 rounded-lg bg-[var(--color-surface-subtle)] border border-[var(--color-border)] inline-block" />
                     <span>Hombre (Cuadrado)</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded-full bg-gray-200 border border-gray-400 inline-block" />
+                    <span className="w-3.5 h-3.5 rounded-full bg-[var(--color-surface-subtle)] border border-[var(--color-border)] inline-block" />
                     <span>Mujer (Círculo)</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-rose-600 font-bold">♥</span>
+                    <span className="text-[var(--color-alert-text)] font-bold"></span>
                     <span>Cercanía Afectiva</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-emerald-700 font-bold">🤝</span>
+                    <span className="text-[var(--color-success-text)] font-bold"></span>
                     <span>Acompañamiento Principal</span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -1137,60 +1163,60 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
               </div>
 
               {/* Matriz de Personas Autorizadas para Trámites y Citas */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#DEDBD1] pb-2">
-                  <Users className="w-4 h-4 text-[#C68A3D]" />
-                  <h4 className="font-serif font-bold text-sm text-[#075158]">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
+                  <Users className="w-4 h-4 text-[var(--color-accent)]" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Acudientes Registrados y Permisos de Representación
                   </h4>
                 </div>
 
-                <div className="divide-y divide-[#DEDBD1]">
-                  {selectedResidenteParaFicha.acudientes && selectedResidenteParaFicha.acudientes.length > 0 ? (
-                    selectedResidenteParaFicha.acudientes.map((acu) => (
+                <div className="divide-y divide-[var(--color-border)]">
+                  {activeResident.acudientes && activeResident.acudientes.length > 0 ? (
+                    activeResident.acudientes.map((acu) => (
                       <div key={acu.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                         <div>
-                          <div className="font-bold text-[#075158] flex items-center gap-2">
+                          <div className="font-bold text-[var(--color-primary-dark)] flex items-center gap-2">
                             <span>{acu.nombreCompleto}</span>
-                            <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[#F7F7F8] border border-[#DEDBD1] text-[#7A745F]">
+                            <span className="text-[10px] font-sans px-2 py-0.2 rounded-full bg-[var(--color-page-bg)] border border-[var(--color-border)] text-[var(--color-text-sec)]">
                               {acu.parentesco}
                             </span>
                             {acu.esPrincipal && (
-                              <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-emerald-100 text-emerald-800">
+                              <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[var(--color-success-bg)] text-[var(--color-success-text)]">
                                 Acudiente Principal
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-[#7A745F] mt-0.5">
+                          <p className="text-[11px] text-[var(--color-text-sec)] mt-0.5">
                             Tel: {acu.telefono} • Email: {acu.email}
                           </p>
                         </div>
 
                         {/* Matriz de checkboxes autorizaciones */}
                         <div className="flex flex-wrap items-center gap-3">
-                          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[#4B4636]">
+                          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[var(--color-text-main)]">
                             <input
                               type="checkbox"
                               defaultChecked={acu.autorizadoInfoMedica ?? true}
-                              className="rounded border-[#DEDBD1] text-[#075158]"
+                              className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
                             />
                             <span>Info Médica</span>
                           </label>
 
-                          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[#4B4636]">
+                          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[var(--color-text-main)]">
                             <input
                               type="checkbox"
                               defaultChecked={acu.autorizadoAcompanarCitas ?? true}
-                              className="rounded border-[#DEDBD1] text-[#075158]"
+                              className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
                             />
                             <span>Acompañar Citas</span>
                           </label>
 
-                          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[#4B4636]">
+                          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[var(--color-text-main)]">
                             <input
                               type="checkbox"
                               defaultChecked={acu.autorizadoTramites ?? true}
-                              className="rounded border-[#DEDBD1] text-[#075158]"
+                              className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
                             />
                             <span>Trámites / Pagos</span>
                           </label>
@@ -1198,7 +1224,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       </div>
                     ))
                   ) : (
-                    <p className="text-xs text-[#7A745F] py-2">
+                    <p className="text-xs text-[var(--color-text-sec)] py-2">
                       No hay acudientes vinculados a este residente aún.
                     </p>
                   )}
@@ -1206,9 +1232,9 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
               </div>
 
               {/* Dinámica Familiar y Red No Familiar */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Red de Apoyo No Familiar (Amigos, Vecinos, Antiguos Cuidadores)
                   </label>
                   <textarea
@@ -1216,12 +1242,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     placeholder="Mencione amistades cercanas, grupo parroquial, vecinos de confianza o cuidadores previos..."
                     value={redApoyoNoFamiliar}
                     onChange={(e) => setRedApoyoNoFamiliar(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Situaciones Familiares Relevantes y Dinámica Afectiva
                   </label>
                   <textarea
@@ -1229,7 +1255,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     placeholder="Describa conflictos latentes, distancia geográfica de los hijos, disponibilidad de visitas..."
                     value={situacionesRelevantes}
                     onChange={(e) => setSituacionesRelevantes(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                   />
                 </div>
               </div>
@@ -1243,19 +1269,19 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
             <div className="space-y-6 animate-in fade-in duration-150">
               
               {/* Signos Vitales y Calculadora de IMC */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-2">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
                   <div className="flex items-center gap-2">
                     <Activity className="w-4 h-4 text-[#E65100]" />
-                    <h4 className="font-serif font-bold text-sm text-[#075158]">
+                    <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                       Signos Vitales y Antropometría al Ingreso
                     </h4>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#7A745F]">
+                    <span className="text-xs font-bold text-[var(--color-text-sec)]">
                       IMC Calculado:
                     </span>
-                    <span className={`text-xs font-bold font-mono px-2.5 py-0.5 rounded-full border ${calculoImc.color}`}>
+                    <span className={`text-xs font-bold font-sans px-2.5 py-0.5 rounded-full border ${calculoImc.color}`}>
                       {calculoImc.valor > 0 ? `${calculoImc.valor} kg/m² (${calculoImc.categoria})` : 'Pendiente datos'}
                     </span>
                   </div>
@@ -1263,7 +1289,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#4B4636] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
                       TA Sistólica
                     </label>
                     <input
@@ -1276,13 +1302,13 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           tensionArterialSistolica: Number(e.target.value)
                         }))
                       }
-                      className="w-full text-xs font-mono font-bold px-2.5 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden text-center"
+                      className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-gray-500 block text-center mt-0.5">mmHg</span>
+                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">mmHg</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#4B4636] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
                       TA Diastólica
                     </label>
                     <input
@@ -1295,13 +1321,13 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           tensionArterialDiastolica: Number(e.target.value)
                         }))
                       }
-                      className="w-full text-xs font-mono font-bold px-2.5 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden text-center"
+                      className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-gray-500 block text-center mt-0.5">mmHg</span>
+                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">mmHg</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#4B4636] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
                       FC (Pulso)
                     </label>
                     <input
@@ -1314,13 +1340,13 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           frecuenciaCardiaca: Number(e.target.value)
                         }))
                       }
-                      className="w-full text-xs font-mono font-bold px-2.5 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden text-center"
+                      className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-gray-500 block text-center mt-0.5">lpm</span>
+                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">lpm</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#4B4636] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
                       FR
                     </label>
                     <input
@@ -1333,13 +1359,13 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           frecuenciaRespiratoria: Number(e.target.value)
                         }))
                       }
-                      className="w-full text-xs font-mono font-bold px-2.5 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden text-center"
+                      className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-gray-500 block text-center mt-0.5">rpm</span>
+                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">rpm</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#4B4636] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
                       Temperatura
                     </label>
                     <input
@@ -1353,13 +1379,13 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           temperatura: Number(e.target.value)
                         }))
                       }
-                      className="w-full text-xs font-mono font-bold px-2.5 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden text-center"
+                      className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-gray-500 block text-center mt-0.5">°C</span>
+                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">°C</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#4B4636] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
                       Sat. Oxígeno
                     </label>
                     <input
@@ -1372,13 +1398,13 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           saturacionOxigeno: Number(e.target.value)
                         }))
                       }
-                      className="w-full text-xs font-mono font-bold px-2.5 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden text-center"
+                      className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-gray-500 block text-center mt-0.5">% SpO2</span>
+                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">% SpO2</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#4B4636] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
                       Peso
                     </label>
                     <input
@@ -1392,13 +1418,13 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           pesoKg: Number(e.target.value)
                         }))
                       }
-                      className="w-full text-xs font-mono font-bold px-2.5 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden text-center"
+                      className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-gray-500 block text-center mt-0.5">Kg</span>
+                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">Kg</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#4B4636] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
                       Talla (Altura)
                     </label>
                     <input
@@ -1411,14 +1437,14 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           tallaCm: Number(e.target.value)
                         }))
                       }
-                      className="w-full text-xs font-mono font-bold px-2.5 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden text-center"
+                      className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-gray-500 block text-center mt-0.5">cm</span>
+                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">cm</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Estado General al Ingreso
                   </label>
                   <input
@@ -1426,23 +1452,23 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     placeholder="Ej. Residente ingresa consciente, hidratado, afebril, hemodinámicamente estable en silla de ruedas..."
                     value={estadoGeneralIngreso}
                     onChange={(e) => setEstadoGeneralIngreso(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                   />
                 </div>
               </div>
 
               {/* Dimensiones Clínicas y Funcionales */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#DEDBD1] pb-2">
-                  <Stethoscope className="w-4 h-4 text-[#068591]" />
-                  <h4 className="font-serif font-bold text-sm text-[#075158]">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
+                  <Stethoscope className="w-4 h-4 text-[var(--color-primary)]" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Evaluación por Sistemas y Actividades de la Vida Diaria (AVD)
                   </h4>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Dimensión Cognitiva y Orientación (Tiempo, Espacio, Memoria)
                     </label>
                     <textarea
@@ -1450,12 +1476,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Orientación alopsíquica y autopsíquica, memoria a corto y largo plazo, juicio..."
                       value={cognitivoOrientacion}
                       onChange={(e) => setCognitivoOrientacion(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Dimensión Emocional y Conductual
                     </label>
                     <textarea
@@ -1463,12 +1489,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Estado de ánimo, estabilidad afectiva, signos de ansiedad, colaboración..."
                       value={emocionalConductual}
                       onChange={(e) => setEmocionalConductual(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Movilidad Funcional, Marcha y Transferencias
                     </label>
                     <textarea
@@ -1476,12 +1502,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Capacidad para caminar, levantarse de cama o silla, equilibrio estático y dinámico..."
                       value={movilidadFuncional}
                       onChange={(e) => setMovilidadFuncional(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Nutrición, Deglución y Apetito
                     </label>
                     <textarea
@@ -1489,12 +1515,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Tolerancia a vía oral, reflejo de deglución, uso de prótesis dental, preferencias..."
                       value={nutricionAlimentacion}
                       onChange={(e) => setNutricionAlimentacion(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Eliminación y Continencia de Esfínteres
                     </label>
                     <textarea
@@ -1502,12 +1528,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Continencia vesical y fecal, uso de pañal protector, hábito intestinal..."
                       value={eliminacionContinencia}
                       onChange={(e) => setEliminacionContinencia(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Higiene, Vestido y Autocuidado
                     </label>
                     <textarea
@@ -1515,12 +1541,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Nivel de asistencia requerido para el baño, vestirse, cepillado y acicalamiento..."
                       value={higieneAutocuidado}
                       onChange={(e) => setHigieneAutocuidado(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Patrón de Sueño y Descanso Nocturno
                     </label>
                     <textarea
@@ -1528,12 +1554,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Horas promedio de sueño, insomnio de conciliación, despertares nocturnos, siestas..."
                       value={patronSueno}
                       onChange={(e) => setPatronSueno(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Terapias y Apoyos Profesionales Externos
                     </label>
                     <textarea
@@ -1541,7 +1567,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Fisioterapia, fonoaudiología, terapia ocupacional, citas de control especialista..."
                       value={terapiasApoyosExternos}
                       onChange={(e) => setTerapiasApoyosExternos(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
                 </div>
@@ -1556,18 +1582,18 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
             <div className="space-y-6 animate-in fade-in duration-150">
               
               {/* Tarjetas de Selección de Riesgos Clínicos */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#DEDBD1] pb-2">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
                   <ShieldAlert className="w-4 h-4 text-[#C2185B]" />
-                  <h4 className="font-serif font-bold text-sm text-[#075158]">
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Matriz de Riesgos Clínicos Asistenciales
                   </h4>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {/* Riesgo de Caídas */}
-                  <div className="p-4 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] space-y-2">
-                    <span className="text-xs font-bold text-[#075158] block">
+                  <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] space-y-2">
+                    <span className="text-xs font-bold text-[var(--color-primary-dark)] block">
                       Riesgo de Caídas (Downton)
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1579,11 +1605,11 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           className={`py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
                             riesgoCaidas === nivel
                               ? nivel === 'ALTO'
-                                ? 'bg-rose-600 text-white border-rose-700 shadow-xs'
+                                ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]/30 shadow-xs'
                                 : nivel === 'MEDIO'
-                                ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
-                                : 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                              : 'bg-white text-gray-600 border-[#DEDBD1] hover:bg-gray-100'
+                                ? 'bg-[var(--color-accent-strong)] text-white border-[var(--color-pending-border)] shadow-xs'
+                                : 'bg-[var(--color-success-text)] text-white border-[var(--color-success-text)]/30 shadow-xs'
+                              : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]'
                           }`}
                         >
                           {nivel}
@@ -1593,8 +1619,8 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                   </div>
 
                   {/* Riesgo Úlceras por Presión */}
-                  <div className="p-4 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] space-y-2">
-                    <span className="text-xs font-bold text-[#075158] block">
+                  <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] space-y-2">
+                    <span className="text-xs font-bold text-[var(--color-primary-dark)] block">
                       Riesgo UPP (Braden)
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1606,11 +1632,11 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           className={`py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
                             riesgoUlcerasPresion === nivel
                               ? nivel === 'ALTO'
-                                ? 'bg-rose-600 text-white border-rose-700 shadow-xs'
+                                ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]/30 shadow-xs'
                                 : nivel === 'MEDIO'
-                                ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
-                                : 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                              : 'bg-white text-gray-600 border-[#DEDBD1] hover:bg-gray-100'
+                                ? 'bg-[var(--color-accent-strong)] text-white border-[var(--color-pending-border)] shadow-xs'
+                                : 'bg-[var(--color-success-text)] text-white border-[var(--color-success-text)]/30 shadow-xs'
+                              : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]'
                           }`}
                         >
                           {nivel}
@@ -1620,8 +1646,8 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                   </div>
 
                   {/* Riesgo de Fuga */}
-                  <div className="p-4 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] space-y-2">
-                    <span className="text-xs font-bold text-[#075158] block">
+                  <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] space-y-2">
+                    <span className="text-xs font-bold text-[var(--color-primary-dark)] block">
                       Riesgo de Fuga / Extravío
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1633,11 +1659,11 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           className={`py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
                             riesgoFuga === nivel
                               ? nivel === 'ALTO'
-                                ? 'bg-rose-600 text-white border-rose-700 shadow-xs'
+                                ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]/30 shadow-xs'
                                 : nivel === 'MEDIO'
-                                ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
-                                : 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                              : 'bg-white text-gray-600 border-[#DEDBD1] hover:bg-gray-100'
+                                ? 'bg-[var(--color-accent-strong)] text-white border-[var(--color-pending-border)] shadow-xs'
+                                : 'bg-[var(--color-success-text)] text-white border-[var(--color-success-text)]/30 shadow-xs'
+                              : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]'
                           }`}
                         >
                           {nivel}
@@ -1647,8 +1673,8 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                   </div>
 
                   {/* Riesgo de Broncoaspiración */}
-                  <div className="p-4 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] space-y-2">
-                    <span className="text-xs font-bold text-[#075158] block">
+                  <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] space-y-2">
+                    <span className="text-xs font-bold text-[var(--color-primary-dark)] block">
                       Riesgo Broncoaspiración
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1660,11 +1686,11 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           className={`py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
                             riesgoBroncoaspiracion === nivel
                               ? nivel === 'ALTO'
-                                ? 'bg-rose-600 text-white border-rose-700 shadow-xs'
+                                ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]/30 shadow-xs'
                                 : nivel === 'MEDIO'
-                                ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
-                                : 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                              : 'bg-white text-gray-600 border-[#DEDBD1] hover:bg-gray-100'
+                                ? 'bg-[var(--color-accent-strong)] text-white border-[var(--color-pending-border)] shadow-xs'
+                                : 'bg-[var(--color-success-text)] text-white border-[var(--color-success-text)]/30 shadow-xs'
+                              : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]'
                           }`}
                         >
                           {nivel}
@@ -1676,7 +1702,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
 
                 {/* Grado de Dependencia Global */}
                 <div className="pt-2">
-                  <label className="block text-xs font-bold text-[#075158] mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5">
                     Grado Global de Dependencia Funcional (Barthel / Katz)
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -1693,8 +1719,8 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                         onClick={() => setGradoDependenciaGlobal(g.key as any)}
                         className={`p-2.5 text-xs font-bold rounded-xl border text-center transition-all cursor-pointer ${
                           gradoDependenciaGlobal === g.key
-                            ? 'bg-[#075158] text-white border-[#075158] shadow-xs'
-                            : 'bg-[#F7F7F8] text-[#4B4636] border-[#DEDBD1] hover:bg-[#EAE7DC]'
+                            ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-primary-dark)] shadow-xs'
+                            : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] border-[var(--color-border)] hover:bg-[#EAE7DC]'
                         }`}
                       >
                         {g.label}
@@ -1705,10 +1731,10 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
               </div>
 
               {/* Inspección Cutánea y Ayudas Técnicas */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Condiciones Físicas e Inspección de la Piel al Ingreso
                     </label>
                     <textarea
@@ -1716,12 +1742,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Describa presencia de hematomas, cicatrices quirúrgicas, lunares, lesiones previas o signos de resequedad..."
                       value={condicionesFisicasPiel}
                       onChange={(e) => setCondicionesFisicasPiel(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Ayudas Técnicas y Dispositivos de Apoyo
                     </label>
                     <textarea
@@ -1729,7 +1755,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Bastón, caminador de ruedas, silla de ruedas de traslado, prótesis dental, audífono, gafas formuladas..."
                       value={ayudasTecnicas}
                       onChange={(e) => setAyudasTecnicas(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                     />
                   </div>
                 </div>
@@ -1744,16 +1770,16 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
             <div className="space-y-6 animate-in fade-in duration-150">
               
               {/* Concepto General y Plan de Cuidados */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#DEDBD1] pb-2">
-                  <FileText className="w-4 h-4 text-[#2E7D32]" />
-                  <h4 className="font-serif font-bold text-sm text-[#075158]">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
+                  <FileText className="w-4 h-4 text-[var(--color-success-text)]" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Concepto Interdisciplinario y Plan de Atención
                   </h4>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Concepto General de Ingreso
                   </label>
                   <textarea
@@ -1761,12 +1787,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     placeholder="Síntesis clínica, psicológica y social sobre las condiciones de ingreso del adulto mayor..."
                     value={conceptoGeneralIngreso}
                     onChange={(e) => setConceptoGeneralIngreso(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Recomendaciones para el Plan Integral de Cuidados
                   </label>
                   <textarea
@@ -1774,23 +1800,23 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     placeholder="Indicaciones prioritarias para enfermería, cuidadores, nutrición y actividades de estimulación..."
                     value={recomendacionesPlanCuidados}
                     onChange={(e) => setRecomendacionesPlanCuidados(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden resize-none"
+                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
                   />
                 </div>
               </div>
 
               {/* Responsable de la Entrega y Declaración */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#DEDBD1] pb-2">
-                  <User className="w-4 h-4 text-[#C68A3D]" />
-                  <h4 className="font-serif font-bold text-sm text-[#075158]">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
+                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
+                  <User className="w-4 h-4 text-[var(--color-accent)]" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Familiar o Responsable que Hace Entrega del Residente
                   </h4>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Nombre Completo
                     </label>
                     <input
@@ -1798,12 +1824,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Nombre del familiar"
                       value={nombreEntregaResponsable}
                       onChange={(e) => setNombreEntregaResponsable(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Documento Identificación
                     </label>
                     <input
@@ -1811,12 +1837,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Cédula / Pasaporte"
                       value={identificacionEntrega}
                       onChange={(e) => setIdentificacionEntrega(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Parentesco
                     </label>
                     <input
@@ -1824,12 +1850,12 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Hijo, Cónyuge, Hermano..."
                       value={parentescoEntrega}
                       onChange={(e) => setParentescoEntrega(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Teléfono de Contacto
                     </label>
                     <input
@@ -1837,18 +1863,18 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       placeholder="Móvil principal"
                       value={telefonoEntrega}
                       onChange={(e) => setTelefonoEntrega(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl focus:border-[#075158] outline-hidden"
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                     />
                   </div>
                 </div>
 
-                <div className="p-3 bg-[#F0F8F4] border border-[#BDE0D0] rounded-xl text-xs text-[#1E7A4C] flex items-start gap-2">
+                <div className="p-3 bg-[#F0F8F4] border border-[#BDE0D0] rounded-xl text-xs text-[var(--color-success-text)] flex items-start gap-2">
                   <input
                     type="checkbox"
                     id="chkAcepto"
                     checked={aceptacionTerminos === 'S'}
                     onChange={(e) => setAceptacionTerminos(e.target.checked ? 'S' : 'N')}
-                    className="mt-0.5 rounded border-[#BDE0D0] text-[#075158]"
+                    className="mt-0.5 rounded border-[#BDE0D0] text-[var(--color-primary-dark)]"
                   />
                   <label htmlFor="chkAcepto" className="cursor-pointer">
                     <strong>Declaración de Veracidad:</strong> Certifico que toda la información consignada en esta ficha técnica de valoración es verídica, corresponde al estado real del adulto mayor y autorizo el inicio del protocolo asistencial y residencial en Samanya OS.
@@ -1857,18 +1883,18 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
               </div>
 
               {/* Panel de Firma Digital */}
-              <div className="p-5 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-3">
-                <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-2">
+              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-3">
+                <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
                   <div className="flex items-center gap-2">
-                    <Edit2 className="w-4 h-4 text-[#075158]" />
-                    <h4 className="font-serif font-bold text-sm text-[#075158]">
+                    <Edit2 className="w-4 h-4 text-[var(--color-primary-dark)]" />
+                    <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                       Firma Digital del Responsable o Acudiente
                     </h4>
                   </div>
 
                   {firmaGuardada && !modoNuevaFirma ? (
-                    <span className="text-[11px] font-bold text-[#1E7A4C] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#1E7A4C]" />
+                    <span className="text-[11px] font-bold text-[var(--color-success-text)] bg-[var(--color-success-bg)] border border-[var(--color-success-text)]/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
                       <span>Firma Registrada</span>
                     </span>
                   ) : (
@@ -1880,7 +1906,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                             setModoNuevaFirma(false);
                             setHasSignature(true);
                           }}
-                          className="text-xs text-[#7A745F] hover:text-[#075158] font-bold cursor-pointer px-2 py-0.5 rounded-lg border border-[#DEDBD1] hover:bg-[#F7F7F8]"
+                          className="text-xs text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] font-bold cursor-pointer px-2 py-0.5 rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-page-bg)]"
                         >
                           Cancelar y mantener actual
                         </button>
@@ -1888,7 +1914,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={limpiarFirma}
-                        className="text-xs text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1 cursor-pointer"
+                        className="text-xs text-[var(--color-alert-text)] hover:text-[var(--color-alert-text)] font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <Eraser className="w-3.5 h-3.5" />
                         <span>Limpiar Trazo</span>
@@ -1899,7 +1925,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
 
                 {firmaGuardada && !modoNuevaFirma ? (
                   <div className="border-2 border-[#BDE0D0] rounded-2xl bg-[#F0F8F4]/30 flex flex-col items-center justify-center p-4 relative min-h-[160px] space-y-3">
-                    <div className="bg-white rounded-xl p-3 border border-[#DEDBD1] shadow-2xs w-full max-w-[480px] flex items-center justify-center">
+                    <div className="bg-white rounded-xl p-3 border border-[var(--color-border)] shadow-2xs w-full max-w-[480px] flex items-center justify-center">
                       <img
                         src={firmaGuardada}
                         alt="Firma del responsable registrada"
@@ -1907,8 +1933,8 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       />
                     </div>
                     <div className="flex items-center justify-between w-full max-w-[480px] pt-1 text-xs">
-                      <span className="text-[#1E7A4C] font-semibold flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-[#1E7A4C]" />
+                      <span className="text-[var(--color-success-text)] font-semibold flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-[var(--color-success-text)]" />
                         <span>Firma digitalizada guardada y vinculada a la valoración</span>
                       </span>
                       <button
@@ -1917,7 +1943,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                           setModoNuevaFirma(true);
                           setHasSignature(false);
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FEF7EE] text-[#9A5B12] font-bold border border-[#DCB87F] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] font-bold border border-[var(--color-accent)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                         title="Reemplazar firma existente con un nuevo trazo"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -1926,7 +1952,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="border-2 border-dashed border-[#DEDBD1] rounded-2xl bg-[#FDFCF7] flex flex-col items-center justify-center p-2 relative">
+                  <div className="border-2 border-dashed border-[var(--color-border)] rounded-2xl bg-[#FDFCF7] flex flex-col items-center justify-center p-2 relative">
                     <canvas
                       ref={canvasRef}
                       width={500}
@@ -1941,7 +1967,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                       className="cursor-crosshair w-full max-w-[500px] h-[160px] touch-none"
                     />
                     {!hasSignature && (
-                      <div className="absolute pointer-events-none text-xs text-[#7A745F] flex items-center gap-1.5 opacity-60">
+                      <div className="absolute pointer-events-none text-xs text-[var(--color-text-sec)] flex items-center gap-1.5 opacity-60">
                         <Edit2 className="w-3.5 h-3.5" />
                         <span>Firme aquí con el cursor o pantalla táctil</span>
                       </div>
@@ -1953,19 +1979,20 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
           )}
         </div>
 
-        {/* Barra Inferior de Acciones */}
-        <div className="bg-white border-t border-[#DEDBD1] px-6 py-3.5 flex items-center justify-between shrink-0">
-          <div className="text-xs text-[#7A745F] flex items-center gap-2">
-            <span>Residente: <strong>{selectedResidenteParaFicha.nombreCompleto}</strong></span>
+        {/* Barra Inferior de Acciones (solo en modo modal independiente) */}
+        {!embeddedResidente && (
+        <div className="bg-white border-t border-[var(--color-border)] px-6 py-3.5 flex items-center justify-between shrink-0">
+          <div className="text-xs text-[var(--color-text-sec)] flex items-center gap-2">
+            <span>Residente: <strong>{activeResident.nombreCompleto}</strong></span>
             <span>•</span>
-            <span>Expediente: {selectedResidenteParaFicha.codigoExpediente}</span>
+            <span>Expediente: {activeResident.codigoExpediente}</span>
           </div>
 
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={cerrarFichaIngreso}
-              className="px-4 py-2 rounded-xl bg-[#F7F7F8] hover:bg-[#EAE7DC] text-[#4B4636] text-xs font-bold transition-colors cursor-pointer border border-[#DEDBD1]"
+              className="px-4 py-2 rounded-xl bg-[var(--color-page-bg)] hover:bg-[#EAE7DC] text-[var(--color-text-main)] text-xs font-bold transition-colors cursor-pointer border border-[var(--color-border)]"
             >
               Cerrar
             </button>
@@ -1974,51 +2001,64 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
               type="button"
               onClick={handleGuardarFicha}
               disabled={guardando}
-              className="px-5 py-2 rounded-xl bg-[#075158] hover:bg-[#068591] text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md cursor-pointer disabled:opacity-50"
             >
-              <Save className="w-4 h-4 text-[#DCB87F]" />
               <span>{guardando ? 'Guardando...' : 'Guardar y Finalizar Valoración'}</span>
             </button>
           </div>
         </div>
-      </div>
+        )}
+    </>
+  );
+
+  return (
+    <>
+      {embeddedResidente ? (
+        <div className="space-y-4">{content}</div>
+      ) : (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 animate-in fade-in duration-200">
+          <div className="bg-[#FAF9F5] w-full max-w-5xl h-[92vh] rounded-2xl shadow-2xl flex flex-col border border-[var(--color-border)] overflow-hidden">
+            {content}
+          </div>
+        </div>
+      )}
 
       {/* Modal Secundario: Agregar Miembro a la Red Familiar */}
       {mostrarModalNodo && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50 backdrop-blur-2xs">
-          <div className="bg-white rounded-2xl p-5 max-w-md w-full shadow-2xl border border-[#DEDBD1] space-y-4 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-2">
-              <h4 className="font-serif font-bold text-sm text-[#075158]">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50 ">
+          <div className="bg-white rounded-2xl p-5 max-w-md w-full shadow-2xl border border-[var(--color-border)] space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
+              <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                 Agregar Familiar al Genograma
               </h4>
               <button
                 type="button"
                 onClick={() => setMostrarModalNodo(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-[var(--color-text-sec)] hover:text-[var(--color-text-sec)]"
               >
-                ✕
+                
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-[#4B4636] mb-1">Nombre Completo</label>
+                <label className="block font-bold text-[var(--color-text-main)] mb-1">Nombre Completo</label>
                 <input
                   type="text"
                   placeholder="Ej. Carlos Arturo Gómez"
                   value={nuevoNodo.nombre}
                   onChange={(e) => setNuevoNodo((prev) => ({ ...prev, nombre: e.target.value }))}
-                  className="w-full px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl outline-hidden focus:border-[#075158]"
+                  className="w-full px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl outline-hidden focus:border-[var(--color-primary-dark)]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#4B4636] mb-1">Parentesco</label>
+                  <label className="block font-bold text-[var(--color-text-main)] mb-1">Parentesco</label>
                   <select
                     value={nuevoNodo.parentesco}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, parentesco: e.target.value }))}
-                    className="w-full px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl outline-hidden focus:border-[#075158]"
+                    className="w-full px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl outline-hidden focus:border-[var(--color-primary-dark)]"
                   >
                     <option value="Hijo / Hija">Hijo / Hija</option>
                     <option value="Cónyuge / Pareja">Cónyuge / Pareja</option>
@@ -2031,11 +2071,11 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#4B4636] mb-1">Género</label>
+                  <label className="block font-bold text-[var(--color-text-main)] mb-1">Género</label>
                   <select
                     value={nuevoNodo.genero}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, genero: e.target.value as 'M' | 'F' }))}
-                    className="w-full px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl outline-hidden focus:border-[#075158]"
+                    className="w-full px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl outline-hidden focus:border-[var(--color-primary-dark)]"
                   >
                     <option value="M">Masculino (Cuadrado)</option>
                     <option value="F">Femenino (Círculo)</option>
@@ -2045,21 +2085,21 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#4B4636] mb-1">Edad Aproximada</label>
+                  <label className="block font-bold text-[var(--color-text-main)] mb-1">Edad Aproximada</label>
                   <input
                     type="number"
                     value={nuevoNodo.edad || ''}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, edad: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl outline-hidden focus:border-[#075158]"
+                    className="w-full px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl outline-hidden focus:border-[var(--color-primary-dark)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#4B4636] mb-1">Relación Afectiva</label>
+                  <label className="block font-bold text-[var(--color-text-main)] mb-1">Relación Afectiva</label>
                   <select
                     value={nuevoNodo.relacionConResidente}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, relacionConResidente: e.target.value as any }))}
-                    className="w-full px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl outline-hidden focus:border-[#075158]"
+                    className="w-full px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl outline-hidden focus:border-[var(--color-primary-dark)]"
                   >
                     <option value="Muy Buena">Muy Buena / Estrecha</option>
                     <option value="Normal">Normal</option>
@@ -2075,7 +2115,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     type="checkbox"
                     checked={nuevoNodo.fallecido}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, fallecido: e.target.checked }))}
-                    className="rounded border-[#DEDBD1] text-[#075158]"
+                    className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
                   />
                   <span>Fallecido(a)</span>
                 </label>
@@ -2085,7 +2125,7 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     type="checkbox"
                     checked={nuevoNodo.esCercaniaAfectiva}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, esCercaniaAfectiva: e.target.checked }))}
-                    className="rounded border-[#DEDBD1] text-[#075158]"
+                    className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
                   />
                   <span>Mayor Cercanía Afectiva</span>
                 </label>
@@ -2095,36 +2135,36 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
                     type="checkbox"
                     checked={nuevoNodo.asumeCuidado}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, asumeCuidado: e.target.checked }))}
-                    className="rounded border-[#DEDBD1] text-[#075158]"
+                    className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
                   />
                   <span>Asume Acompañamiento</span>
                 </label>
               </div>
 
               <div>
-                <label className="block font-bold text-[#4B4636] mb-1">Notas / Observaciones</label>
+                <label className="block font-bold text-[var(--color-text-main)] mb-1">Notas / Observaciones</label>
                 <input
                   type="text"
                   placeholder="Ej. Vive en el exterior, llama todos los domingos..."
                   value={nuevoNodo.notas || ''}
                   onChange={(e) => setNuevoNodo((prev) => ({ ...prev, notas: e.target.value }))}
-                  className="w-full px-3 py-2 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl outline-hidden focus:border-[#075158]"
+                  className="w-full px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl outline-hidden focus:border-[var(--color-primary-dark)]"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DEDBD1]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--color-border)]">
               <button
                 type="button"
                 onClick={() => setMostrarModalNodo(false)}
-                className="px-3 py-1.5 rounded-xl bg-[#F7F7F8] text-[#4B4636] text-xs font-bold hover:bg-[#EAE7DC]"
+                className="px-3 py-1.5 rounded-xl bg-[var(--color-page-bg)] text-[var(--color-text-main)] text-xs font-bold hover:bg-[#EAE7DC]"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleAgregarNodoGenograma}
-                className="px-4 py-1.5 rounded-xl bg-[#075158] text-white text-xs font-bold hover:bg-[#068591]"
+                className="px-4 py-1.5 rounded-xl bg-[var(--color-primary-dark)] text-white text-xs font-bold hover:bg-[var(--color-primary)]"
               >
                 Agregar al Genograma
               </button>
@@ -2132,6 +2172,6 @@ export const FichaTecnicaIngresoModal: React.FC = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

@@ -34,7 +34,7 @@ export const ResidentAvatar: React.FC<ResidentAvatarProps> = ({
         src={resolverAvatarUrl(fotoUrl, iniciales)}
         alt={alt || nombreCompleto || 'Foto residente'}
         onError={() => setHasError(true)}
-        className={`${sizeClass} ${roundedClass} object-cover border border-[#DEDBD1] shrink-0 ${className}`}
+        className={`${sizeClass} ${roundedClass} object-cover border border-[var(--color-border)] shrink-0 ${className}`}
       />
     );
   }
@@ -43,7 +43,7 @@ export const ResidentAvatar: React.FC<ResidentAvatarProps> = ({
   return (
     <div
       title={nombreCompleto || 'Residente'}
-      className={`${sizeClass} ${roundedClass} bg-[#075158] text-[#DCB87F] border border-[#DCB87F]/40 font-serif font-bold ${textClass} flex items-center justify-center shrink-0 shadow-inner select-none tracking-wider ${className}`}
+      className={`${sizeClass} ${roundedClass} bg-[var(--color-primary-dark)] text-white border border-transparent font-serif font-bold ${textClass} flex items-center justify-center shrink-0 shadow-inner select-none tracking-wider ${className}`}
     >
       {iniciales}
     </div>

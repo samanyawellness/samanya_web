@@ -1,3 +1,4 @@
+import { usePersistedViewState } from '../../hooks/usePersistedViewState';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import {
@@ -60,10 +61,10 @@ export const AlimentacionView: React.FC = () => {
   } = useAdmin();
 
   // Subpestañas del módulo
-  const [subTab, setSubTab] = useState<'comedor' | 'planes' | 'minuta'>('comedor');
+  const [subTab, setSubTab] = usePersistedViewState<'comedor' | 'planes' | 'minuta'>('alimentacion.subTab', 'comedor');
 
   // Modos de vista y paginación para Comedor del Día
-  const [viewModeComedor, setViewModeComedor] = useState<ViewMode>('table');
+  const [viewModeComedor, setViewModeComedor] = usePersistedViewState<ViewMode>('alimentacion.viewModeComedor', 'table');
   const [paginaComedor, setPaginaComedor] = useState(1);
   const itemsPorPaginaComedor = viewModeComedor === 'grid' ? 6 : 8;
 
@@ -72,18 +73,18 @@ export const AlimentacionView: React.FC = () => {
     new Date().toISOString().split('T')[0]
   );
   const [selectedTiempoComida, setSelectedTiempoComida] = useState<number>(2); // 2 = Almuerzo por defecto
-  const [filtroTexto, setFiltroTexto] = useState('');
-  const [filtroDieta, setFiltroDieta] = useState('TODAS');
+  const [filtroTexto, setFiltroTexto] = usePersistedViewState('alimentacion.filtroTexto', '');
+  const [filtroDieta, setFiltroDieta] = usePersistedViewState('alimentacion.filtroDieta', 'TODAS');
 
   // Modos de vista y paginación para Planes Nutricionales
-  const [viewModePlanes, setViewModePlanes] = useState<ViewMode>('grid');
+  const [viewModePlanes, setViewModePlanes] = usePersistedViewState<ViewMode>('alimentacion.viewModePlanes', 'grid');
   const [paginaPlanes, setPaginaPlanes] = useState(1);
   const itemsPorPaginaPlanes = viewModePlanes === 'grid' ? 6 : 8;
-  const [filtroPlanesTexto, setFiltroPlanesTexto] = useState('');
-  const [filtroPlanesDieta, setFiltroPlanesDieta] = useState('TODAS');
+  const [filtroPlanesTexto, setFiltroPlanesTexto] = usePersistedViewState('alimentacion.filtroPlanesTexto', '');
+  const [filtroPlanesDieta, setFiltroPlanesDieta] = usePersistedViewState('alimentacion.filtroPlanesDieta', 'TODAS');
 
   // Modo de vista para Minuta Semanal
-  const [viewModeMinuta, setViewModeMinuta] = useState<ViewMode>('grid');
+  const [viewModeMinuta, setViewModeMinuta] = usePersistedViewState<ViewMode>('alimentacion.viewModeMinuta', 'grid');
 
   // Estados de Modales
   const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
@@ -266,15 +267,15 @@ export const AlimentacionView: React.FC = () => {
   const getTiempoIcon = (codigo: string) => {
     switch (codigo) {
       case 'DES':
-        return <Coffee className="w-4 h-4 text-amber-600" />;
+        return <Coffee className="w-4 h-4 text-[var(--color-pending-text)]" />;
       case 'ALM':
-        return <Sun className="w-4 h-4 text-amber-500" />;
+        return <Sun className="w-4 h-4 text-[var(--color-pending-text)]" />;
       case 'MER':
-        return <Apple className="w-4 h-4 text-emerald-600" />;
+        return <Apple className="w-4 h-4 text-[var(--color-success-text)]" />;
       case 'CEN':
-        return <Moon className="w-4 h-4 text-indigo-500" />;
+        return <Moon className="w-4 h-4 text-[var(--color-special-text)]" />;
       default:
-        return <UtensilsCrossed className="w-4 h-4 text-[#C68A3D]" />;
+        return <UtensilsCrossed className="w-4 h-4 text-[var(--color-accent)]" />;
     }
   };
 
@@ -338,18 +339,18 @@ export const AlimentacionView: React.FC = () => {
   // Si el Feature Flag está deshabilitado para esta sede:
   if (!manejaAlimentacion) {
     return (
-      <div className="bg-white rounded-3xl p-10 border border-[#DEDBD1] shadow-xs text-center space-y-5 max-w-2xl mx-auto my-12">
-        <div className="w-16 h-16 rounded-3xl bg-[#FEF7EE] border border-[#DCB87F] text-[#9A5B12] flex items-center justify-center mx-auto shadow-xs">
+      <div className="bg-white rounded-2xl p-10 border border-[var(--color-border)] shadow-xs text-center space-y-5 max-w-2xl mx-auto my-12">
+        <div className="w-16 h-16 rounded-2xl bg-[var(--color-pending-bg)] border border-[var(--color-accent)] text-[var(--color-pending-text)] flex items-center justify-center mx-auto shadow-xs">
           <UtensilsCrossed className="w-8 h-8" />
         </div>
         <div className="space-y-2">
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 uppercase tracking-wider font-mono">
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)] uppercase tracking-wider font-sans">
             Módulo Desactivado por Feature Flag
           </span>
-          <h2 className="font-serif text-2xl font-bold text-[#075158]">
+          <h2 className="font-serif text-2xl font-bold text-[var(--color-primary-dark)]">
             Alimentación Deshabilitada en {activeSede.nombre}
           </h2>
-          <p className="text-xs text-[#7A745F] max-w-lg mx-auto">
+          <p className="text-xs text-[var(--color-text-sec)] max-w-lg mx-auto">
             La sede seleccionada ({activeSede.codigo} • {activeSede.ciudad}) tiene configurada la opción
             de alimentación inactiva en el sistema. Puedes activarla en cualquier momento
             desde la configuración de la sede.
@@ -360,7 +361,7 @@ export const AlimentacionView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsEditSedeOpen(true)}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
           >
             <Settings className="w-4 h-4" />
             <span>Configurar Sede y Activar Módulo</span>
@@ -373,66 +374,51 @@ export const AlimentacionView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header del Módulo con Subpestañas */}
-      <div className="bg-white rounded-3xl p-6 border border-[#DEDBD1] shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#075158] flex items-center justify-center text-[#DCB87F] shadow-xs">
-              <UtensilsCrossed className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-serif text-2xl font-bold text-[#075158]">
-                  Alimentación & Nutrición
-                </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#C68A3D]/15 text-[#9A5B12] border border-[#DCB87F]">
-                  {activeSede.nombre}
-                </span>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
-                  Multisede Activo
-                </span>
-              </div>
-              <p className="text-xs text-[#7A745F]">
-                Planes nutricionales clínicos, control de ingestas en comedor y programación de minutas semanales
-              </p>
-            </div>
-          </div>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-serif text-2xl font-bold text-[var(--color-text-main)]">
+            Alimentación
+          </h2>
+          <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[var(--color-success-bg)] text-[var(--color-success-text)]">
+            Multisede Activo
+          </span>
+        </div>
 
-          {/* Subpestañas principales */}
-          <div className="flex items-center gap-1.5 p-1 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1]">
-            <button
-              type="button"
-              onClick={() => setSubTab('comedor')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                subTab === 'comedor'
-                  ? 'bg-[#075158] text-white shadow-xs'
-                  : 'text-[#7A745F] hover:text-[#075158]'
-              }`}
-            >
-              Comedor del Día
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('planes')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                subTab === 'planes'
-                  ? 'bg-[#075158] text-white shadow-xs'
-                  : 'text-[#7A745F] hover:text-[#075158]'
-              }`}
-            >
-              Planes Nutricionales
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('minuta')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                subTab === 'minuta'
-                  ? 'bg-[#075158] text-white shadow-xs'
-                  : 'text-[#7A745F] hover:text-[#075158]'
-              }`}
-            >
-              Minuta Semanal
-            </button>
-          </div>
+        {/* Subpestañas principales */}
+        <div className="flex items-center gap-1 p-1 bg-[var(--color-surface-hover)] rounded-2xl border border-[var(--color-border)]">
+          <button
+            type="button"
+            onClick={() => setSubTab('comedor')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              subTab === 'comedor'
+                ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+            }`}
+          >
+            Comedor del Día
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('planes')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              subTab === 'planes'
+                ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+            }`}
+          >
+            Planes Nutricionales
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('minuta')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              subTab === 'minuta'
+                ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+            }`}
+          >
+            Minuta Semanal
+          </button>
         </div>
       </div>
 
@@ -443,65 +429,65 @@ export const AlimentacionView: React.FC = () => {
         <div className="space-y-6">
           {/* Tarjetas KPI de Resumen */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="bg-white p-4 rounded-2xl border border-[#DEDBD1] flex items-center gap-3.5 shadow-2xs">
-              <div className="w-10 h-10 rounded-xl bg-[#075158]/10 text-[#075158] flex items-center justify-center font-bold">
+            <div className="bg-white p-4 rounded-2xl border border-[var(--color-border)] flex items-center gap-3.5 shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-dark)]/10 text-[var(--color-primary-dark)] flex items-center justify-center font-bold">
                 <UserCheck className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xl font-bold font-serif text-[#075158]">{estadisticas.totalComensales}</div>
-                <div className="text-[11px] text-[#7A745F] font-semibold">
+                <div className="text-xl font-bold font-serif text-[var(--color-primary-dark)]">{estadisticas.totalComensales}</div>
+                <div className="text-[11px] text-[var(--color-text-sec)] font-semibold">
                   Comensales ({estadisticas.registradosCount} eval.)
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-2xl border border-[#DEDBD1] flex items-center gap-3.5 shadow-2xs">
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+            <div className="bg-white p-4 rounded-2xl border border-[var(--color-border)] flex items-center gap-3.5 shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-success-bg)] text-[var(--color-success-text)] flex items-center justify-center font-bold">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xl font-bold font-serif text-[#075158]">{estadisticas.promedioIngesta}%</div>
-                <div className="text-[11px] text-[#7A745F] font-semibold">Ingesta Promedio</div>
+                <div className="text-xl font-bold font-serif text-[var(--color-primary-dark)]">{estadisticas.promedioIngesta}%</div>
+                <div className="text-[11px] text-[var(--color-text-sec)] font-semibold">Ingesta Promedio</div>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-2xl border border-[#DEDBD1] flex items-center gap-3.5 shadow-2xs">
+            <div className="bg-white p-4 rounded-2xl border border-[var(--color-border)] flex items-center gap-3.5 shadow-2xs">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold ${
-                estadisticas.ingestaBaja > 0 ? 'bg-[#FBE8E6] text-[#A4453A]' : 'bg-gray-100 text-gray-500'
+                estadisticas.ingestaBaja > 0 ? 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]' : 'bg-[var(--color-surface-muted)] text-[var(--color-text-sec)]'
               }`}>
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <div className={`text-xl font-bold font-serif ${estadisticas.ingestaBaja > 0 ? 'text-[#A4453A]' : 'text-[#075158]'}`}>
+                <div className={`text-xl font-bold font-serif ${estadisticas.ingestaBaja > 0 ? 'text-[var(--color-alert-text)]' : 'text-[var(--color-primary-dark)]'}`}>
                   {estadisticas.ingestaBaja}
                 </div>
-                <div className="text-[11px] text-[#7A745F] font-semibold">Baja Ingesta (≤50%)</div>
+                <div className="text-[11px] text-[var(--color-text-sec)] font-semibold">Baja Ingesta (≤50%)</div>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-2xl border border-[#DEDBD1] flex items-center gap-3.5 shadow-2xs">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+            <div className="bg-white p-4 rounded-2xl border border-[var(--color-border)] flex items-center gap-3.5 shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-special-bg)] text-[var(--color-special-text)] flex items-center justify-center font-bold">
                 <Droplets className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xl font-bold font-serif text-[#075158]">{estadisticas.promedioLiquidos} ml</div>
-                <div className="text-[11px] text-[#7A745F] font-semibold">Líquidos Promedio</div>
+                <div className="text-xl font-bold font-serif text-[var(--color-primary-dark)]">{estadisticas.promedioLiquidos} ml</div>
+                <div className="text-[11px] text-[var(--color-text-sec)] font-semibold">Líquidos Promedio</div>
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded-2xl border border-[#DEDBD1] flex items-center gap-3.5 shadow-2xs">
-              <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+            <div className="bg-white p-4 rounded-2xl border border-[var(--color-border)] flex items-center gap-3.5 shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-special-bg)] text-[var(--color-primary-dark)] flex items-center justify-center font-bold">
                 <HeartPulse className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xl font-bold font-serif text-[#075158]">{estadisticas.requiereAsistenciaCount}</div>
-                <div className="text-[11px] text-[#7A745F] font-semibold">Requieren Asistencia</div>
+                <div className="text-xl font-bold font-serif text-[var(--color-primary-dark)]">{estadisticas.requiereAsistenciaCount}</div>
+                <div className="text-[11px] text-[var(--color-text-sec)] font-semibold">Requieren Asistencia</div>
               </div>
             </div>
           </div>
 
           {/* Barra de Filtros y Selección de Horario */}
-          <div className="bg-white rounded-2xl p-4 border border-[#DEDBD1] flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-white rounded-2xl p-4 border border-[var(--color-border)] flex flex-wrap items-center justify-between gap-4">
             {/* Tiempos de Comida Tabs */}
             <div className="flex flex-wrap items-center gap-2">
               {tiemposComida.map(tc => {
@@ -516,13 +502,13 @@ export const AlimentacionView: React.FC = () => {
                     }}
                     className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#C68A3D] text-white shadow-xs'
-                        : 'bg-[#F7F7F8] text-[#4B4636] hover:bg-[#EAE7DC]'
+                        ? 'bg-[var(--color-accent-strong)] text-white shadow-xs'
+                        : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] hover:bg-[#EAE7DC]'
                     }`}
                   >
                     {getTiempoIcon(tc.codigo)}
                     <span>{tc.nombre}</span>
-                    <span className="text-[10px] opacity-75 font-mono">({tc.horaSugerida})</span>
+                    <span className="text-[10px] opacity-75 font-sans">({tc.horaSugerida})</span>
                   </button>
                 );
               })}
@@ -530,8 +516,8 @@ export const AlimentacionView: React.FC = () => {
 
             {/* Fecha, Filtros, Selector de Vista y Buscador */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                <Calendar className="w-4 h-4 text-[#C68A3D]" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)]">
+                <Calendar className="w-4 h-4 text-[var(--color-accent)]" />
                 <input
                   type="date"
                   value={selectedFecha}
@@ -539,20 +525,19 @@ export const AlimentacionView: React.FC = () => {
                     setSelectedFecha(e.target.value);
                     setPaginaComedor(1);
                   }}
-                  className="bg-transparent text-xs font-bold text-[#075158] focus:outline-none"
+                  className="bg-transparent text-xs font-bold text-[var(--color-primary-dark)] focus:outline-none"
                 />
               </div>
 
               {/* Filtro por Tipo de Dieta */}
-              <div className="flex items-center gap-1 px-2.5 py-1.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                <Filter className="w-3.5 h-3.5 text-[#7A745F]" />
+              <div className="flex items-center gap-1 px-2.5 py-1.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)]">
                 <select
                   value={filtroDieta}
                   onChange={(e) => {
                     setFiltroDieta(e.target.value);
                     setPaginaComedor(1);
                   }}
-                  className="bg-transparent text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="bg-transparent text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                 >
                   <option value="TODAS">Todas las Dietas</option>
                   <option value="Normal">Normal / General</option>
@@ -565,7 +550,7 @@ export const AlimentacionView: React.FC = () => {
               </div>
 
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#7A745F]" />
+                <Search className="w-4 h-4 absolute left-3 top-2.5 text-[var(--color-text-sec)]" />
                 <input
                   type="text"
                   placeholder="Buscar comensal..."
@@ -574,7 +559,7 @@ export const AlimentacionView: React.FC = () => {
                     setFiltroTexto(e.target.value);
                     setPaginaComedor(1);
                   }}
-                  className="pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-[#075158] focus:outline-none focus:border-[#C68A3D] w-44"
+                  className="pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] w-44"
                 />
               </div>
 
@@ -591,10 +576,10 @@ export const AlimentacionView: React.FC = () => {
               <button
                 type="button"
                 onClick={handlePrecargarComedor}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-[#075158] hover:bg-[#068591] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
                 title="Genera asistencia para todos los residentes activos que no tengan registro en este horario"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#DCB87F]" />
+                <Sparkles className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                 <span className="hidden sm:inline">Precargar</span>
               </button>
             </div>
@@ -604,22 +589,22 @@ export const AlimentacionView: React.FC = () => {
           {/* MODO 1: TABLA (POR DEFECTO EN COMEDOR)                                */}
           {/* ===================================================================== */}
           {viewModeComedor === 'table' && (
-            <div className="bg-white rounded-3xl border border-[#DEDBD1] overflow-hidden shadow-xs">
-              <div className="p-4 bg-[#F7F7F8] border-b border-[#DEDBD1] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <h3 className="font-serif text-sm font-bold text-[#075158] flex items-center gap-2">
+            <div className="bg-white rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-xs">
+              <div className="p-4 bg-[var(--color-page-bg)] border-b border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 className="font-serif text-sm font-bold text-[var(--color-primary-dark)] flex items-center gap-2">
                   <span>Comensales Registrados</span>
-                  <span className="text-xs text-[#7A745F] font-sans font-normal">
+                  <span className="text-xs text-[var(--color-text-sec)] font-sans font-normal">
                     ({tiemposComida.find(t => t.id === selectedTiempoComida)?.nombre} • {selectedFecha})
                   </span>
                 </h3>
-                <span className="text-xs text-[#C68A3D] font-semibold">
+                <span className="text-xs text-[var(--color-accent)] font-semibold">
                   Click en los porcentajes para evaluar al instante o en el lápiz para detalle clínico
                 </span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#075158] text-white uppercase text-[10px] tracking-wider font-mono">
+                  <thead className="bg-[var(--color-primary-dark)] text-white uppercase text-[10px] tracking-wider font-sans">
                     <tr>
                       <th className="py-3 px-4">Residente & Ubicación</th>
                       <th className="py-3 px-4">Plan & Dieta</th>
@@ -631,10 +616,10 @@ export const AlimentacionView: React.FC = () => {
                       <th className="py-3 px-4 text-center">Detalle</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DEDBD1]">
+                  <tbody className="divide-y divide-[var(--color-border)]">
                     {residentesPaginadosComedor.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-8 text-center text-xs text-[#7A745F]">
+                        <td colSpan={8} className="py-8 text-center text-xs text-[var(--color-text-sec)]">
                           No se encontraron comensales para los filtros aplicados en esta sede.
                         </td>
                       </tr>
@@ -659,10 +644,10 @@ export const AlimentacionView: React.FC = () => {
                                   textClass="text-[11px]"
                                 />
                                 <div>
-                                  <div className="font-bold text-[#075158] text-xs">
+                                  <div className="font-bold text-[var(--color-primary-dark)] text-xs">
                                     {res.nombres} {res.apellidos}
                                   </div>
-                                  <div className="text-[11px] text-[#7A745F]">
+                                  <div className="text-[11px] text-[var(--color-text-sec)]">
                                     Hab: <span className="font-semibold">{res.habitacion || '101'}</span> • Cama: {res.cama || 'A'}
                                   </div>
                                 </div>
@@ -670,11 +655,11 @@ export const AlimentacionView: React.FC = () => {
                             </td>
 
                             <td className="py-3.5 px-4">
-                              <span className="font-semibold text-[#075158]">
+                              <span className="font-semibold text-[var(--color-primary-dark)]">
                                 {plan?.tipoDietaNombre || res.tipoDieta || 'Normal / General'}
                               </span>
                               {plan?.restriccionesAlergias && (
-                                <div className="text-[10px] text-[#A4453A] font-bold flex items-center gap-1 mt-0.5">
+                                <div className="text-[10px] text-[var(--color-alert-text)] font-bold flex items-center gap-1 mt-0.5">
                                   <ShieldAlert className="w-3 h-3 shrink-0" />
                                   <span>{plan.restriccionesAlergias}</span>
                                 </div>
@@ -682,11 +667,11 @@ export const AlimentacionView: React.FC = () => {
                             </td>
 
                             <td className="py-3.5 px-4">
-                              <div className="text-xs text-[#4B4636]">
+                              <div className="text-xs text-[var(--color-text-main)]">
                                 {plan?.consistenciaNombre || 'Sólida Regular'}
                               </div>
                               {plan?.nivelEspesanteNombre && (
-                                <span className="inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                                <span className="inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
                                   {plan.nivelEspesanteNombre}
                                 </span>
                               )}
@@ -694,11 +679,11 @@ export const AlimentacionView: React.FC = () => {
 
                             <td className="py-3.5 px-4 text-center">
                               {plan?.requiereAsistencia ? (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-special-bg)] text-[var(--color-primary-dark)]">
                                   Asistida
                                 </span>
                               ) : (
-                                <span className="text-[11px] text-[#7A745F]">
+                                <span className="text-[11px] text-[var(--color-text-sec)]">
                                   Autónomo
                                 </span>
                               )}
@@ -715,11 +700,11 @@ export const AlimentacionView: React.FC = () => {
                                     className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                                       porcentaje === val && evaluado
                                         ? val >= 75
-                                          ? 'bg-emerald-600 text-white shadow-xs'
+                                          ? 'bg-[var(--color-success-text)] text-white shadow-xs'
                                           : val >= 50
-                                          ? 'bg-amber-500 text-white shadow-xs'
-                                          : 'bg-rose-600 text-white shadow-xs'
-                                        : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
+                                          ? 'bg-[var(--color-accent-strong)] text-white shadow-xs'
+                                          : 'bg-[var(--color-alert-text)] text-white shadow-xs'
+                                        : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
                                     }`}
                                   >
                                     {val}%
@@ -729,7 +714,7 @@ export const AlimentacionView: React.FC = () => {
                             </td>
 
                             <td className="py-3.5 px-4 text-center">
-                              <span className="font-mono font-bold text-xs text-[#075158]">
+                              <span className="font-sans font-bold text-xs text-[var(--color-primary-dark)]">
                                 {reg?.liquidosMl || 200} ml
                               </span>
                             </td>
@@ -737,14 +722,14 @@ export const AlimentacionView: React.FC = () => {
                             <td className="py-3.5 px-4">
                               <div className="flex items-center gap-1.5">
                                 <span className={`w-2 h-2 rounded-full ${
-                                  porcentaje >= 75 ? 'bg-emerald-500' : porcentaje >= 50 ? 'bg-amber-500' : 'bg-rose-500'
+                                  porcentaje >= 75 ? 'bg-[var(--color-success-text)]' : porcentaje >= 50 ? 'bg-[var(--color-accent-strong)]' : 'bg-[var(--color-alert-text)]'
                                 }`} />
-                                <span className="text-[11px] font-semibold text-[#4B4636]">
+                                <span className="text-[11px] font-semibold text-[var(--color-text-main)]">
                                   {reg?.tolerancia || 'BUENA'}
                                 </span>
                               </div>
                               {reg?.observaciones && (
-                                <p className="text-[10px] text-[#7A745F] mt-0.5 truncate max-w-[180px]">
+                                <p className="text-[10px] text-[var(--color-text-sec)] mt-0.5 truncate max-w-[180px]">
                                   {reg.observaciones}
                                 </p>
                               )}
@@ -754,7 +739,7 @@ export const AlimentacionView: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleOpenDetalleIngesta(res.id)}
-                                className="p-1.5 text-[#7A745F] hover:text-[#C68A3D] hover:bg-[#F7F7F8] rounded-xl transition-colors cursor-pointer"
+                                className="p-1.5 text-[var(--color-text-sec)] hover:text-[var(--color-accent)] hover:bg-[var(--color-page-bg)] rounded-xl transition-colors cursor-pointer"
                                 title="Editar detalle completo de ingesta"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
@@ -786,7 +771,7 @@ export const AlimentacionView: React.FC = () => {
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {residentesPaginadosComedor.length === 0 ? (
-                  <div className="col-span-full py-12 text-center bg-white rounded-3xl border border-[#DEDBD1] text-xs text-[#7A745F]">
+                  <div className="col-span-full py-12 text-center bg-white rounded-2xl border border-[var(--color-border)] text-xs text-[var(--color-text-sec)]">
                     No se encontraron comensales para los filtros aplicados.
                   </div>
                 ) : (
@@ -799,7 +784,7 @@ export const AlimentacionView: React.FC = () => {
                     return (
                       <div
                         key={res.id}
-                        className="bg-white rounded-3xl p-5 border border-[#DEDBD1] hover:border-[#C68A3D] transition-all shadow-xs flex flex-col justify-between space-y-4"
+                        className="bg-white rounded-2xl p-5 border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-all shadow-xs flex flex-col justify-between space-y-4"
                       >
                         <div className="space-y-3">
                           {/* Cabecera Tarjeta */}
@@ -815,49 +800,49 @@ export const AlimentacionView: React.FC = () => {
                                 textClass="text-sm"
                               />
                               <div>
-                                <h4 className="font-bold text-sm text-[#075158] leading-tight">
+                                <h4 className="font-bold text-sm text-[var(--color-primary-dark)] leading-tight">
                                   {res.nombres} {res.apellidos}
                                 </h4>
-                                <div className="text-[11px] text-[#7A745F] mt-0.5">
+                                <div className="text-[11px] text-[var(--color-text-sec)] mt-0.5">
                                   Habitación <strong>{res.habitacion || '101'}</strong> • Cama <strong>{res.cama || 'A'}</strong>
                                 </div>
                               </div>
                             </div>
 
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#075158] text-[#DCB87F] shrink-0">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-primary-dark)] text-white shrink-0">
                               {plan?.tipoDietaNombre || res.tipoDieta || 'Normal'}
                             </span>
                           </div>
 
                           {/* Consistencia & Disfagia */}
-                          <div className="p-3 bg-[#FAF9F5] rounded-2xl border border-[#DEDBD1]/60 text-xs space-y-1.5">
+                          <div className="p-3 bg-[#FAF9F5] rounded-2xl border border-[var(--color-border)]/60 text-xs space-y-1.5">
                             <div className="flex items-center justify-between">
-                              <span className="text-[#7A745F] text-[11px]">Consistencia:</span>
-                              <span className="font-bold text-[#075158]">{plan?.consistenciaNombre || 'Sólida Regular'}</span>
+                              <span className="text-[var(--color-text-sec)] text-[11px]">Consistencia:</span>
+                              <span className="font-bold text-[var(--color-primary-dark)]">{plan?.consistenciaNombre || 'Sólida Regular'}</span>
                             </div>
 
                             {plan?.nivelEspesanteNombre && (
-                              <div className="flex items-center justify-between text-amber-800">
+                              <div className="flex items-center justify-between text-[var(--color-pending-text)]">
                                 <span className="text-[11px]">Espesante:</span>
                                 <span className="font-bold text-[11px]">{plan.nivelEspesanteNombre}</span>
                               </div>
                             )}
 
-                            <div className="flex items-center justify-between pt-1 border-t border-[#DEDBD1]/40">
-                              <span className="text-[#7A745F] text-[11px]">Asistencia:</span>
+                            <div className="flex items-center justify-between pt-1 border-t border-[var(--color-border)]/40">
+                              <span className="text-[var(--color-text-sec)] text-[11px]">Asistencia:</span>
                               {plan?.requiereAsistencia ? (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-100 text-purple-700">
+                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[var(--color-special-bg)] text-[var(--color-primary-dark)]">
                                   Asistida
                                 </span>
                               ) : (
-                                <span className="text-[11px] text-[#7A745F] font-semibold">Autónomo</span>
+                                <span className="text-[11px] text-[var(--color-text-sec)] font-semibold">Autónomo</span>
                               )}
                             </div>
                           </div>
 
                           {/* Alertas */}
                           {plan?.restriccionesAlergias && (
-                            <div className="p-2 bg-[#FBE8E6] border border-[#E9A8A0] text-[#A4453A] rounded-xl text-[11px] font-semibold flex items-center gap-1.5">
+                            <div className="p-2 bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)] text-[var(--color-alert-text)] rounded-xl text-[11px] font-semibold flex items-center gap-1.5">
                               <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                               <span className="truncate">{plan.restriccionesAlergias}</span>
                             </div>
@@ -865,9 +850,9 @@ export const AlimentacionView: React.FC = () => {
 
                           {/* Botones de Registro Rápido */}
                           <div className="space-y-1.5 pt-1">
-                            <div className="flex items-center justify-between text-[11px] font-bold text-[#075158]">
+                            <div className="flex items-center justify-between text-[11px] font-bold text-[var(--color-primary-dark)]">
                               <span>Evaluación de Ingesta:</span>
-                              <span className="font-mono text-xs text-[#C68A3D]">{porcentaje}%</span>
+                              <span className="font-sans text-xs text-[var(--color-accent)]">{porcentaje}%</span>
                             </div>
 
                             <div className="grid grid-cols-5 gap-1">
@@ -879,11 +864,11 @@ export const AlimentacionView: React.FC = () => {
                                   className={`py-1.5 rounded-xl text-[10px] font-bold transition-all cursor-pointer ${
                                     porcentaje === val && evaluado
                                       ? val >= 75
-                                        ? 'bg-emerald-600 text-white shadow-xs'
+                                        ? 'bg-[var(--color-success-text)] text-white shadow-xs'
                                         : val >= 50
-                                        ? 'bg-amber-500 text-white shadow-xs'
-                                        : 'bg-rose-600 text-white shadow-xs'
-                                      : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
+                                        ? 'bg-[var(--color-accent-strong)] text-white shadow-xs'
+                                        : 'bg-[var(--color-alert-text)] text-white shadow-xs'
+                                      : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
                                   }`}
                                 >
                                   {val}%
@@ -893,17 +878,17 @@ export const AlimentacionView: React.FC = () => {
                           </div>
 
                           {/* Líquidos y Tolerancia */}
-                          <div className="flex items-center justify-between pt-2 border-t border-[#DEDBD1]/60 text-xs">
-                            <div className="flex items-center gap-1 text-blue-700 font-bold">
+                          <div className="flex items-center justify-between pt-2 border-t border-[var(--color-border)]/60 text-xs">
+                            <div className="flex items-center gap-1 text-[var(--color-special-text)] font-bold">
                               <Droplets className="w-3.5 h-3.5" />
                               <span>{reg?.liquidosMl || 200} ml</span>
                             </div>
 
                             <div className="flex items-center gap-1.5">
                               <span className={`w-2 h-2 rounded-full ${
-                                porcentaje >= 75 ? 'bg-emerald-500' : porcentaje >= 50 ? 'bg-amber-500' : 'bg-rose-500'
+                                porcentaje >= 75 ? 'bg-[var(--color-success-text)]' : porcentaje >= 50 ? 'bg-[var(--color-accent-strong)]' : 'bg-[var(--color-alert-text)]'
                               }`} />
-                              <span className="text-[11px] font-semibold text-[#4B4636]">
+                              <span className="text-[11px] font-semibold text-[var(--color-text-main)]">
                                 {reg?.tolerancia || 'BUENA'}
                               </span>
                             </div>
@@ -911,13 +896,13 @@ export const AlimentacionView: React.FC = () => {
                         </div>
 
                         {/* Botón Detalle */}
-                        <div className="pt-3 border-t border-[#DEDBD1]/60">
+                        <div className="pt-3 border-t border-[var(--color-border)]/60">
                           <button
                             type="button"
                             onClick={() => handleOpenDetalleIngesta(res.id)}
-                            className="w-full py-2 px-3 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[#DEDBD1]"
+                            className="w-full py-2 px-3 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-[var(--color-border)]"
                           >
-                            <Pencil className="w-3.5 h-3.5 text-[#C68A3D]" />
+                            <Pencil className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                             <span>Detalle Clínico de Ingesta</span>
                           </button>
                         </div>
@@ -927,7 +912,7 @@ export const AlimentacionView: React.FC = () => {
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#DEDBD1] overflow-hidden">
+              <div className="bg-white rounded-2xl border border-[var(--color-border)] overflow-hidden">
                 <PaginadorTabla
                   paginaActual={paginaComedor}
                   totalPaginas={totalPaginasComedor}
@@ -945,9 +930,9 @@ export const AlimentacionView: React.FC = () => {
           {/* ===================================================================== */}
           {viewModeComedor === 'list' && (
             <div className="space-y-3">
-              <div className="bg-white rounded-3xl border border-[#DEDBD1] overflow-hidden shadow-xs divide-y divide-[#DEDBD1]">
+              <div className="bg-white rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-xs divide-y divide-[var(--color-border)]">
                 {residentesPaginadosComedor.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#7A745F]">
+                  <div className="p-8 text-center text-xs text-[var(--color-text-sec)]">
                     No se encontraron comensales para los filtros aplicados.
                   </div>
                 ) : (
@@ -974,19 +959,19 @@ export const AlimentacionView: React.FC = () => {
                           />
                           <div>
                             <div className="flex items-center gap-2">
-                              <h4 className="font-bold text-xs text-[#075158]">
+                              <h4 className="font-bold text-xs text-[var(--color-primary-dark)]">
                                 {res.nombres} {res.apellidos}
                               </h4>
-                              <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[#075158] text-[#DCB87F]">
+                              <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[var(--color-primary-dark)] text-white">
                                 {plan?.tipoDietaNombre || res.tipoDieta || 'Normal'}
                               </span>
                               {plan?.requiereAsistencia && (
-                                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-100 text-purple-700">
+                                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-[var(--color-special-bg)] text-[var(--color-primary-dark)]">
                                   Asistida
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[#7A745F] mt-0.5">
+                            <div className="text-[11px] text-[var(--color-text-sec)] mt-0.5">
                               Hab. {res.habitacion || '101'} ({res.cama || 'A'}) • {plan?.consistenciaNombre || 'Sólida Regular'}
                               {plan?.nivelEspesanteNombre && ` • ${plan.nivelEspesanteNombre}`}
                             </div>
@@ -1004,11 +989,11 @@ export const AlimentacionView: React.FC = () => {
                                 className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                                   porcentaje === val && evaluado
                                     ? val >= 75
-                                      ? 'bg-emerald-600 text-white shadow-xs'
+                                      ? 'bg-[var(--color-success-text)] text-white shadow-xs'
                                       : val >= 50
-                                      ? 'bg-amber-500 text-white shadow-xs'
-                                      : 'bg-rose-600 text-white shadow-xs'
-                                    : 'bg-[#F7F7F8] text-[#7A745F] hover:bg-[#EAE7DC]'
+                                      ? 'bg-[var(--color-accent-strong)] text-white shadow-xs'
+                                      : 'bg-[var(--color-alert-text)] text-white shadow-xs'
+                                    : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
                                 }`}
                               >
                                 {val}%
@@ -1016,14 +1001,14 @@ export const AlimentacionView: React.FC = () => {
                             ))}
                           </div>
 
-                          <span className="font-mono text-xs font-bold text-[#075158] px-2 py-1 bg-[#F7F7F8] rounded-lg border border-[#DEDBD1]">
+                          <span className="font-sans text-xs font-bold text-[var(--color-primary-dark)] px-2 py-1 bg-[var(--color-page-bg)] rounded-lg border border-[var(--color-border)]">
                             {reg?.liquidosMl || 200} ml
                           </span>
 
                           <button
                             type="button"
                             onClick={() => handleOpenDetalleIngesta(res.id)}
-                            className="p-2 text-[#7A745F] hover:text-[#C68A3D] hover:bg-[#FAF9F5] rounded-xl border border-[#DEDBD1] transition-colors cursor-pointer"
+                            className="p-2 text-[var(--color-text-sec)] hover:text-[var(--color-accent)] hover:bg-[#FAF9F5] rounded-xl border border-[var(--color-border)] transition-colors cursor-pointer"
                             title="Editar detalle clínico"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -1053,27 +1038,24 @@ export const AlimentacionView: React.FC = () => {
       {/* ========================================================================= */}
       {subTab === 'planes' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl p-6 border border-[#DEDBD1] shadow-xs">
+          <div className="bg-white rounded-2xl p-6 border border-[var(--color-border)] shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
-                <h3 className="font-serif text-lg font-bold text-[#075158]">
-                  Directorio de Planes Nutricionales por Residente
+                <h3 className="font-serif text-lg font-bold text-[var(--color-text-main)]">
+                  Planes Nutricionales por Residente
                 </h3>
-                <p className="text-xs text-[#7A745F]">
-                  Prescripciones dietéticas, niveles de consistencia para disfagia y requerimientos calóricos
-                </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
                 {/* Buscador */}
                 <div className="relative">
-                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#7A745F]" />
+                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-[var(--color-text-sec)]" />
                   <input
                     type="text"
                     placeholder="Buscar residente..."
                     value={filtroPlanesTexto}
                     onChange={(e) => setFiltroPlanesTexto(e.target.value)}
-                    className="pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-[#075158] focus:outline-none focus:border-[#C68A3D] w-44"
+                    className="pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] w-44"
                   />
                 </div>
 
@@ -1081,7 +1063,7 @@ export const AlimentacionView: React.FC = () => {
                 <select
                   value={filtroPlanesDieta}
                   onChange={(e) => setFiltroPlanesDieta(e.target.value)}
-                  className="px-3 py-1.5 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="px-3 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                 >
                   <option value="TODAS">Todas las Dietas</option>
                   <option value="Normal">Normal / General</option>
@@ -1108,7 +1090,7 @@ export const AlimentacionView: React.FC = () => {
                     setResidenteIdInicialParaPlan(undefined);
                     setIsPlanModalOpen(true);
                   }}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                  className="min-h-[44px] flex items-center gap-2 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Nuevo Plan Clínico</span>
@@ -1121,7 +1103,7 @@ export const AlimentacionView: React.FC = () => {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {residentesPaginadosPlanes.length === 0 ? (
-                    <div className="col-span-full py-12 text-center text-xs text-[#7A745F]">
+                    <div className="col-span-full py-12 text-center text-xs text-[var(--color-text-sec)]">
                       No se encontraron residentes con los filtros aplicados.
                     </div>
                   ) : (
@@ -1131,7 +1113,7 @@ export const AlimentacionView: React.FC = () => {
                       return (
                         <div
                           key={res.id}
-                          className="bg-[#FAF9F5] rounded-2xl p-4 border border-[#DEDBD1] hover:border-[#C68A3D] transition-all space-y-3 flex flex-col justify-between"
+                          className="bg-[#FAF9F5] rounded-2xl p-4 border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-all space-y-3 flex flex-col justify-between"
                         >
                           <div className="space-y-3">
                             <div className="flex items-start justify-between">
@@ -1146,64 +1128,64 @@ export const AlimentacionView: React.FC = () => {
                                   textClass="text-xs"
                                 />
                                 <div>
-                                  <h4 className="font-bold text-sm text-[#075158]">
+                                  <h4 className="font-bold text-sm text-[var(--color-primary-dark)]">
                                     {res.nombres} {res.apellidos}
                                   </h4>
-                                  <div className="text-[11px] text-[#7A745F]">
+                                  <div className="text-[11px] text-[var(--color-text-sec)]">
                                     Habitación {res.habitacion || '101'} • Cama {res.cama || 'A'}
                                   </div>
                                 </div>
                               </div>
 
                               <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                plan ? 'bg-[#075158] text-[#DCB87F]' : 'bg-gray-200 text-gray-700'
+                                plan ? 'bg-[var(--color-primary-dark)] text-white' : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]'
                               }`}>
                                 {plan?.estado || 'SIN PLAN'}
                               </span>
                             </div>
 
-                            <div className="pt-2 border-t border-[#DEDBD1]/60 space-y-2 text-xs">
+                            <div className="pt-2 border-t border-[var(--color-border)]/60 space-y-2 text-xs">
                               <div>
-                                <span className="text-[#7A745F] text-[11px]">Tipo de Dieta: </span>
-                                <span className="font-bold text-[#075158]">
+                                <span className="text-[var(--color-text-sec)] text-[11px]">Tipo de Dieta: </span>
+                                <span className="font-bold text-[var(--color-primary-dark)]">
                                   {plan?.tipoDietaNombre || res.tipoDieta || 'Normal / General'}
                                 </span>
                               </div>
 
                               <div>
-                                <span className="text-[#7A745F] text-[11px]">Consistencia: </span>
-                                <span className="font-semibold text-[#4B4636]">
+                                <span className="text-[var(--color-text-sec)] text-[11px]">Consistencia: </span>
+                                <span className="font-semibold text-[var(--color-text-main)]">
                                   {plan?.consistenciaNombre || 'Sólida Regular'}
                                 </span>
                               </div>
 
                               {plan?.nivelEspesanteNombre && (
                                 <div>
-                                  <span className="text-[#7A745F] text-[11px]">Espesante IDDSI: </span>
-                                  <span className="font-bold text-amber-700">{plan.nivelEspesanteNombre}</span>
+                                  <span className="text-[var(--color-text-sec)] text-[11px]">Espesante IDDSI: </span>
+                                  <span className="font-bold text-[var(--color-pending-text)]">{plan.nivelEspesanteNombre}</span>
                                 </div>
                               )}
 
                               {plan?.restriccionesAlergias && (
-                                <div className="p-2 rounded-xl bg-[#FBE8E6] border border-[#E9A8A0] text-[#A4453A] text-[11px]">
+                                <div className="p-2 rounded-xl bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)] text-[var(--color-alert-text)] text-[11px]">
                                   <strong>Alergia/Restricción: </strong>{plan.restriccionesAlergias}
                                 </div>
                               )}
 
                               {plan?.suplementoNutricional && (
-                                <div className="p-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-800 text-[11px]">
+                                <div className="p-2 rounded-xl bg-[var(--color-special-bg)] border border-[var(--color-primary)]/30 text-[var(--color-primary-dark)] text-[11px]">
                                   <strong>Suplemento: </strong>{plan.suplementoNutricional}
                                 </div>
                               )}
 
-                              <div className="flex items-center justify-between text-[11px] pt-1 text-[#7A745F]">
+                              <div className="flex items-center justify-between text-[11px] pt-1 text-[var(--color-text-sec)]">
                                 <span>Calorías: <strong>{plan?.requerimientoCaloricoKcal || 1800} kcal</strong></span>
                                 <span>Asistencia: <strong>{plan?.requiereAsistencia ? 'Sí' : 'No'}</strong></span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="pt-3 border-t border-[#DEDBD1]/60 flex items-center justify-end">
+                          <div className="pt-3 border-t border-[var(--color-border)]/60 flex items-center justify-end">
                             <button
                               type="button"
                               onClick={() => {
@@ -1216,9 +1198,9 @@ export const AlimentacionView: React.FC = () => {
                                 }
                                 setIsPlanModalOpen(true);
                               }}
-                              className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                              className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] border border-[var(--color-border)] rounded-xl text-xs font-bold transition-colors cursor-pointer"
                             >
-                              <Pencil className="w-3.5 h-3.5 text-[#C68A3D]" />
+                              <Pencil className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                               <span>{plan ? 'Editar Plan' : 'Prescribir Plan'}</span>
                             </button>
                           </div>
@@ -1242,9 +1224,9 @@ export const AlimentacionView: React.FC = () => {
             {/* MODO 2: LISTA COMPACTA EN PLANES */}
             {viewModePlanes === 'list' && (
               <div className="space-y-4">
-                <div className="bg-white rounded-3xl border border-[#DEDBD1] overflow-hidden shadow-xs divide-y divide-[#DEDBD1]">
+                <div className="bg-white rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-xs divide-y divide-[var(--color-border)]">
                   {residentesPaginadosPlanes.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-[#7A745F]">
+                    <div className="p-8 text-center text-xs text-[var(--color-text-sec)]">
                       No se encontraron residentes con los filtros aplicados.
                     </div>
                   ) : (
@@ -1268,19 +1250,19 @@ export const AlimentacionView: React.FC = () => {
                             />
                             <div>
                               <div className="flex items-center gap-2">
-                                <h4 className="font-bold text-xs text-[#075158]">
+                                <h4 className="font-bold text-xs text-[var(--color-primary-dark)]">
                                   {res.nombres} {res.apellidos}
                                 </h4>
-                                <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[#075158] text-[#DCB87F]">
+                                <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[var(--color-primary-dark)] text-white">
                                   {plan?.tipoDietaNombre || res.tipoDieta || 'Normal'}
                                 </span>
                                 {plan?.requiereAsistencia && (
-                                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-100 text-purple-700">
+                                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-[var(--color-special-bg)] text-[var(--color-primary-dark)]">
                                     Asistida
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-[#7A745F] mt-0.5">
+                              <div className="text-[11px] text-[var(--color-text-sec)] mt-0.5">
                                 Hab. {res.habitacion || '101'} • Consistencia: {plan?.consistenciaNombre || 'Sólida Regular'}
                                 {plan?.nivelEspesanteNombre && ` • ${plan.nivelEspesanteNombre}`}
                               </div>
@@ -1288,7 +1270,7 @@ export const AlimentacionView: React.FC = () => {
                           </div>
 
                           <div className="flex items-center gap-3">
-                            <span className="text-xs font-mono font-bold text-[#075158] px-2.5 py-1 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
+                            <span className="text-xs font-sans font-bold text-[var(--color-primary-dark)] px-2.5 py-1 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)]">
                               {plan?.requerimientoCaloricoKcal || 1800} kcal/día
                             </span>
 
@@ -1299,9 +1281,9 @@ export const AlimentacionView: React.FC = () => {
                                 setResidenteIdInicialParaPlan(res.id);
                                 setIsPlanModalOpen(true);
                               }}
-                              className="flex items-center gap-1 px-3 py-1.5 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] font-bold rounded-xl text-xs border border-[#DEDBD1] transition-colors cursor-pointer"
+                              className="flex items-center gap-1 px-3 py-1.5 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] font-bold rounded-xl text-xs border border-[var(--color-border)] transition-colors cursor-pointer"
                             >
-                              <Pencil className="w-3.5 h-3.5 text-[#C68A3D]" />
+                              <Pencil className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                               <span>{plan ? 'Editar' : 'Prescribir'}</span>
                             </button>
                           </div>
@@ -1324,10 +1306,10 @@ export const AlimentacionView: React.FC = () => {
 
             {/* MODO 3: TABLA EN PLANES */}
             {viewModePlanes === 'table' && (
-              <div className="bg-white rounded-3xl border border-[#DEDBD1] overflow-hidden shadow-xs">
+              <div className="bg-white rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#075158] text-white uppercase text-[10px] tracking-wider font-mono">
+                    <thead className="bg-[var(--color-primary-dark)] text-white uppercase text-[10px] tracking-wider font-sans">
                       <tr>
                         <th className="py-3 px-4">Residente & Ubicación</th>
                         <th className="py-3 px-4">Tipo Dieta</th>
@@ -1339,10 +1321,10 @@ export const AlimentacionView: React.FC = () => {
                         <th className="py-3 px-4 text-center">Acciones</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#DEDBD1]">
+                    <tbody className="divide-y divide-[var(--color-border)]">
                       {residentesPaginadosPlanes.length === 0 ? (
                         <tr>
-                          <td colSpan={8} className="py-8 text-center text-xs text-[#7A745F]">
+                          <td colSpan={8} className="py-8 text-center text-xs text-[var(--color-text-sec)]">
                             No se encontraron residentes con los filtros aplicados.
                           </td>
                         </tr>
@@ -1353,48 +1335,48 @@ export const AlimentacionView: React.FC = () => {
                           return (
                             <tr key={res.id} className="hover:bg-[#FAF9F5] transition-colors">
                               <td className="py-3.5 px-4">
-                                <div className="font-bold text-[#075158] text-xs">
+                                <div className="font-bold text-[var(--color-primary-dark)] text-xs">
                                   {res.nombres} {res.apellidos}
                                 </div>
-                                <div className="text-[11px] text-[#7A745F]">
+                                <div className="text-[11px] text-[var(--color-text-sec)]">
                                   Hab. {res.habitacion || '101'} • Cama {res.cama || 'A'}
                                 </div>
                               </td>
 
-                              <td className="py-3.5 px-4 font-bold text-[#075158]">
+                              <td className="py-3.5 px-4 font-bold text-[var(--color-primary-dark)]">
                                 {plan?.tipoDietaNombre || res.tipoDieta || 'Normal / General'}
                               </td>
 
                               <td className="py-3.5 px-4">
                                 <div>{plan?.consistenciaNombre || 'Sólida Regular'}</div>
                                 {plan?.nivelEspesanteNombre && (
-                                  <span className="inline-block mt-0.5 px-2 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                                  <span className="inline-block mt-0.5 px-2 py-0.2 rounded text-[10px] font-bold bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
                                     {plan.nivelEspesanteNombre}
                                   </span>
                                 )}
                               </td>
 
-                              <td className="py-3.5 px-4 text-center font-mono font-bold">
+                              <td className="py-3.5 px-4 text-center font-sans font-bold">
                                 {plan?.requerimientoCaloricoKcal || 1800} kcal
                               </td>
 
                               <td className="py-3.5 px-4 text-center">
                                 {plan?.requiereAsistencia ? (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-special-bg)] text-[var(--color-primary-dark)]">
                                     Asistida
                                   </span>
                                 ) : (
-                                  <span className="text-[11px] text-[#7A745F]">Autónomo</span>
+                                  <span className="text-[11px] text-[var(--color-text-sec)]">Autónomo</span>
                                 )}
                               </td>
 
                               <td className="py-3.5 px-4">
                                 {plan?.restriccionesAlergias ? (
-                                  <span className="text-[11px] text-[#A4453A] font-semibold">
+                                  <span className="text-[11px] text-[var(--color-alert-text)] font-semibold">
                                     {plan.restriccionesAlergias}
                                   </span>
                                 ) : (
-                                  <span className="text-[#7A745F] text-[11px]">—</span>
+                                  <span className="text-[var(--color-text-sec)] text-[11px]">—</span>
                                 )}
                               </td>
 
@@ -1410,7 +1392,7 @@ export const AlimentacionView: React.FC = () => {
                                     setResidenteIdInicialParaPlan(res.id);
                                     setIsPlanModalOpen(true);
                                   }}
-                                  className="px-3 py-1.5 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] font-bold rounded-xl text-xs border border-[#DEDBD1] transition-colors cursor-pointer"
+                                  className="px-3 py-1.5 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] font-bold rounded-xl text-xs border border-[var(--color-border)] transition-colors cursor-pointer"
                                 >
                                   {plan ? 'Editar' : 'Prescribir'}
                                 </button>
@@ -1442,21 +1424,21 @@ export const AlimentacionView: React.FC = () => {
       {/* ========================================================================= */}
       {subTab === 'minuta' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl p-6 border border-[#DEDBD1] shadow-xs">
+          <div className="bg-white rounded-2xl p-6 border border-[var(--color-border)] shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-serif text-lg font-bold text-[#075158]">
+                  <h3 className="font-serif text-lg font-bold text-[var(--color-primary-dark)]">
                     {minutaActiva ? minutaActiva.nombre : 'Sin Minuta Configurada'}
                   </h3>
                   {minutaActiva && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-success-bg)] text-[var(--color-success-text)]">
                       {minutaActiva.estado}
                     </span>
                   )}
                 </div>
                 {minutaActiva && (
-                  <p className="text-xs text-[#7A745F] mt-1">
+                  <p className="text-xs text-[var(--color-text-sec)] mt-1">
                     {minutaActiva.descripcion} • Vigencia: {minutaActiva.fechaInicio} al {minutaActiva.fechaFin}
                   </p>
                 )}
@@ -1467,7 +1449,7 @@ export const AlimentacionView: React.FC = () => {
                   <select
                     value={minutaActiva?.id}
                     onChange={(e) => setMinutaActivaId(Number(e.target.value))}
-                    className="px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                    className="px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                   >
                     {minutasSede.map(m => (
                       <option key={m.id} value={m.id}>
@@ -1489,9 +1471,9 @@ export const AlimentacionView: React.FC = () => {
                     setMinutaSeleccionada(null);
                     setIsMinutaModalOpen(true);
                   }}
-                  className="flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] border border-[var(--color-border)] rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 text-[#C68A3D]" />
+                  <Plus className="w-4 h-4 text-[var(--color-accent)]" />
                   <span>Nueva Minuta</span>
                 </button>
 
@@ -1502,9 +1484,9 @@ export const AlimentacionView: React.FC = () => {
                       setMinutaSeleccionada(minutaActiva);
                       setIsMinutaModalOpen(true);
                     }}
-                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[#075158] border border-[#DEDBD1] rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF9F5] hover:bg-[#EAE7DC] text-[var(--color-primary-dark)] border border-[var(--color-border)] rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
                   >
-                    <Pencil className="w-4 h-4 text-[#C68A3D]" />
+                    <Pencil className="w-4 h-4 text-[var(--color-accent)]" />
                     <span>Editar Minuta</span>
                   </button>
                 )}
@@ -1513,9 +1495,9 @@ export const AlimentacionView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsImprimirMinutaOpen(true)}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[#075158] hover:bg-[#068591] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
                   >
-                    <FileSpreadsheet className="w-4 h-4 text-[#DCB87F]" />
+                    <FileSpreadsheet className="w-4 h-4 text-[var(--color-accent)]" />
                     <span>Exportar Menú</span>
                   </button>
                 )}
@@ -1530,13 +1512,13 @@ export const AlimentacionView: React.FC = () => {
                   const itemsDia = minutaActiva?.items?.filter(item => item.diaSemana === diaNum) || [];
 
                   return (
-                    <div key={dia} className="border border-[#DEDBD1] rounded-2xl overflow-hidden">
-                      <div className="bg-[#F7F7F8] px-4 py-2.5 flex items-center justify-between border-b border-[#DEDBD1]">
+                    <div key={dia} className="border border-[var(--color-border)] rounded-2xl overflow-hidden">
+                      <div className="bg-[var(--color-page-bg)] px-4 py-2.5 flex items-center justify-between border-b border-[var(--color-border)]">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-[#C68A3D]" />
-                          <span className="font-serif font-bold text-sm text-[#075158]">{dia}</span>
+                          <Calendar className="w-4 h-4 text-[var(--color-accent)]" />
+                          <span className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">{dia}</span>
                         </div>
-                        <span className="text-[11px] text-[#7A745F]">
+                        <span className="text-[11px] text-[var(--color-text-sec)]">
                           {itemsDia.length} preparaciones programadas
                         </span>
                       </div>
@@ -1544,47 +1526,47 @@ export const AlimentacionView: React.FC = () => {
                       <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                         {itemsDia.length > 0 ? (
                           itemsDia.map(item => (
-                            <div key={item.id} className="bg-white p-3.5 rounded-xl border border-[#DEDBD1] space-y-2">
+                            <div key={item.id} className="bg-white p-3.5 rounded-xl border border-[var(--color-border)] space-y-2">
                               <div className="flex items-center justify-between text-xs">
-                                <span className="font-bold text-[#C68A3D] uppercase tracking-wider text-[10px] font-mono">
+                                <span className="font-bold text-[var(--color-accent)] uppercase tracking-wider text-[10px] font-sans">
                                   {item.tiempoComidaNombre}
                                 </span>
-                                <span className="text-[10px] text-[#7A745F] font-mono">
+                                <span className="text-[10px] text-[var(--color-text-sec)] font-sans">
                                   ~{item.caloriasEstimadas} kcal
                                 </span>
                               </div>
 
-                              <div className="text-xs font-semibold text-[#075158]">
+                              <div className="text-xs font-semibold text-[var(--color-primary-dark)]">
                                 {item.platoPrincipal}
                               </div>
 
                               {item.acompanamiento && (
-                                <div className="text-[11px] text-[#7A745F]">
+                                <div className="text-[11px] text-[var(--color-text-sec)]">
                                   <strong>Acompañamiento: </strong>{item.acompanamiento}
                                 </div>
                               )}
 
                               {item.bebida && (
-                                <div className="text-[11px] text-[#7A745F]">
+                                <div className="text-[11px] text-[var(--color-text-sec)]">
                                   <strong>Bebida: </strong>{item.bebida}
                                 </div>
                               )}
 
                               {item.postre && (
-                                <div className="text-[11px] text-[#7A745F]">
+                                <div className="text-[11px] text-[var(--color-text-sec)]">
                                   <strong>Postre: </strong>{item.postre}
                                 </div>
                               )}
 
                               {item.observacionesDietas && (
-                                <div className="mt-1.5 p-1.5 bg-amber-50 border border-amber-200 rounded-lg text-[10px] text-amber-900 font-medium">
+                                <div className="mt-1.5 p-1.5 bg-[var(--color-pending-bg)] border border-[var(--color-pending-border)] rounded-lg text-[10px] text-[var(--color-pending-text)] font-medium">
                                   <strong>Nota Dietas: </strong>{item.observacionesDietas}
                                 </div>
                               )}
                             </div>
                           ))
                         ) : (
-                          <div className="col-span-full py-4 text-center text-xs text-[#7A745F]">
+                          <div className="col-span-full py-4 text-center text-xs text-[var(--color-text-sec)]">
                             No hay preparaciones registradas para este día en la minuta activa.
                           </div>
                         )}
@@ -1597,10 +1579,10 @@ export const AlimentacionView: React.FC = () => {
 
             {/* MODO 2: MATRIZ SEMANAL EN TABLA (TABLE) */}
             {viewModeMinuta === 'table' && (
-              <div className="border border-[#DEDBD1] rounded-2xl overflow-hidden shadow-xs">
+              <div className="border border-[var(--color-border)] rounded-2xl overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#075158] text-white uppercase text-[10px] tracking-wider font-mono">
+                    <thead className="bg-[var(--color-primary-dark)] text-white uppercase text-[10px] tracking-wider font-sans">
                       <tr>
                         <th className="py-3 px-3 w-28">Día</th>
                         <th className="py-3 px-3">Desayuno</th>
@@ -1609,7 +1591,7 @@ export const AlimentacionView: React.FC = () => {
                         <th className="py-3 px-3">Cena</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#DEDBD1]">
+                    <tbody className="divide-y divide-[var(--color-border)]">
                       {diasSemana.map((dia, idx) => {
                         const diaNum = idx + 1;
                         const itemsDia = minutaActiva?.items?.filter(item => item.diaSemana === diaNum) || [];
@@ -1620,57 +1602,57 @@ export const AlimentacionView: React.FC = () => {
 
                         return (
                           <tr key={dia} className="hover:bg-[#FAF9F5] transition-colors">
-                            <td className="py-3 px-3 font-serif font-bold text-[#075158] bg-[#F7F7F8]">
+                            <td className="py-3 px-3 font-serif font-bold text-[var(--color-primary-dark)] bg-[var(--color-page-bg)]">
                               {dia}
                             </td>
 
                             <td className="py-3 px-3 align-top">
                               {des ? (
                                 <div className="space-y-0.5">
-                                  <div className="font-bold text-[#075158]">{des.platoPrincipal}</div>
-                                  <div className="text-[10px] text-[#7A745F]">
+                                  <div className="font-bold text-[var(--color-primary-dark)]">{des.platoPrincipal}</div>
+                                  <div className="text-[10px] text-[var(--color-text-sec)]">
                                     {des.bebida} {des.postre ? `• ${des.postre}` : ''}
                                   </div>
                                 </div>
                               ) : (
-                                <span className="text-[#7A745F] italic text-[11px]">—</span>
+                                <span className="text-[var(--color-text-sec)] italic text-[11px]">—</span>
                               )}
                             </td>
 
                             <td className="py-3 px-3 align-top">
                               {alm ? (
                                 <div className="space-y-0.5">
-                                  <div className="font-bold text-[#075158]">{alm.platoPrincipal}</div>
-                                  <div className="text-[10px] text-[#7A745F]">
+                                  <div className="font-bold text-[var(--color-primary-dark)]">{alm.platoPrincipal}</div>
+                                  <div className="text-[10px] text-[var(--color-text-sec)]">
                                     {alm.acompanamiento} • {alm.bebida}
                                   </div>
                                 </div>
                               ) : (
-                                <span className="text-[#7A745F] italic text-[11px]">—</span>
+                                <span className="text-[var(--color-text-sec)] italic text-[11px]">—</span>
                               )}
                             </td>
 
                             <td className="py-3 px-3 align-top">
                               {mer ? (
                                 <div className="space-y-0.5">
-                                  <div className="font-bold text-[#075158]">{mer.platoPrincipal}</div>
-                                  <div className="text-[10px] text-[#7A745F]">{mer.bebida}</div>
+                                  <div className="font-bold text-[var(--color-primary-dark)]">{mer.platoPrincipal}</div>
+                                  <div className="text-[10px] text-[var(--color-text-sec)]">{mer.bebida}</div>
                                 </div>
                               ) : (
-                                <span className="text-[#7A745F] italic text-[11px]">—</span>
+                                <span className="text-[var(--color-text-sec)] italic text-[11px]">—</span>
                               )}
                             </td>
 
                             <td className="py-3 px-3 align-top">
                               {cen ? (
                                 <div className="space-y-0.5">
-                                  <div className="font-bold text-[#075158]">{cen.platoPrincipal}</div>
-                                  <div className="text-[10px] text-[#7A745F]">
+                                  <div className="font-bold text-[var(--color-primary-dark)]">{cen.platoPrincipal}</div>
+                                  <div className="text-[10px] text-[var(--color-text-sec)]">
                                     {cen.acompanamiento} • {cen.bebida}
                                   </div>
                                 </div>
                               ) : (
-                                <span className="text-[#7A745F] italic text-[11px]">—</span>
+                                <span className="text-[var(--color-text-sec)] italic text-[11px]">—</span>
                               )}
                             </td>
                           </tr>
@@ -1684,9 +1666,9 @@ export const AlimentacionView: React.FC = () => {
 
             {/* MODO 3: LISTA EN MINUTA */}
             {viewModeMinuta === 'list' && (
-              <div className="bg-white rounded-3xl border border-[#DEDBD1] overflow-hidden shadow-xs divide-y divide-[#DEDBD1]">
+              <div className="bg-white rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-xs divide-y divide-[var(--color-border)]">
                 {(minutaActiva?.items || []).length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#7A745F]">
+                  <div className="p-8 text-center text-xs text-[var(--color-text-sec)]">
                     No hay preparaciones registradas en esta minuta.
                   </div>
                 ) : (
@@ -1697,20 +1679,20 @@ export const AlimentacionView: React.FC = () => {
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-serif font-bold text-[#075158]">
+                          <span className="font-serif font-bold text-[var(--color-primary-dark)]">
                             {item.nombreDia || diasSemana[item.diaSemana - 1]}
                           </span>
-                          <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[#075158] text-[#DCB87F] font-mono">
+                          <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[var(--color-primary-dark)] text-white font-sans">
                             {item.tiempoComidaNombre}
                           </span>
-                          <span className="text-[#7A745F] font-mono text-[11px]">
+                          <span className="text-[var(--color-text-sec)] font-sans text-[11px]">
                             ~{item.caloriasEstimadas} kcal
                           </span>
                         </div>
-                        <div className="font-bold text-[#075158] text-sm">
+                        <div className="font-bold text-[var(--color-primary-dark)] text-sm">
                           {item.platoPrincipal}
                         </div>
-                        <div className="text-[11px] text-[#7A745F] flex flex-wrap gap-2">
+                        <div className="text-[11px] text-[var(--color-text-sec)] flex flex-wrap gap-2">
                           {item.acompanamiento && <span><strong>Acomp:</strong> {item.acompanamiento}</span>}
                           {item.bebida && <span><strong>Bebida:</strong> {item.bebida}</span>}
                           {item.postre && <span><strong>Postre:</strong> {item.postre}</span>}
@@ -1718,7 +1700,7 @@ export const AlimentacionView: React.FC = () => {
                       </div>
 
                       {item.observacionesDietas && (
-                        <span className="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-900 shrink-0">
+                        <span className="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-[var(--color-pending-bg)] border border-[var(--color-pending-border)] text-[var(--color-pending-text)] shrink-0">
                           {item.observacionesDietas}
                         </span>
                       )}

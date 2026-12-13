@@ -217,47 +217,37 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60  animate-in fade-in duration-200">
+      <div className="bg-white rounded-2xl max-w-4xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal */}
-        <div className="p-5 bg-[#075158] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#C68A3D]/30 flex items-center justify-center text-[#DCB87F]">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-serif text-lg font-bold text-white">
-                {minutaAEditar ? 'Editar Minuta Semanal y Menú' : 'Programar Nueva Minuta Semanal'}
-              </h3>
-              <p className="text-xs text-[#DCB87F]">
-                {activeSede.nombre} • Ciclo de preparaciones y tiempos de comida
-              </p>
-            </div>
-          </div>
+        <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
+          <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+            {minutaAEditar ? 'Editar Minuta Semanal y Menú' : 'Programar Nueva Minuta Semanal'}
+          </h3>
 
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           {error && (
-            <div className="p-3 bg-[#FBE8E6] border border-[#E9A8A0] text-[#A4453A] rounded-xl text-xs flex items-center gap-2">
+            <div className="p-3 bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)] text-[var(--color-alert-text)] rounded-xl text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Datos Generales de la Minuta */}
-          <div className="p-4 bg-[#FAF9F5] rounded-2xl border border-[#DEDBD1] space-y-4">
+          <div className="p-4 bg-[#FAF9F5] rounded-2xl border border-[var(--color-border)] space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#075158] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
                   Nombre de la Minuta Semanal *
                 </label>
                 <input
@@ -266,13 +256,13 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                   placeholder="Ej: Minuta Semanal Balanceada Octubre - Ciclo 1"
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
                     Fecha Inicio *
                   </label>
                   <input
@@ -280,11 +270,11 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                     required
                     value={fechaInicio}
                     onChange={(e) => setFechaInicio(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
                     Fecha Fin *
                   </label>
                   <input
@@ -292,14 +282,14 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                     required
                     value={fechaFin}
                     onChange={(e) => setFechaFin(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
                   />
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#075158] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
                 Descripción / Pautas Nutricionales del Menú
               </label>
               <input
@@ -307,19 +297,19 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                 placeholder="Ej: Menú bajo en sodio con adaptación a consistencias mecánicas y puré..."
                 value={descripcion}
                 onChange={(e) => setDescripcion(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-medium text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
               />
             </div>
           </div>
 
           {/* Selector de Días de la Semana */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
               <div>
-                <h4 className="font-serif text-sm font-bold text-[#075158]">
+                <h4 className="font-serif text-sm font-bold text-[var(--color-primary-dark)]">
                   Programación de Platos por Día
                 </h4>
-                <p className="text-[11px] text-[#7A745F]">
+                <p className="text-[11px] text-[var(--color-text-sec)]">
                   Selecciona el día de la semana para configurar los platos de cada tiempo de comida
                 </p>
               </div>
@@ -327,7 +317,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
               <button
                 type="button"
                 onClick={handleOpenNuevoItem}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Agregar Plato</span>
@@ -350,13 +340,13 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                     }}
                     className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
                       isSelected
-                        ? 'bg-[#075158] text-white shadow-xs'
-                        : 'bg-[#F7F7F8] text-[#4B4636] hover:bg-[#EAE7DC]'
+                        ? 'bg-[var(--color-primary-dark)] text-white shadow-xs'
+                        : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] hover:bg-[#EAE7DC]'
                     }`}
                   >
                     <span>{d.nombre}</span>
-                    <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                      isSelected ? 'bg-[#DCB87F] text-[#075158]' : 'bg-gray-200 text-gray-700'
+                    <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-sans ${
+                      isSelected ? 'bg-[var(--color-accent)] text-[var(--color-primary-dark)]' : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]'
                     }`}>
                       {count}
                     </span>
@@ -367,16 +357,16 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
 
             {/* Formulario Inline para Crear/Editar Plato */}
             {isFormItemOpen && (
-              <div className="p-4 bg-[#FEF7EE] rounded-2xl border border-[#DCB87F] space-y-4 animate-in fade-in duration-150">
-                <div className="flex items-center justify-between border-b border-[#DCB87F]/40 pb-2">
-                  <h5 className="font-bold text-xs text-[#9A5B12] flex items-center gap-1.5">
+              <div className="p-4 bg-[var(--color-pending-bg)] rounded-2xl border border-[var(--color-accent)] space-y-4 animate-in fade-in duration-150">
+                <div className="flex items-center justify-between border-b border-[var(--color-accent)]/40 pb-2">
+                  <h5 className="font-bold text-xs text-[var(--color-pending-text)] flex items-center gap-1.5">
                     <UtensilsCrossed className="w-4 h-4" />
                     <span>{editingItemId ? 'Editar Plato / Preparación' : `Nueva Preparación para el ${diasSemana.find(d => d.num === diaActivo)?.nombre}`}</span>
                   </h5>
                   <button
                     type="button"
                     onClick={() => setIsFormItemOpen(false)}
-                    className="text-[#9A5B12] hover:text-[#075158] cursor-pointer"
+                    className="text-[var(--color-pending-text)] hover:text-[var(--color-primary-dark)] cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -384,13 +374,13 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#075158] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] mb-1">
                       Tiempo de Comida *
                     </label>
                     <select
                       value={itemTiempoComida}
                       onChange={(e) => setItemTiempoComida(Number(e.target.value))}
-                      className="w-full px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none"
+                      className="w-full px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                     >
                       {tiemposComida.map(tc => (
                         <option key={tc.id} value={tc.id}>
@@ -401,7 +391,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-[11px] font-bold text-[#075158] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] mb-1">
                       Plato Principal *
                     </label>
                     <input
@@ -410,14 +400,14 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                       placeholder="Ej: Pechuga a la plancha con finas hierbas"
                       value={itemPlato}
                       onChange={(e) => setItemPlato(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none"
+                      className="w-full px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#075158] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] mb-1">
                       Acompañamiento
                     </label>
                     <input
@@ -425,12 +415,12 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                       placeholder="Ej: Puré de papa y arroz"
                       value={itemAcomp}
                       onChange={(e) => setItemAcomp(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
+                      className="w-full px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#075158] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] mb-1">
                       Bebida
                     </label>
                     <input
@@ -438,12 +428,12 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                       placeholder="Ej: Jugo de guayaba sin azúcar"
                       value={itemBebida}
                       onChange={(e) => setItemBebida(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
+                      className="w-full px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#075158] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] mb-1">
                       Postre / Fruta
                     </label>
                     <input
@@ -451,12 +441,12 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                       placeholder="Ej: Compota de manzana"
                       value={itemPostre}
                       onChange={(e) => setItemPostre(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
+                      className="w-full px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#075158] mb-1">
+                    <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] mb-1">
                       Calorías Estimadas (kcal)
                     </label>
                     <input
@@ -465,13 +455,13 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                       max="1500"
                       value={itemCalorias}
                       onChange={(e) => setItemCalorias(Number(e.target.value))}
-                      className="w-full px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
+                      className="w-full px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#075158] mb-1">
+                  <label className="block text-[11px] font-bold text-[var(--color-primary-dark)] mb-1">
                     Adaptación para Dietas / Disfagia
                   </label>
                   <input
@@ -479,7 +469,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                     placeholder="Ej: Licuar proteína para consistencia papilla. Espesar bebida con Nivel 2 IDDSI."
                     value={itemObservaciones}
                     onChange={(e) => setItemObservaciones(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
+                    className="w-full px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
                   />
                 </div>
 
@@ -487,14 +477,14 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsFormItemOpen(false)}
-                    className="px-3 py-1.5 text-xs font-semibold text-[#7A745F] hover:text-[#075158] cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-semibold text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] cursor-pointer"
                   >
                     Cancelar
                   </button>
                   <button
                     type="button"
                     onClick={handleGuardarItem}
-                    className="px-4 py-1.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                    className="px-4 py-1.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
                   >
                     {editingItemId ? 'Actualizar Plato' : 'Añadir al Menú'}
                   </button>
@@ -505,7 +495,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
             {/* Listado de Preparaciones del Día */}
             <div className="space-y-2.5">
               {itemsDia.length === 0 ? (
-                <div className="p-8 text-center bg-[#F7F7F8] rounded-2xl border border-dashed border-[#DEDBD1] text-xs text-[#7A745F]">
+                <div className="p-8 text-center bg-[var(--color-page-bg)] rounded-2xl border border-dashed border-[var(--color-border)] text-xs text-[var(--color-text-sec)]">
                   No hay preparaciones registradas para el {diasSemana.find(d => d.num === diaActivo)?.nombre}.
                   Haz click en "Agregar Plato" para programar el menú.
                 </div>
@@ -513,28 +503,28 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                 itemsDia.map(item => (
                   <div
                     key={item.id}
-                    className="p-3.5 bg-white rounded-xl border border-[#DEDBD1] hover:border-[#C68A3D] transition-all flex items-center justify-between gap-4"
+                    className="p-3.5 bg-white rounded-xl border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-all flex items-center justify-between gap-4"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#075158] text-[#DCB87F] uppercase tracking-wider font-mono">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[var(--color-primary-dark)] text-white uppercase tracking-wider font-sans">
                           {item.tiempoComidaNombre}
                         </span>
-                        <span className="text-[10px] text-[#7A745F] font-mono">
+                        <span className="text-[10px] text-[var(--color-text-sec)] font-sans">
                           ~{item.caloriasEstimadas} kcal
                         </span>
                         {item.observacionesDietas && (
-                          <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                          <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
                             {item.observacionesDietas}
                           </span>
                         )}
                       </div>
 
-                      <div className="text-xs font-bold text-[#075158]">
+                      <div className="text-xs font-bold text-[var(--color-primary-dark)]">
                         {item.platoPrincipal}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#7A745F]">
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--color-text-sec)]">
                         {item.acompanamiento && <span><strong>Acomp:</strong> {item.acompanamiento}</span>}
                         {item.bebida && <span><strong>Bebida:</strong> {item.bebida}</span>}
                         {item.postre && <span><strong>Postre:</strong> {item.postre}</span>}
@@ -545,7 +535,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleEditItem(item)}
-                        className="p-1.5 text-[#7A745F] hover:text-[#C68A3D] hover:bg-[#F7F7F8] rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-[var(--color-text-sec)] hover:text-[var(--color-accent)] hover:bg-[var(--color-page-bg)] rounded-lg transition-colors cursor-pointer"
                         title="Editar preparación"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -553,7 +543,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDeleteItem(item.id)}
-                        className="p-1.5 text-[#7A745F] hover:text-[#A4453A] hover:bg-[#FBE8E6] rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-[var(--color-text-sec)] hover:text-[var(--color-alert-text)] hover:bg-[var(--color-alert-bg)] rounded-lg transition-colors cursor-pointer"
                         title="Eliminar preparación"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -566,11 +556,11 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
           </div>
 
           {/* Footer de Acciones */}
-          <div className="pt-4 border-t border-[#DEDBD1] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-[var(--color-border)] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] rounded-xl cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] rounded-xl cursor-pointer"
             >
               Cancelar
             </button>
@@ -578,9 +568,8 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
-              <Save className="w-4 h-4 text-[#DCB87F]" />
               <span>{submitting ? 'Guardando...' : minutaAEditar ? 'Actualizar Minuta' : 'Guardar Minuta Semanal'}</span>
             </button>
           </div>

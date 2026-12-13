@@ -2,6 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import {
   X,
+  ChevronLeft,
+  ChevronDown,
   HeartHandshake,
   Phone,
   Mail,
@@ -32,12 +34,13 @@ import {
 import { ResidentAvatar } from '../common/ResidentAvatar';
 import { DotacionResidente } from '../../types';
 import { ImprimirSolicitudDotacionModal } from './ImprimirSolicitudDotacionModal';
+import { FichaTecnicaIngresoModal } from './FichaTecnicaIngresoModal';
 import { ResidentInventoryTabContent } from './ResidentInventoryTabContent';
 import { ViewModeSelector, ViewMode } from '../common/ViewModeSelector';
 import { PaginadorTabla } from '../common/PaginadorTabla';
 import { extraerDatosIncidente, obtenerClasesSeveridad } from '../../utils/incidenteUtils';
 
-type TabFicha = 'general' | 'bitacora' | 'medicamentos' | 'familiares' | 'dotacion' | 'documentos' | 'inventario';
+type TabFicha = 'general' | 'valoracion' | 'bitacora' | 'medicamentos' | 'familiares' | 'dotacion' | 'documentos' | 'inventario';
 
 // Helper para normalizar fechas para comparaciones de rango
 function normalizarFecha(f: string | undefined): string {
@@ -83,11 +86,16 @@ export const ResidentDetailModal: React.FC = () => {
 
   const [tabActiva, setTabActiva] = useState<TabFicha>('general');
   const [textoNuevaNota, setTextoNuevaNota] = useState('');
-  const [categoriaNuevaNota, setCategoriaNuevaNota] = useState('Rutina');
+  const [categoriaNuevaNota, setCategoriaNuevaNota] = useState('Observación general');
+  const [categoriaPersonalizadaNota, setCategoriaPersonalizadaNota] = useState('');
+  const [isRegistroBitacoraOpen, setIsRegistroBitacoraOpen] = useState(false);
   const [cargandoBitacora, setCargandoBitacora] = useState(false);
 
   // Estados de filtros, modo de visualización y paginación para la pestaña de bitácora
   const [viewModeBitacora, setViewModeBitacora] = useState<ViewMode>('list');
+  const [modoHistorialBitacora, setModoHistorialBitacora] = useState<'calendario' | 'fila'>('calendario');
+  const [mesCalendarioBitacora, setMesCalendarioBitacora] = useState<Date>(() => new Date());
+  const [fechaSeleccionadaCalendario, setFechaSeleccionadaCalendario] = useState<string | null>(null);
   const [paginaBitacora, setPaginaBitacora] = useState(1);
   const [busquedaBitacora, setBusquedaBitacora] = useState('');
   const [filtroCategoriaBitacora, setFiltroCategoriaBitacora] = useState('TODAS');
@@ -173,11 +181,21 @@ export const ResidentDetailModal: React.FC = () => {
     if (!resident?.bitacora) return [];
     return resident.bitacora.filter((nota) => {
       if (filtroCategoriaBitacora !== 'TODAS') {
+        const cat = (nota.categoria || 'Observación general').trim();
         if (filtroCategoriaBitacora === 'Incidente / Evento Adverso') {
-          if (nota.categoria !== 'Incidente / Evento Adverso' && !extraerDatosIncidente(nota)) {
+          if (cat !== 'Incidente / Evento Adverso' && !extraerDatosIncidente(nota)) {
             return false;
           }
-        } else if ((nota.categoria || 'Rutina') !== filtroCategoriaBitacora) {
+        } else if (filtroCategoriaBitacora === 'Observación general') {
+          if (cat !== 'Observación general' && cat !== 'Rutina') {
+            return false;
+          }
+        } else if (filtroCategoriaBitacora === 'Otra') {
+          const conocidas = ['Visita médica', 'Observación general', 'Rutina', 'Gasto adicional', 'Visitante', 'Recepción', 'Incidente / Evento Adverso'];
+          if (cat !== 'Otra' && conocidas.includes(cat)) {
+            return false;
+          }
+        } else if (cat !== filtroCategoriaBitacora) {
           return false;
         }
       }
@@ -273,122 +291,155 @@ export const ResidentDetailModal: React.FC = () => {
   const acudientePrincipal = acudientesActualizados.find((a) => a.esPrincipal) || acudientesActualizados[0];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-4xl lg:max-w-5xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Header Modal */}
-        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
-          <div className="flex items-center gap-4">
+    <div className="fixed inset-0 z-40 bg-[var(--color-page-bg)] overflow-y-auto flex flex-col animate-in fade-in duration-150">
+      {/* Encabezado Sección 7 (pantalla completa) */}
+      <header className="sticky top-0 z-20 bg-white/95 border-b border-[var(--color-border)] px-4 sm:px-6 py-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setIsResidenteDetailOpen(false)}
+          aria-label="Volver"
+          className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-primary)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        <h1 className="font-serif text-base font-bold text-[var(--color-text-main)] truncate">
+          Ficha del Residente
+        </h1>
+      </header>
+
+      <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+        {/* Identidad del Residente + Acciones Principales */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
             <ResidentAvatar
               fotoUrl={selectedResidente.fotoUrl}
               nombres={selectedResidente.nombres}
               apellidos={selectedResidente.apellidos}
               nombreCompleto={selectedResidente.nombreCompleto}
               sizeClass="w-14 h-14"
-              roundedClass="rounded-2xl"
-              textClass="text-xl"
-              className="border-2 border-[#DCB87F]"
+              roundedClass="rounded-full"
+              textClass="text-lg"
+              className="border border-[var(--color-border)] shrink-0"
             />
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-serif text-xl font-bold text-white">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-serif text-xl font-bold text-[var(--color-text-main)] truncate">
                   {selectedResidente.nombreCompleto}
-                </h3>
-                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#068591] text-[#DCB87F] border border-[#DCB87F]/30">
+                </h2>
+                <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
                   {selectedResidente.codigoExpediente}
                 </span>
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  className={`text-[11px] font-bold px-2 py-0.5 rounded-lg ${
                     selectedResidente.estado === 'Activo'
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
                       : selectedResidente.estado === 'En Observación'
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                      : 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
+                      ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]'
+                      : 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]'
                   }`}
                 >
                   {selectedResidente.estado}
                 </span>
               </div>
-              <p className="text-xs text-[#DCB87F] mt-0.5 flex items-center gap-2">
+              <p className="text-xs text-[var(--color-text-sec)] mt-0.5 flex flex-wrap items-center gap-2">
                 <span>{selectedResidente.edad} años</span>
                 <span>•</span>
-                <span>Habitación {selectedResidente.habitacion} (Cama {selectedResidente.cama})</span>
-                <span>•</span>
-                <span>{activeSede.nombre}</span>
+                <span className="font-semibold text-[var(--color-text-main)]">{selectedResidente.tipoIdentificacion} {selectedResidente.identificacion}</span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {dotacionesSolicitadas.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setMostrarModalImprimir(true)}
+                className="min-h-[44px] flex items-center gap-2 px-3.5 py-2 bg-[var(--color-special-bg)] hover:bg-[var(--color-special-hover)] text-[var(--color-special-text)] font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                title="Generar PDF e imprimir solicitud de dotación pendiente, o enviar por WhatsApp/Correo"
+              >
+                <Printer className="w-4 h-4" />
+                <span>Imprimir Solicitud ({dotacionesSolicitadas.length})</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
-                if (resident) abrirFichaIngreso(resident);
+                setEditingResidente(selectedResidente);
+                setIsEditResidenteOpen(true);
               }}
-              className="px-3 py-1.5 rounded-xl bg-[#DCB87F]/20 hover:bg-[#DCB87F]/30 text-[#DCB87F] hover:text-white border border-[#DCB87F]/40 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all"
-              title="Abrir Ficha Técnica de Ingreso y Valoración Multidimensional"
+              className="min-h-[44px] flex items-center gap-2 px-4 py-2 bg-[var(--color-surface-subtle)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-main)] font-bold rounded-xl text-xs transition-colors cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Ficha de Ingreso</span>
+              <Edit3 className="w-4 h-4" />
+              <span>Editar Información</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsResidenteDetailOpen(false)}
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              title="Cerrar ventana"
+              className="min-h-[44px] px-5 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              Cerrar Ficha
             </button>
           </div>
         </div>
 
-        {/* Barra de Pestañas (Tabs Navigation) */}
-        <div className="bg-[#F7F7F8] border-b border-[#DEDBD1] px-6 flex items-center gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
+        {/* Separador de Secciones */}
+        <div className="flex items-center border-b border-[var(--color-border)] overflow-x-auto shrink-0 scrollbar-none gap-1">
           <button
             type="button"
             onClick={() => setTabActiva('general')}
-            className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               tabActiva === 'general'
-                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <User className="w-4 h-4 text-[#068591]" />
             <span>Información General</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setTabActiva('bitacora')}
-            className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-              tabActiva === 'bitacora'
-                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
+            onClick={() => setTabActiva('valoracion')}
+            className={`py-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              tabActiva === 'valoracion'
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <BookOpen className="w-4 h-4 text-[#068591]" />
+            <span>Valoración de Ingreso</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTabActiva('bitacora')}
+            className={`py-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              tabActiva === 'bitacora'
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+            }`}
+          >
             <span>Bitácora Diaria</span>
             {(resident.bitacora?.length || 0) > 0 ? (
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#068591]/15 text-[#068591]">
+              <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
                 {resident.bitacora?.length}
               </span>
             ) : cargandoBitacora ? (
-              <RefreshCw className="w-3 h-3 text-[#068591] animate-spin" />
+              <RefreshCw className="w-3 h-3 text-[var(--color-text-sec)] animate-spin" />
             ) : null}
           </button>
 
           <button
             type="button"
             onClick={() => setTabActiva('medicamentos')}
-            className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               tabActiva === 'medicamentos'
-                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <Pill className="w-4 h-4 text-[#1E7A4C]" />
             <span>Farmacoterapia</span>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#1E7A4C]/15 text-[#1E7A4C]">
+            <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
               {selectedResidente.medicamentos?.length || 0}
             </span>
           </button>
@@ -396,15 +447,14 @@ export const ResidentDetailModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setTabActiva('familiares')}
-            className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               tabActiva === 'familiares'
-                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <HeartHandshake className="w-4 h-4 text-[#C68A3D]" />
             <span>Familiares & Acudientes</span>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#DCB87F]/30 text-[#694819]">
+            <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
               {acudientesActualizados.length}
             </span>
           </button>
@@ -412,15 +462,14 @@ export const ResidentDetailModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setTabActiva('dotacion')}
-            className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               tabActiva === 'dotacion'
-                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <Package className="w-4 h-4 text-[#C68A3D]" />
             <span>Dotación & Enseres</span>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#075158]/10 text-[#075158]">
+            <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
               {dotacionesResidente.length}
             </span>
           </button>
@@ -429,16 +478,15 @@ export const ResidentDetailModal: React.FC = () => {
             <button
               type="button"
               onClick={() => setTabActiva('inventario')}
-              className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+              className={`py-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 tabActiva === 'inventario'
-                  ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
-                  : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
+                  ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                  : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
               }`}
             >
-              <Boxes className="w-4 h-4 text-[#1E7A4C]" />
               <span>Inventario e Insumos</span>
               {totalInsumosResidente > 0 && (
-                <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
                   {totalInsumosResidente}
                 </span>
               )}
@@ -448,22 +496,21 @@ export const ResidentDetailModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setTabActiva('documentos')}
-            className={`py-3 px-3.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`py-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               tabActiva === 'documentos'
-                ? 'border-[#075158] text-[#075158] bg-white rounded-t-xl shadow-2xs'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158] hover:bg-[#EAE7DC]/60'
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <Paperclip className="w-4 h-4 text-[#068591]" />
             <span>Documentos Adjuntos</span>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#068591]/15 text-[#068591]">
+            <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
               {selectedResidente.archivosAdjuntos?.length || 0}
             </span>
           </button>
         </div>
 
-        {/* Content Body con Scroll */}
-        <div className="p-6 overflow-y-auto flex-1">
+        {/* Content Body */}
+        <div className={tabActiva === 'bitacora' ? 'space-y-4 flex-1' : 'bg-[var(--color-card-bg)] rounded-2xl p-6 flex-1'}>
           {/* ========================================================================= */}
           {/* PESTAÑA 1: INFORMACIÓN GENERAL & CLÍNICA */}
           {/* ========================================================================= */}
@@ -471,12 +518,12 @@ export const ResidentDetailModal: React.FC = () => {
             <div className="space-y-5 animate-in fade-in duration-150">
               {/* Alertas Clínicas */}
               {selectedResidente.alertasClinicas && (
-                <div className="p-4 bg-[#FEF7EE] border-l-4 border-[#C68A3D] rounded-r-2xl shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#9A5B12] uppercase font-mono">
+                <div className="p-4 bg-[var(--color-pending-bg)] border-l-4 border-[var(--color-accent)] rounded-r-2xl shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[var(--color-pending-text)] uppercase font-sans">
                     <ShieldAlert className="w-4 h-4" />
                     <span>Alertas y Consideraciones Clínicas</span>
                   </div>
-                  <p className="text-sm font-semibold text-[#292A24] mt-1">
+                  <p className="text-sm font-semibold text-[var(--color-text-main)] mt-1">
                     {selectedResidente.alertasClinicas}
                   </p>
                 </div>
@@ -484,66 +531,59 @@ export const ResidentDetailModal: React.FC = () => {
 
               {/* Grid de Datos Generales */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                  <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Identificación</span>
-                  <span className="text-sm font-bold text-[#075158]">
+                <div className="p-3 bg-[var(--color-page-bg)] rounded-xl">
+                  <span className="text-[11px] font-sans text-[var(--color-text-sec)] block">Identificación</span>
+                  <span className="text-sm font-bold text-[var(--color-text-main)]">
                     {selectedResidente.tipoIdentificacion} {selectedResidente.identificacion}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                  <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Nivel Movilidad</span>
-                  <span className="text-sm font-bold text-[#075158]">
-                    {selectedResidente.nivelMovilidad}
-                  </span>
-                </div>
-
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                  <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Tipo de Dieta</span>
-                  <span className="text-sm font-bold text-[#075158]">
-                    {selectedResidente.tipoDieta}
-                  </span>
-                </div>
-
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                  <span className="text-[11px] font-mono text-[#7A745F] uppercase block">EPS / Salud</span>
-                  <span className="text-sm font-bold text-[#075158]">
-                    {selectedResidente.eps}
-                  </span>
-                </div>
-
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                  <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Grupo Sanguíneo</span>
-                  <span className="text-sm font-bold text-[#075158]">
+                <div className="p-3 bg-[var(--color-page-bg)] rounded-xl">
+                  <span className="text-[11px] font-sans text-[var(--color-text-sec)] block">Grupo Sanguíneo</span>
+                  <span className="text-sm font-bold text-[var(--color-text-main)]">
                     {selectedResidente.tipoSangre}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                  <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Fecha Ingreso</span>
-                  <span className="text-sm font-bold text-[#075158]">
-                    {selectedResidente.fechaIngreso}
+                <div className="p-3 bg-[var(--color-page-bg)] rounded-xl">
+                  <span className="text-[11px] font-sans text-[var(--color-text-sec)] block">EPS / Salud</span>
+                  <span className="text-sm font-bold text-[var(--color-text-main)]">
+                    {selectedResidente.eps}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                  <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Ubicación Actual</span>
-                  <span className="text-sm font-bold text-[#075158]">
-                    Habitación {selectedResidente.habitacion} • Cama {selectedResidente.cama}
-                  </span>
-                </div>
-
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                  <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Plan Complementario</span>
-                  <span className="text-sm font-bold text-[#075158]">
+                <div className="p-3 bg-[var(--color-page-bg)] rounded-xl">
+                  <span className="text-[11px] font-sans text-[var(--color-text-sec)] block">Plan Complementario</span>
+                  <span className="text-sm font-bold text-[var(--color-text-main)]">
                     {selectedResidente.planComplementario || 'Ninguno'}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]">
-                  <span className="text-[11px] font-mono text-[#7A745F] uppercase block">Sede Asignada</span>
-                  <span className="text-sm font-bold text-[#075158] truncate block">
-                    {activeSede.nombre}
+                <div className="p-3 bg-[var(--color-page-bg)] rounded-xl">
+                  <span className="text-[11px] font-sans text-[var(--color-text-sec)] block">Movilidad</span>
+                  <span className="text-sm font-bold text-[var(--color-text-main)]">
+                    {selectedResidente.nivelMovilidad}
+                  </span>
+                </div>
+
+                <div className="p-3 bg-[var(--color-page-bg)] rounded-xl">
+                  <span className="text-[11px] font-sans text-[var(--color-text-sec)] block">Tipo de Dieta</span>
+                  <span className="text-sm font-bold text-[var(--color-text-main)]">
+                    {selectedResidente.tipoDieta}
+                  </span>
+                </div>
+
+                <div className="p-3 bg-[var(--color-page-bg)] rounded-xl">
+                  <span className="text-[11px] font-sans text-[var(--color-text-sec)] block">Fecha Ingreso</span>
+                  <span className="text-sm font-bold text-[var(--color-text-main)]">
+                    {selectedResidente.fechaIngreso}
+                  </span>
+                </div>
+
+                <div className="p-3 bg-[var(--color-page-bg)] rounded-xl">
+                  <span className="text-[11px] font-sans text-[var(--color-text-sec)] block">Ubicación Actual</span>
+                  <span className="text-sm font-bold text-[var(--color-text-main)]">
+                    Habitación {selectedResidente.habitacion} • Cama {selectedResidente.cama}
                   </span>
                 </div>
               </div>
@@ -552,39 +592,39 @@ export const ResidentDetailModal: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div
                   onClick={() => setTabActiva('medicamentos')}
-                  className="p-3.5 bg-white rounded-xl border border-[#DEDBD1] hover:border-[#1E7A4C] cursor-pointer transition-all hover:shadow-xs group"
+                  className="p-3.5 bg-white rounded-xl border border-[var(--color-border)] hover:border-[var(--color-success-text)] cursor-pointer transition-all hover:shadow-xs group"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#DFF3E7] text-[#1E7A4C] flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-lg bg-[var(--color-success-bg)] text-[var(--color-success-text)] flex items-center justify-center">
                         <Pill className="w-4 h-4" />
                       </div>
-                      <span className="text-xs font-bold text-[#075158]">Medicamentos</span>
+                      <span className="text-xs font-bold text-[var(--color-primary-dark)]">Medicamentos</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#7A745F] group-hover:text-[#075158] transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-[var(--color-text-sec)] group-hover:text-[var(--color-primary-dark)] transition-colors" />
                   </div>
-                  <p className="text-xs text-[#5C6058] mt-2">
-                    <strong className="text-[#075158] font-bold">{selectedResidente.medicamentos?.length || 0}</strong> prescripciones registradas en el plan terapéutico.
+                  <p className="text-xs text-[var(--color-text-sec)] mt-2">
+                    <strong className="text-[var(--color-primary-dark)] font-bold">{selectedResidente.medicamentos?.length || 0}</strong> prescripciones registradas en el plan terapéutico.
                   </p>
                 </div>
 
                 <div
                   onClick={() => setTabActiva('familiares')}
-                  className="p-3.5 bg-white rounded-xl border border-[#DEDBD1] hover:border-[#C68A3D] cursor-pointer transition-all hover:shadow-xs group"
+                  className="p-3.5 bg-white rounded-xl border border-[var(--color-border)] hover:border-[var(--color-accent)] cursor-pointer transition-all hover:shadow-xs group"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#FEF7EE] text-[#C68A3D] flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-lg bg-[var(--color-pending-bg)] text-[var(--color-accent)] flex items-center justify-center">
                         <HeartHandshake className="w-4 h-4" />
                       </div>
-                      <span className="text-xs font-bold text-[#075158]">Acudiente</span>
+                      <span className="text-xs font-bold text-[var(--color-primary-dark)]">Acudiente</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#7A745F] group-hover:text-[#075158] transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-[var(--color-text-sec)] group-hover:text-[var(--color-primary-dark)] transition-colors" />
                   </div>
-                  <p className="text-xs text-[#5C6058] mt-2 truncate">
+                  <p className="text-xs text-[var(--color-text-sec)] mt-2 truncate">
                     {acudientePrincipal ? (
                       <>
-                        <strong className="text-[#075158] font-bold">{acudientePrincipal.nombreCompleto}</strong> ({acudientePrincipal.parentesco})
+                        <strong className="text-[var(--color-primary-dark)] font-bold">{acudientePrincipal.nombreCompleto}</strong> ({acudientePrincipal.parentesco})
                       </>
                     ) : (
                       'Sin familiares vinculados'
@@ -594,72 +634,31 @@ export const ResidentDetailModal: React.FC = () => {
 
                 <div
                   onClick={() => setTabActiva('documentos')}
-                  className="p-3.5 bg-white rounded-xl border border-[#DEDBD1] hover:border-[#068591] cursor-pointer transition-all hover:shadow-xs group"
+                  className="p-3.5 bg-white rounded-xl border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer transition-all hover:shadow-xs group"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#EAE7DC] text-[#068591] flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-lg bg-[#EAE7DC] text-[var(--color-primary)] flex items-center justify-center">
                         <Paperclip className="w-4 h-4" />
                       </div>
-                      <span className="text-xs font-bold text-[#075158]">Expediente Digital</span>
+                      <span className="text-xs font-bold text-[var(--color-primary-dark)]">Expediente Digital</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#7A745F] group-hover:text-[#075158] transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-[var(--color-text-sec)] group-hover:text-[var(--color-primary-dark)] transition-colors" />
                   </div>
-                  <p className="text-xs text-[#5C6058] mt-2">
-                    <strong className="text-[#075158] font-bold">{selectedResidente.archivosAdjuntos?.length || 0}</strong> documento(s) clínico(s) en Google Drive.
+                  <p className="text-xs text-[var(--color-text-sec)] mt-2">
+                    <strong className="text-[var(--color-primary-dark)] font-bold">{selectedResidente.archivosAdjuntos?.length || 0}</strong> documento(s) clínico(s) en Google Drive.
                   </p>
                 </div>
               </div>
+            </div>
+          )}
 
-              {/* Widget Destacado de Última Nota en Bitácora dentro de Información General */}
-              <div className="p-4 bg-white rounded-2xl border border-[#DEDBD1] shadow-2xs space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-[#068591] text-[#DCB87F] flex items-center justify-center">
-                      <BookOpen className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h5 className="font-serif font-bold text-xs text-[#075158]">Última Novedad en Bitácora</h5>
-                      <span className="text-[10px] text-[#7A745F]">
-                        {resident.bitacora && resident.bitacora.length > 0
-                          ? `${resident.bitacora.length} nota(s) en historial`
-                          : cargandoBitacora
-                          ? 'Consultando bitácora...'
-                          : 'Sin notas registradas'}
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setTabActiva('bitacora')}
-                    className="text-xs font-bold text-[#068591] hover:text-[#075158] flex items-center gap-1 hover:underline cursor-pointer"
-                  >
-                    <span>Ver Historial Completo</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {cargandoBitacora ? (
-                  <div className="p-3 bg-[#F7F7F8] rounded-xl text-center text-xs text-[#7A745F] flex items-center justify-center gap-2">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#068591]" />
-                    <span>Cargando bitácora...</span>
-                  </div>
-                ) : resident.bitacora && resident.bitacora.length > 0 ? (
-                  <div className="p-3 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1]/60 text-xs">
-                    <div className="flex items-center justify-between text-[11px] text-[#7A745F] mb-1">
-                      <span className="font-bold text-[#075158]">{resident.bitacora[0].categoria || 'Rutina'}</span>
-                      <span className="font-mono">{resident.bitacora[0].fecha} • {resident.bitacora[0].hora}</span>
-                    </div>
-                    <p className="text-[#292A24] line-clamp-2 italic font-serif">
-                      "{resident.bitacora[0].contenido}"
-                    </p>
-                  </div>
-                ) : (
-                  <p className="text-xs text-[#7A745F] italic">
-                    No hay anotaciones registradas aún en la bitácora de este residente.
-                  </p>
-                )}
-              </div>
+          {/* ========================================================================= */}
+          {/* PESTAÑA: VALORACIÓN DE INGRESO (UNIFICADA) */}
+          {/* ========================================================================= */}
+          {tabActiva === 'valoracion' && (
+            <div className="animate-in fade-in duration-150">
+              <FichaTecnicaIngresoModal embeddedResidente={selectedResidente} />
             </div>
           )}
 
@@ -668,108 +667,182 @@ export const ResidentDetailModal: React.FC = () => {
           {/* ========================================================================= */}
           {tabActiva === 'bitacora' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#068591] text-[#DCB87F] flex items-center justify-center">
-                    <BookOpen className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="font-serif font-bold text-sm text-[#075158]">
-                      Bitácora y Novedades del Residente
-                    </h4>
-                    <p className="text-[11px] text-[#7A745F]">
-                      Registro cronológico de novedades diarias, cuidados y notas de admisión
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={cargandoBitacora}
-                    onClick={async () => {
-                      if (!resident?.id) return;
-                      setCargandoBitacora(true);
-                      try {
-                        await cargarBitacoraResidente(resident.id);
-                      } finally {
-                        setCargandoBitacora(false);
-                      }
-                    }}
-                    className="p-1.5 hover:bg-[#EAE7DC] text-[#068591] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                    title="Recargar bitácora"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${cargandoBitacora ? 'animate-spin' : ''}`} />
-                  </button>
-                  <span className="text-xs text-[#068591] font-mono font-bold bg-[#EAE7DC] px-2.5 py-1 rounded-full border border-[#DEDBD1]">
-                    {resident.bitacora?.length || 0} nota(s)
+              {/* Caja 1 independiente: Registrar en Bitácora (oculta por defecto) */}
+              <div className="bg-[var(--color-card-bg)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setIsRegistroBitacoraOpen((prev) => !prev)}
+                  className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer"
+                  aria-expanded={isRegistroBitacoraOpen}
+                >
+                  <span className="text-sm font-bold text-[var(--color-text-main)]">
+                    Registrar en Bitácora
                   </span>
-                </div>
-              </div>
-
-              {/* Formulario rápido para nueva nota */}
-              <div className="p-3.5 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#075158] flex items-center gap-1.5">
-                    <Plus className="w-3.5 h-3.5 text-[#068591]" />
-                    <span>Agregar Nota a la Bitácora</span>
-                  </span>
-                  <select
-                    value={categoriaNuevaNota}
-                    onChange={(e) => setCategoriaNuevaNota(e.target.value)}
-                    className="text-xs px-2.5 py-1 rounded-lg border border-[#DEDBD1] bg-white text-[#075158]"
-                  >
-                    <option value="Rutina">Rutina / General</option>
-                    <option value="Comportamiento">Comportamiento</option>
-                    <option value="Salud">Salud / Médico</option>
-                    <option value="Visita Familiar">Visita Familiar</option>
-                    <option value="Actividad Recreativa">Actividad Recreativa</option>
-                    <option value="Alerta">Alerta</option>
-                  </select>
-                </div>
-                <div className="flex gap-2">
-                  <textarea
-                    rows={2}
-                    placeholder="Escriba una observación o novedad asistencial..."
-                    value={textoNuevaNota}
-                    onChange={(e) => setTextoNuevaNota(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
+                  <ChevronDown
+                    className={`w-4 h-4 text-[var(--color-text-sec)] transition-transform duration-200 ${
+                      isRegistroBitacoraOpen ? 'rotate-180' : ''
+                    }`}
                   />
-                  <button
-                    type="button"
-                    disabled={!textoNuevaNota.trim()}
-                    onClick={async () => {
-                      if (!textoNuevaNota.trim()) return;
-                      await agregarEntradaBitacora(resident.id, {
-                        contenido: textoNuevaNota.trim(),
-                        categoria: categoriaNuevaNota
-                      });
-                      setTextoNuevaNota('');
-                    }}
-                    className="px-4 py-2 bg-[#075158] hover:bg-[#068591] text-white font-bold text-xs rounded-xl transition-colors disabled:opacity-50 cursor-pointer shrink-0 self-end"
-                  >
-                    Guardar
-                  </button>
-                </div>
+                </button>
+
+                {isRegistroBitacoraOpen && (
+                  <div className="p-4 pt-2 border-t border-[var(--color-border)]/70">
+                    {/* Pasos 1, 2 y 3 en la misma fila */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                      {/* Paso 1: Residente asignado (mismo diseño que categoría seleccionada) */}
+                      <div className="lg:col-span-3 bg-white p-4 rounded-2xl border border-[var(--color-border)] space-y-2 flex flex-col">
+                        <label className="block text-xs font-bold text-[var(--color-text-main)]">
+                          1. Residente asignado *
+                        </label>
+                        <div className="min-h-[44px] p-3 rounded-2xl text-xs font-bold border bg-[var(--color-special-bg)] border-[var(--color-primary)] text-[var(--color-text-main)] ring-1 ring-[var(--color-primary)] flex items-center">
+                          {selectedResidente.nombreCompleto}
+                        </div>
+                      </div>
+
+                      {/* Paso 2: Categoría de la entrada (Observación general por defecto) */}
+                      <div className="lg:col-span-5 bg-white p-4 rounded-2xl border border-[var(--color-border)] space-y-3">
+                        <span className="block text-xs font-bold text-[var(--color-text-main)]">
+                          2. Categoría de la entrada *
+                        </span>
+                        <div className="grid grid-cols-2 gap-2">
+                          {[
+                            'Visita médica',
+                            'Observación general',
+                            'Gasto adicional',
+                            'Visitante',
+                            'Recepción',
+                            'Otra'
+                          ].map((cat) => {
+                            const isSelected = categoriaNuevaNota === cat;
+                            return (
+                              <button
+                                key={cat}
+                                type="button"
+                                onClick={() => setCategoriaNuevaNota(cat)}
+                                className={`min-h-[44px] p-3 rounded-2xl text-xs font-bold border transition-all text-left cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-[var(--color-special-bg)] border-[var(--color-primary)] text-[var(--color-text-main)] ring-1 ring-[var(--color-primary)]'
+                                    : 'bg-[var(--color-page-bg)] border-[var(--color-border)] text-[var(--color-text-sec)] hover:bg-white'
+                                }`}
+                              >
+                                {cat}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {categoriaNuevaNota === 'Otra' && (
+                          <div className="pt-1 space-y-1.5">
+                            <label className="block text-xs font-bold text-[var(--color-text-sec)]">
+                              Nombre o tema de la entrada (opcional)
+                            </label>
+                            <input
+                              type="text"
+                              value={categoriaPersonalizadaNota}
+                              onChange={(e) => setCategoriaPersonalizadaNota(e.target.value)}
+                              placeholder="Ej. Terapia ocupacional, Consulta odontológica..."
+                              className="w-full p-3 bg-[var(--color-page-bg)] border border-[var(--color-border)] focus:border-[var(--color-primary)] focus:bg-white rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none transition-colors"
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Paso 3: Descripción de la observación */}
+                      <div className="lg:col-span-4 bg-white p-4 rounded-2xl border border-[var(--color-border)] space-y-3 flex flex-col justify-between">
+                        <div className="space-y-2 flex-1 flex flex-col">
+                          <label className="block text-xs font-bold text-[var(--color-text-main)]">
+                            3. Descripción de la observación *
+                          </label>
+                          <textarea
+                            rows={4}
+                            placeholder="Escriba una observación o novedad asistencial..."
+                            value={textoNuevaNota}
+                            onChange={(e) => setTextoNuevaNota(e.target.value)}
+                            className="w-full flex-1 p-3.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-2xl text-sm text-[var(--color-text-main)] placeholder:text-[var(--color-text-placeholder)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-colors"
+                          />
+                        </div>
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            disabled={!textoNuevaNota.trim()}
+                            onClick={async () => {
+                              if (!textoNuevaNota.trim()) return;
+                              const categoriaFinal =
+                                categoriaNuevaNota === 'Otra'
+                                  ? categoriaPersonalizadaNota.trim() || 'Otra'
+                                  : categoriaNuevaNota;
+                              await agregarEntradaBitacora(resident.id, {
+                                contenido: textoNuevaNota.trim(),
+                                categoria: categoriaFinal
+                              });
+                              setTextoNuevaNota('');
+                              setCategoriaPersonalizadaNota('');
+                              setCategoriaNuevaNota('Observación general');
+                              setIsRegistroBitacoraOpen(false);
+                            }}
+                            className="min-h-[44px] w-full px-5 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold text-xs rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            Guardar en Bitácora
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Barra de Filtros de Bitácora */}
-              <div className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] space-y-3">
+              {/* Caja 2 independiente: Historial y Filtros */}
+              <div className="bg-[var(--color-card-bg)] rounded-2xl p-6 space-y-4">
+                <div className="border-b border-[var(--color-border)] pb-3 flex flex-wrap items-center justify-between gap-3">
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
+                    Historial
+                  </h4>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-[var(--color-text-sec)]">Vista:</span>
+                    <div className="flex items-center p-1 bg-[var(--color-surface-hover)] rounded-xl border border-[var(--color-border)]">
+                      <button
+                        type="button"
+                        onClick={() => setModoHistorialBitacora('calendario')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          modoHistorialBitacora === 'calendario'
+                            ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                            : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+                        }`}
+                      >
+                        Calendario
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setModoHistorialBitacora('fila')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          modoHistorialBitacora === 'fila'
+                            ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                            : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+                        }`}
+                      >
+                        Fila
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
                     <div className="relative flex-1 min-w-[160px]">
-                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A745F]" />
+                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)]" />
                       <input
                         type="text"
-                        placeholder="Buscar en la bitácora..."
+                        placeholder="Buscar en el historial..."
                         value={busquedaBitacora}
                         onChange={(e) => setBusquedaBitacora(e.target.value)}
-                        className="w-full pl-8 pr-6 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                        className="w-full pl-8 pr-6 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                       />
                       {busquedaBitacora && (
                         <button
                           type="button"
                           onClick={() => setBusquedaBitacora('')}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)] p-0.5 cursor-pointer"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -779,54 +852,51 @@ export const ResidentDetailModal: React.FC = () => {
                     <select
                       value={filtroCategoriaBitacora}
                       onChange={(e) => setFiltroCategoriaBitacora(e.target.value)}
-                      className="px-2.5 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs font-semibold text-[#292A24] focus:outline-none"
+                      className="px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                     >
                       <option value="TODAS">Todas las Categorías</option>
-                      <option value="Incidente / Evento Adverso">⚠️ Incidentes / Eventos Adversos</option>
-                      <option value="Rutina">Rutina</option>
-                      <option value="Salud">Salud</option>
-                      <option value="Comportamiento">Comportamiento</option>
-                      <option value="Alimentación">Alimentación</option>
-                      <option value="Visita Familiar">Visita Familiar</option>
-                      <option value="Actividad Recreativa">Actividad Recreativa</option>
-                      <option value="Alerta">Alerta</option>
+                      <option value="Visita médica">Visita médica</option>
+                      <option value="Observación general">Observación general</option>
+                      <option value="Gasto adicional">Gasto adicional</option>
+                      <option value="Visitante">Visitante</option>
+                      <option value="Recepción">Recepción</option>
+                      <option value="Incidente / Evento Adverso">Incidente / Evento Adverso</option>
+                      <option value="Otra">Otra</option>
                     </select>
                   </div>
-
-                  <ViewModeSelector viewMode={viewModeBitacora} onChange={setViewModeBitacora} />
                 </div>
 
                 {/* Rango de Fechas y Talento Humano */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#DEDBD1]/60 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--color-border)]/60 text-xs">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-1.5">
-                      <CalendarDays className="w-3.5 h-3.5 text-[#068591]" />
-                      <span className="font-mono text-[11px] text-[#7A745F] font-bold">DESDE:</span>
+                      <CalendarDays className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+                      <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">DESDE:</span>
                       <input
                         type="date"
                         value={fechaDesdeBitacora}
                         onChange={(e) => setFechaDesdeBitacora(e.target.value)}
-                        className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
+                        className="px-2 py-1 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
                       />
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[11px] text-[#7A745F] font-bold">HASTA:</span>
+                      <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">HASTA:</span>
                       <input
                         type="date"
                         value={fechaHastaBitacora}
                         onChange={(e) => setFechaHastaBitacora(e.target.value)}
-                        className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none"
+                        className="px-2 py-1 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
                       />
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-[#C68A3D]" />
-                      <span className="font-mono text-[11px] text-[#7A745F] font-bold">AUTOR:</span>
+                      <Users className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                      <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">AUTOR:</span>
                       <select
                         value={filtroAutorBitacora}
                         onChange={(e) => setFiltroAutorBitacora(e.target.value)}
-                        className="px-2 py-1 rounded-lg border border-[#DEDBD1] bg-white text-xs font-semibold text-[#292A24] focus:outline-none max-w-[180px] truncate"
+                        className="px-2 py-1 rounded-lg border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-text-main)] focus:outline-none max-w-[180px] truncate"
                       >
                         <option value="TODOS">Todos los Autores</option>
                         {autoresBitacoraModal.map((autor, idx) => (
@@ -843,21 +913,225 @@ export const ResidentDetailModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={limpiarFiltrosBitacoraModal}
-                        className="text-xs text-[#A4453A] hover:underline flex items-center gap-1 font-bold cursor-pointer"
+                        className="text-xs text-[var(--color-alert-text)] hover:underline flex items-center gap-1 font-bold cursor-pointer"
                       >
                         <RotateCcw className="w-3 h-3" />
                         <span>Limpiar</span>
                       </button>
                     )}
-                    <span className="font-mono text-[11px] text-[#7A745F]">
+                    <span className="font-sans text-[11px] text-[var(--color-text-sec)]">
                       {notasFiltradasModal.length} nota(s)
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Visualización 1: Modo Tarjetas (Grid) */}
-              {viewModeBitacora === 'grid' && (
+              {/* Vista 1: Calendario con Semáforo */}
+              {modoHistorialBitacora === 'calendario' && (() => {
+                const year = mesCalendarioBitacora.getFullYear();
+                const month = mesCalendarioBitacora.getMonth();
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const startOffset = (firstDay.getDay() + 6) % 7; // Lunes=0 .. Domingo=6
+                const daysInMonth = lastDay.getDate();
+                const monthLabel = firstDay.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+
+                const notasPorDia = new Map<string, typeof notasFiltradasModal>();
+                notasFiltradasModal.forEach((n) => {
+                  const key = normalizarFecha(n.fecha);
+                  if (!key) return;
+                  if (!notasPorDia.has(key)) notasPorDia.set(key, []);
+                  notasPorDia.get(key)!.push(n);
+                });
+
+                const getSemaforoDia = (entries: typeof notasFiltradasModal) => {
+                  if (!entries || entries.length === 0) {
+                    return {
+                      bg: 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)]',
+                      dot: 'bg-[var(--color-border)]'
+                    };
+                  }
+                  const hasAlert = entries.some(
+                    (e) =>
+                      e.categoria === 'Incidente / Evento Adverso' ||
+                      e.categoria === 'Alerta' ||
+                      Boolean(extraerDatosIncidente(e))
+                  );
+                  if (hasAlert) {
+                    return {
+                      bg: 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]',
+                      dot: 'bg-[var(--color-alert-text)]'
+                    };
+                  }
+                  const hasPending = entries.some(
+                    (e) => e.categoria === 'Gasto adicional' || e.categoria === 'Otra'
+                  );
+                  if (hasPending) {
+                    return {
+                      bg: 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]',
+                      dot: 'bg-[var(--color-pending-text)]'
+                    };
+                  }
+                  const hasSpecial = entries.some(
+                    (e) => e.categoria === 'Visita médica' || e.categoria === 'Recepción'
+                  );
+                  if (hasSpecial) {
+                    return {
+                      bg: 'bg-[var(--color-special-bg)] text-[var(--color-special-text)]',
+                      dot: 'bg-[var(--color-special-text)]'
+                    };
+                  }
+                  return {
+                    bg: 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]',
+                    dot: 'bg-[var(--color-success-text)]'
+                  };
+                };
+
+                const cells: (number | null)[] = [
+                  ...Array(startOffset).fill(null),
+                  ...Array.from({ length: daysInMonth }, (_, i) => i + 1)
+                ];
+                while (cells.length % 7 !== 0) cells.push(null);
+
+                const entriesSelectedDay = fechaSeleccionadaCalendario
+                  ? notasPorDia.get(fechaSeleccionadaCalendario) || []
+                  : [];
+
+                return (
+                  <div className="space-y-4">
+                    {/* Cabecera mes + leyenda semáforo */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setMesCalendarioBitacora(new Date(year, month - 1, 1))}
+                          className="w-9 h-9 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] flex items-center justify-center cursor-pointer"
+                          aria-label="Mes anterior"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <span className="text-sm font-bold text-[var(--color-text-main)] capitalize min-w-[140px] text-center">
+                          {monthLabel}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setMesCalendarioBitacora(new Date(year, month + 1, 1))}
+                          className="w-9 h-9 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] flex items-center justify-center cursor-pointer"
+                          aria-label="Mes siguiente"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[var(--color-text-sec)]">
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-success-text)]" />
+                          Observación / Visita
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-special-text)]" />
+                          Médica / Recepción
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-pending-text)]" />
+                          Gasto / Otra
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-alert-text)]" />
+                          Incidente
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Grilla del mes */}
+                    <div className="grid grid-cols-7 gap-1.5 text-center">
+                      {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => (
+                        <div key={d} className="py-1.5 text-[11px] font-bold text-[var(--color-text-sec)]">
+                          {d}
+                        </div>
+                      ))}
+                      {cells.map((day, idx) => {
+                        if (!day) {
+                          return <div key={`empty-${idx}`} className="h-14 rounded-xl" />;
+                        }
+                        const mm = String(month + 1).padStart(2, '0');
+                        const dd = String(day).padStart(2, '0');
+                        const dateStr = `${year}-${mm}-${dd}`;
+                        const dayEntries = notasPorDia.get(dateStr) || [];
+                        const sem = getSemaforoDia(dayEntries);
+                        const isSelected = fechaSeleccionadaCalendario === dateStr;
+                        return (
+                          <button
+                            key={dateStr}
+                            type="button"
+                            onClick={() =>
+                              setFechaSeleccionadaCalendario(isSelected ? null : dateStr)
+                            }
+                            className={`h-14 rounded-xl p-1.5 flex flex-col items-center justify-between transition-all cursor-pointer ${
+                              sem.bg
+                            } ${
+                              isSelected
+                                ? 'ring-2 ring-[var(--color-primary)]'
+                                : 'hover:opacity-90'
+                            }`}
+                          >
+                            <span className="text-xs font-bold">{day}</span>
+                            {dayEntries.length > 0 && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-white/70">
+                                {dayEntries.length}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Detalle del día seleccionado */}
+                    {fechaSeleccionadaCalendario && (
+                      <div className="pt-3 border-t border-[var(--color-border)] space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-[var(--color-text-main)]">
+                            Registros del {fechaSeleccionadaCalendario} ({entriesSelectedDay.length})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setFechaSeleccionadaCalendario(null)}
+                            className="text-xs font-semibold text-[var(--color-text-sec)] hover:text-[var(--color-text-main)] cursor-pointer"
+                          >
+                            Cerrar detalle
+                          </button>
+                        </div>
+                        {entriesSelectedDay.length === 0 ? (
+                          <p className="text-xs text-[var(--color-text-sec)]">
+                            Sin registros en esta fecha.
+                          </p>
+                        ) : (
+                          <div className="divide-y divide-[var(--color-border)]/60 bg-[var(--color-page-bg)] rounded-2xl px-4">
+                            {entriesSelectedDay.map((item, idx) => (
+                              <div key={item.id || idx} className="py-3 space-y-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white text-[var(--color-text-main)]">
+                                    {item.categoria || 'Observación general'}
+                                  </span>
+                                  <span className="text-[11px] text-[var(--color-text-sec)]">
+                                    {item.hora} • {item.nombreUsuario || item.nombreEmpleado || 'Administrador'}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-[var(--color-text-main)] leading-relaxed">
+                                  {item.contenido}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* Vista 2: Fila (Lista cronológica) */}
+              {modoHistorialBitacora === 'fila' && viewModeBitacora === 'grid' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {notasBitacoraPaginadas.map((item, idx) => {
                     const esRegistroAdmision = item.contenido.includes('[REGISTRO DEL RESIDENTE]');
@@ -868,31 +1142,30 @@ export const ResidentDetailModal: React.FC = () => {
                         key={item.id || idx}
                         className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
                           esRegistroAdmision
-                            ? 'bg-[#F2F8F5] border-[#068591]/40 shadow-xs'
+                            ? 'bg-[#F2F8F5] border-[var(--color-primary)]/40 shadow-xs'
                             : esCambioEstado
-                            ? 'bg-[#FEF9F2] border-amber-300/80 shadow-xs'
+                            ? 'bg-[#FEF9F2] border-[var(--color-pending-border)]/80 shadow-xs'
                             : datosIncidente
                             ? 'bg-[#FFF8F7] border-[#F5C2BC] shadow-xs'
-                            : 'bg-white border-[#DEDBD1] hover:border-[#C68A3D]/50 shadow-2xs'
+                            : 'bg-white border-[var(--color-border)] hover:border-[var(--color-accent)]/50 shadow-2xs'
                         }`}
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-2">
                             <div className="flex items-center gap-2 flex-wrap">
                               {esRegistroAdmision ? (
-                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#075158] text-[#DCB87F] border border-[#DCB87F]/40 flex items-center gap-1 shadow-2xs">
-                                  <span>⭐</span>
-                                  <span>Registro Inicial</span>
+                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--color-primary-dark)] text-white border border-transparent flex items-center gap-1 shadow-2xs">
+                                                                    <span>Registro Inicial</span>
                                 </span>
                               ) : esCambioEstado ? (
-                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300/70 flex items-center gap-1 shadow-2xs">
-                                  <span>🔄</span>
+                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]/70 flex items-center gap-1 shadow-2xs">
+                                  <span></span>
                                   <span>Cambio Estado</span>
                                 </span>
                               ) : datosIncidente ? (
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
-                                    <ShieldAlert className="w-3 h-3 text-[#A4453A] shrink-0" />
+                                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
+                                    <ShieldAlert className="w-3 h-3 text-[var(--color-alert-text)] shrink-0" />
                                     <span>Incidente: {datosIncidente.tipo}</span>
                                   </span>
                                   <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${obtenerClasesSeveridad(datosIncidente.severidad)}`}>
@@ -900,27 +1173,27 @@ export const ResidentDetailModal: React.FC = () => {
                                   </span>
                                 </div>
                               ) : (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[var(--color-primary)] border border-[var(--color-border)]">
                                   {item.categoria || 'Rutina'}
                                 </span>
                               )}
-                              <span className="text-xs text-[#7A745F] font-mono flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-[#068591]" />
+                              <span className="text-xs text-[var(--color-text-sec)] font-sans flex items-center gap-1">
+                                <Calendar className="w-3 h-3 text-[var(--color-primary)]" />
                                 <span>{item.fecha}</span>
                                 <span>•</span>
-                                <Clock className="w-3 h-3 text-[#068591]" />
+                                <Clock className="w-3 h-3 text-[var(--color-primary)]" />
                                 <span>{item.hora}</span>
                               </span>
                             </div>
                           </div>
 
-                          <p className="text-xs text-[#075158] leading-relaxed whitespace-pre-wrap pl-1">
+                          <p className="text-xs text-[var(--color-primary-dark)] leading-relaxed whitespace-pre-wrap pl-1">
                             {item.contenido}
                           </p>
                         </div>
 
-                        <div className="mt-3 pt-2 border-t border-[#DEDBD1]/60 text-[11px] text-[#7A745F]">
-                          Por: <strong className="text-[#075158]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
+                        <div className="mt-3 pt-2 border-t border-[var(--color-border)]/60 text-[11px] text-[var(--color-text-sec)]">
+                          Por: <strong className="text-[var(--color-primary-dark)]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
                         </div>
                       </div>
                     );
@@ -929,7 +1202,7 @@ export const ResidentDetailModal: React.FC = () => {
               )}
 
               {/* Visualización 2: Modo Lista Compacta */}
-              {viewModeBitacora === 'list' && (
+              {modoHistorialBitacora === 'fila' && viewModeBitacora === 'list' && (
                 <div className="space-y-2.5">
                   {notasBitacoraPaginadas.map((item, idx) => {
                     const esRegistroAdmision = item.contenido.includes('[REGISTRO DEL RESIDENTE]');
@@ -940,30 +1213,29 @@ export const ResidentDetailModal: React.FC = () => {
                         key={item.id || idx}
                         className={`p-3.5 rounded-xl border transition-all ${
                           esRegistroAdmision
-                            ? 'bg-[#F2F8F5] border-[#068591]/40 shadow-xs'
+                            ? 'bg-[#F2F8F5] border-[var(--color-primary)]/40 shadow-xs'
                             : esCambioEstado
-                            ? 'bg-[#FEF9F2] border-amber-300/80 shadow-xs'
+                            ? 'bg-[#FEF9F2] border-[var(--color-pending-border)]/80 shadow-xs'
                             : datosIncidente
                             ? 'bg-[#FFF8F7] border-[#F5C2BC] shadow-xs'
-                            : 'bg-white border-[#DEDBD1] hover:border-[#C68A3D]/50 shadow-2xs'
+                            : 'bg-white border-[var(--color-border)] hover:border-[var(--color-accent)]/50 shadow-2xs'
                         }`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
                           <div className="flex items-center gap-2 flex-wrap">
                             {esRegistroAdmision ? (
-                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#075158] text-[#DCB87F] border border-[#DCB87F]/40 flex items-center gap-1 shadow-2xs">
-                                <span>⭐</span>
-                                <span>Registro Inicial</span>
+                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--color-primary-dark)] text-white border border-transparent flex items-center gap-1 shadow-2xs">
+                                                                <span>Registro Inicial</span>
                               </span>
                             ) : esCambioEstado ? (
-                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300/70 flex items-center gap-1 shadow-2xs">
-                                <span>🔄</span>
+                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]/70 flex items-center gap-1 shadow-2xs">
+                                <span></span>
                                 <span>Cambio Estado</span>
                               </span>
                             ) : datosIncidente ? (
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
-                                  <ShieldAlert className="w-3 h-3 text-[#A4453A] shrink-0" />
+                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
+                                  <ShieldAlert className="w-3 h-3 text-[var(--color-alert-text)] shrink-0" />
                                   <span>Incidente: {datosIncidente.tipo}</span>
                                 </span>
                                 <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${obtenerClasesSeveridad(datosIncidente.severidad)}`}>
@@ -971,25 +1243,25 @@ export const ResidentDetailModal: React.FC = () => {
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[var(--color-primary)] border border-[var(--color-border)]">
                                 {item.categoria || 'Rutina'}
                               </span>
                             )}
-                            <span className="text-xs text-[#7A745F] font-mono flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-[#068591]" />
+                            <span className="text-xs text-[var(--color-text-sec)] font-sans flex items-center gap-1">
+                              <Calendar className="w-3 h-3 text-[var(--color-primary)]" />
                               <span>{item.fecha}</span>
                               <span>•</span>
-                              <Clock className="w-3 h-3 text-[#068591]" />
+                              <Clock className="w-3 h-3 text-[var(--color-primary)]" />
                               <span>{item.hora}</span>
                             </span>
                           </div>
 
-                          <span className="text-[11px] text-[#7A745F]">
-                            Por: <strong className="text-[#075158]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
+                          <span className="text-[11px] text-[var(--color-text-sec)]">
+                            Por: <strong className="text-[var(--color-primary-dark)]">{item.nombreUsuario || item.nombreEmpleado || 'Administrador'}</strong>
                           </span>
                         </div>
 
-                        <p className="text-xs text-[#075158] leading-relaxed whitespace-pre-wrap pl-1">
+                        <p className="text-xs text-[var(--color-primary-dark)] leading-relaxed whitespace-pre-wrap pl-1">
                           {item.contenido}
                         </p>
                       </div>
@@ -999,12 +1271,12 @@ export const ResidentDetailModal: React.FC = () => {
               )}
 
               {/* Visualización 3: Modo Tabla de Datos */}
-              {viewModeBitacora === 'table' && (
-                <div className="bg-white rounded-2xl border border-[#DEDBD1] shadow-xs overflow-hidden">
+              {modoHistorialBitacora === 'fila' && viewModeBitacora === 'table' && (
+                <div className="bg-white rounded-2xl border border-[var(--color-border)] shadow-xs overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#075158] text-white border-b border-[#068591]">
+                        <tr className="bg-[var(--color-primary-dark)] text-white border-b border-[var(--color-primary)]">
                           <th className="py-2.5 px-3 font-semibold uppercase tracking-wider text-[11px] whitespace-nowrap">
                             Fecha & Hora
                           </th>
@@ -1019,30 +1291,30 @@ export const ResidentDetailModal: React.FC = () => {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#DEDBD1]/60">
+                      <tbody className="divide-y divide-[var(--color-border)]/60">
                         {notasBitacoraPaginadas.map((item, idx) => {
                           const esRegistroAdmision = item.contenido.includes('[REGISTRO DEL RESIDENTE]');
                           const esCambioEstado = item.contenido.includes('[CAMBIO DE ESTADO]');
                           const datosIncidente = extraerDatosIncidente(item);
                           return (
-                            <tr key={item.id || idx} className="hover:bg-[#F7F7F8]/70 transition-colors">
-                              <td className="py-2.5 px-3 font-mono text-[#5C6058] whitespace-nowrap">
+                            <tr key={item.id || idx} className="hover:bg-[var(--color-page-bg)]/70 transition-colors">
+                              <td className="py-2.5 px-3 font-sans text-[var(--color-text-sec)] whitespace-nowrap">
                                 <div>{item.fecha}</div>
-                                <div className="text-[10px] text-[#7A745F]">{item.hora}</div>
+                                <div className="text-[10px] text-[var(--color-text-sec)]">{item.hora}</div>
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap">
                                 {esRegistroAdmision ? (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#075158] text-[#DCB87F]">
-                                    ⭐ Admisión
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-primary-dark)] text-white">
+                                    Admisión
                                   </span>
                                 ) : esCambioEstado ? (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                                    🔄 Cambio
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
+                                    Cambio
                                   </span>
                                 ) : datosIncidente ? (
                                   <div className="flex items-center gap-1.5 flex-wrap">
-                                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FBE8E6] text-[#A4453A] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
-                                      <ShieldAlert className="w-3 h-3 text-[#A4453A] shrink-0" />
+                                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[#F5C2BC] flex items-center gap-1 shadow-2xs">
+                                      <ShieldAlert className="w-3 h-3 text-[var(--color-alert-text)] shrink-0" />
                                       <span>Incidente: {datosIncidente.tipo}</span>
                                     </span>
                                     <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${obtenerClasesSeveridad(datosIncidente.severidad)}`}>
@@ -1050,15 +1322,15 @@ export const ResidentDetailModal: React.FC = () => {
                                     </span>
                                   </div>
                                 ) : (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[#068591] border border-[#DEDBD1]">
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAE7DC] text-[var(--color-primary)] border border-[var(--color-border)]">
                                     {item.categoria || 'Rutina'}
                                   </span>
                                 )}
                               </td>
-                              <td className="py-2.5 px-3 font-bold text-[#075158] whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-bold text-[var(--color-primary-dark)] whitespace-nowrap">
                                 {item.nombreUsuario || item.nombreEmpleado || 'Administrador'}
                               </td>
-                              <td className="py-2.5 px-4 text-[#075158] font-serif leading-relaxed max-w-[340px]">
+                              <td className="py-2.5 px-4 text-[var(--color-primary-dark)] font-serif leading-relaxed max-w-[340px]">
                                 {item.contenido}
                               </td>
                             </tr>
@@ -1071,8 +1343,8 @@ export const ResidentDetailModal: React.FC = () => {
               )}
 
               {/* Estado vacío si no hay notas */}
-              {notasFiltradasModal.length === 0 && (
-                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+              {modoHistorialBitacora === 'fila' && notasFiltradasModal.length === 0 && (
+                <div className="p-8 bg-[var(--color-page-bg)] rounded-2xl text-center text-xs text-[var(--color-text-sec)] border border-[var(--color-border)]">
                   {hayFiltrosActivosModal
                     ? 'No hay anotaciones con los filtros aplicados (fechas, categoría o autor).'
                     : 'No hay anotaciones registradas en la bitácora aún.'}
@@ -1080,15 +1352,18 @@ export const ResidentDetailModal: React.FC = () => {
               )}
 
               {/* Paginador */}
-              <PaginadorTabla
-                paginaActual={paginaBitacora}
-                totalPaginas={totalPaginasBitacora}
-                totalItems={notasFiltradasModal.length}
-                itemsPorPagina={itemsPorPaginaBitacora}
-                itemLabel="notas de bitácora"
-                onCambiarPagina={setPaginaBitacora}
-                className="rounded-xl border border-[#DEDBD1]"
-              />
+              {modoHistorialBitacora === 'fila' && (
+                <PaginadorTabla
+                  paginaActual={paginaBitacora}
+                  totalPaginas={totalPaginasBitacora}
+                  totalItems={notasFiltradasModal.length}
+                  itemsPorPagina={itemsPorPaginaBitacora}
+                  itemLabel="notas de bitácora"
+                  onCambiarPagina={setPaginaBitacora}
+                  className="rounded-xl border border-[var(--color-border)]"
+                />
+              )}
+              </div>
             </div>
           )}
 
@@ -1097,21 +1372,16 @@ export const ResidentDetailModal: React.FC = () => {
           {/* ========================================================================= */}
           {tabActiva === 'medicamentos' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
+              <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#DFF3E7] text-[#1E7A4C] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[var(--color-success-bg)] text-[var(--color-success-text)] flex items-center justify-center">
                     <Pill className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h4 className="font-serif font-bold text-sm text-[#075158]">
-                      Farmacoterapia & Medicamentos Prescritos
-                    </h4>
-                    <p className="text-[11px] text-[#7A745F]">
-                      Plan terapéutico activo del residente
-                    </p>
-                  </div>
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
+                    Farmacoterapia & Medicamentos Prescritos
+                  </h4>
                 </div>
-                <span className="text-xs text-[#1E7A4C] font-mono font-bold bg-[#DFF3E7] px-2.5 py-1 rounded-full">
+                <span className="text-xs text-[var(--color-success-text)] font-sans font-bold bg-[var(--color-success-bg)] px-2.5 py-1 rounded-lg">
                   {selectedResidente.medicamentos?.length || 0} medicamento(s)
                 </span>
               </div>
@@ -1121,38 +1391,38 @@ export const ResidentDetailModal: React.FC = () => {
                   {selectedResidente.medicamentos.map((med, idx) => (
                     <div
                       key={med.id || idx}
-                      className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex flex-col justify-between space-y-2 hover:border-[#1E7A4C]/50 transition-colors shadow-2xs"
+                      className="p-3.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex flex-col justify-between space-y-2 hover:border-[var(--color-success-text)]/50 transition-colors shadow-2xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="text-sm font-bold text-[#075158] block">
+                          <span className="text-sm font-bold text-[var(--color-primary-dark)] block">
                             {med.medicamento}
                           </span>
-                          <span className="text-xs text-[#7A4F9E] font-semibold">
+                          <span className="text-xs text-[var(--color-primary-dark)] font-semibold">
                             Cantidad / Dosis: {med.cantidad}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white border border-[#DEDBD1] text-[#075158] font-bold">
+                        <span className="text-[10px] font-sans px-2 py-0.5 rounded-md bg-white border border-[var(--color-border)] text-[var(--color-primary-dark)] font-bold">
                           Rx #{idx + 1}
                         </span>
                       </div>
 
-                      <div className="pt-2 border-t border-[#DEDBD1]/60 text-xs text-[#5C6058] space-y-1">
+                      <div className="pt-2 border-t border-[var(--color-border)]/60 text-xs text-[var(--color-text-sec)] space-y-1">
                         <div className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[#068591]" />
-                          <span>Frecuencia: <strong className="text-[#075158]">{med.frecuencia}</strong></span>
+                          <Clock className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+                          <span>Frecuencia: <strong className="text-[var(--color-primary-dark)]">{med.frecuencia}</strong></span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-[#C68A3D]" />
+                          <Calendar className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                           <span>
                             Hasta:{' '}
-                            <strong className="text-[#075158]">
+                            <strong className="text-[var(--color-primary-dark)]">
                               {med.fechaFin ? med.fechaFin : 'Tratamiento Continuo'}
                             </strong>
                           </span>
                         </div>
                         {med.indicaciones && (
-                          <p className="text-[11px] text-[#7A745F] italic mt-1 bg-white p-2 rounded-lg border border-[#DEDBD1]">
+                          <p className="text-[11px] text-[var(--color-text-sec)] italic mt-1 bg-white p-2 rounded-lg border border-[var(--color-border)]">
                             {med.indicaciones}
                           </p>
                         )}
@@ -1161,7 +1431,7 @@ export const ResidentDetailModal: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+                <div className="p-8 bg-[var(--color-page-bg)] rounded-2xl text-center text-xs text-[var(--color-text-sec)] border border-[var(--color-border)]">
                   No tiene medicamentos prescritos actualmente.
                 </div>
               )}
@@ -1173,21 +1443,16 @@ export const ResidentDetailModal: React.FC = () => {
           {/* ========================================================================= */}
           {tabActiva === 'familiares' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
+              <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#FEF7EE] text-[#C68A3D] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] flex items-center justify-center">
                     <HeartHandshake className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h4 className="font-serif font-bold text-sm text-[#075158]">
-                      Familiares & Acudientes Responsables
-                    </h4>
-                    <p className="text-[11px] text-[#7A745F]">
-                      Contactos autorizados y responsables del residente
-                    </p>
-                  </div>
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
+                    Familiares & Acudientes Responsables
+                  </h4>
                 </div>
-                <span className="text-xs text-[#694819] font-mono font-bold bg-[#DCB87F]/30 px-2.5 py-1 rounded-full">
+                <span className="text-xs text-[var(--color-pending-text)] font-sans font-bold bg-[var(--color-pending-bg)] px-2.5 py-1 rounded-lg">
                   {acudientesActualizados.length} registrado(s)
                 </span>
               </div>
@@ -1197,28 +1462,28 @@ export const ResidentDetailModal: React.FC = () => {
                   {acudientesActualizados.map((acu) => (
                     <div
                       key={acu.id}
-                      className="p-4 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-4 shadow-2xs hover:border-[#DCB87F] transition-colors"
+                      className="p-4 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex items-center justify-between gap-4 shadow-2xs hover:border-[var(--color-accent)] transition-colors"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-[#075158]">{acu.nombreCompleto}</span>
-                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#DCB87F]/30 text-[#694819] font-semibold">
+                          <span className="text-sm font-bold text-[var(--color-primary-dark)]">{acu.nombreCompleto}</span>
+                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-[var(--color-accent)]/30 text-[#694819] font-semibold">
                             {acu.parentesco}
                           </span>
                           {acu.esPrincipal && (
-                            <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#1E7A4C] text-white font-bold">
+                            <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[var(--color-success-text)] text-white font-bold">
                               Acudiente Principal
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-5 text-xs text-[#5C6058] mt-2 flex-wrap">
+                        <div className="flex items-center gap-5 text-xs text-[var(--color-text-sec)] mt-2 flex-wrap">
                           <span className="flex items-center gap-1.5 font-medium">
-                            <Phone className="w-4 h-4 text-[#068591]" />
+                            <Phone className="w-4 h-4 text-[var(--color-primary)]" />
                             {acu.telefono}
                           </span>
                           {acu.email && (
                             <span className="flex items-center gap-1.5 font-medium">
-                              <Mail className="w-4 h-4 text-[#068591]" />
+                              <Mail className="w-4 h-4 text-[var(--color-primary)]" />
                               {acu.email}
                             </span>
                           )}
@@ -1239,7 +1504,7 @@ export const ResidentDetailModal: React.FC = () => {
                             setIsEditFamiliarOpen(true);
                           }
                         }}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FEF7EE] hover:bg-[#fcecd7] text-[#9A5B12] font-bold rounded-xl text-xs transition-colors cursor-pointer border border-[#DCB87F] shrink-0"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--color-pending-bg)] hover:bg-[#fcecd7] text-[var(--color-pending-text)] font-bold rounded-xl text-xs transition-colors cursor-pointer border border-[var(--color-accent)] shrink-0"
                         title="Editar información del familiar"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -1249,7 +1514,7 @@ export const ResidentDetailModal: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+                <div className="p-8 bg-[var(--color-page-bg)] rounded-2xl text-center text-xs text-[var(--color-text-sec)] border border-[var(--color-border)]">
                   No tiene acudientes registrados. Puedes vincular uno desde la sección de Familiares.
                 </div>
               )}
@@ -1261,49 +1526,43 @@ export const ResidentDetailModal: React.FC = () => {
           {/* ========================================================================= */}
           {tabActiva === 'dotacion' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3 flex-wrap gap-2">
+              <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3 flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#FEF7EE] text-[#C68A3D] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] flex items-center justify-center">
                     <Package className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h4 className="font-serif font-bold text-sm text-[#075158]">
-                      Dotación & Artículos Entregados al Residente
-                    </h4>
-                    <p className="text-[11px] text-[#7A745F]">
-                      Control de lencería, enseres y ciclos de reposición
-                    </p>
-                  </div>
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
+                    Dotación & Artículos Entregados al Residente
+                  </h4>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs text-[#7A745F] font-mono">
+                  <span className="text-xs text-[var(--color-text-sec)] font-sans">
                     {dotacionesResidente.length} artículo(s)
                   </span>
                   {dotacionesSolicitadas.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setMostrarModalImprimir(true)}
-                      className="flex items-center gap-1.5 px-3 py-1 bg-[#075158] hover:bg-[#068591] text-[#DCB87F] text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-2xs border border-[#DCB87F]/40"
+                      className="min-h-[38px] flex items-center gap-1.5 px-3 py-1.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
                       title="Imprimir solicitud de dotación pendiente en PDF o compartir por WhatsApp/Correo"
                     >
-                      <Printer className="w-3.5 h-3.5 text-[#DCB87F]" />
+                      <Printer className="w-3.5 h-3.5" />
                       <span>Imprimir Solicitud ({dotacionesSolicitadas.length})</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => abrirSolicitarDotacion(selectedResidente)}
-                    className="flex items-center gap-1.5 px-3 py-1 bg-[#DCB87F] hover:bg-[#c9a56c] text-[#075158] text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-2xs"
+                    className="min-h-[38px] flex items-center justify-center px-3.5 py-1.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
                     title="Ingresar requerimiento o solicitud de dotación para este residente"
                   >
-                    <ClipboardList className="w-3.5 h-3.5 text-[#075158]" />
                     <span>Solicitar Dotación</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setMostrarFormAgregarDotacion(!mostrarFormAgregarDotacion)}
-                    className="flex items-center gap-1 px-2.5 py-1 bg-[#075158] hover:bg-[#068591] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                    className="min-h-[38px] flex items-center gap-1 px-3 py-1.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Entregar Artículo</span>
@@ -1313,27 +1572,27 @@ export const ResidentDetailModal: React.FC = () => {
 
               {/* Formulario rápido para agregar artículo adicional */}
               {mostrarFormAgregarDotacion && (
-                <div className="p-4 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] space-y-3 animate-in fade-in duration-150">
-                  <span className="text-xs font-bold text-[#075158] uppercase font-mono block">
+                <div className="p-4 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] space-y-3 animate-in fade-in duration-150">
+                  <span className="text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans block">
                     Registrar Entrega de Artículo Adicional
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div className="sm:col-span-2">
-                      <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Nombre Artículo</label>
+                      <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Nombre Artículo</label>
                       <input
                         type="text"
                         placeholder="Ej. Cobija extra, Paquete de toallas"
                         value={nuevoArticuloDotacion.nombre}
                         onChange={(e) => setNuevoArticuloDotacion({ ...nuevoArticuloDotacion, nombre: e.target.value })}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Categoría</label>
+                      <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Categoría</label>
                       <select
                         value={nuevoArticuloDotacion.categoria}
                         onChange={(e) => setNuevoArticuloDotacion({ ...nuevoArticuloDotacion, categoria: e.target.value })}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                       >
                         <option value="Lencería y Ropa de Cama">Lencería</option>
                         <option value="Aseo y Cuidado Personal">Aseo Personal</option>
@@ -1343,14 +1602,14 @@ export const ResidentDetailModal: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Periodicidad</label>
+                      <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Periodicidad</label>
                       <select
                         value={nuevoArticuloDotacion.frecuenciaMeses ?? ''}
                         onChange={(e) => {
                           const val = e.target.value === '' ? null : parseInt(e.target.value);
                           setNuevoArticuloDotacion({ ...nuevoArticuloDotacion, frecuenciaMeses: val });
                         }}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                       >
                         <option value="">Única vez</option>
                         <option value="6">6 meses</option>
@@ -1364,7 +1623,7 @@ export const ResidentDetailModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setMostrarFormAgregarDotacion(false)}
-                      className="px-3 py-1 text-xs text-[#5C6058] font-bold hover:bg-[#EFECE6] rounded-lg cursor-pointer"
+                      className="px-3 py-1 text-xs text-[var(--color-text-sec)] font-bold hover:bg-[#EFECE6] rounded-lg cursor-pointer"
                     >
                       Cancelar
                     </button>
@@ -1391,7 +1650,7 @@ export const ResidentDetailModal: React.FC = () => {
                         });
                         setMostrarFormAgregarDotacion(false);
                       }}
-                      className="px-4 py-1.5 bg-[#075158] hover:bg-[#068591] text-white text-xs font-bold rounded-lg cursor-pointer"
+                      className="px-4 py-1.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold rounded-lg cursor-pointer"
                     >
                       Guardar y Entregar
                     </button>
@@ -1401,38 +1660,38 @@ export const ResidentDetailModal: React.FC = () => {
 
               {/* Modal flotante o diálogo para Registrar Recambio */}
               {itemParaRecambio && (
-                <div className="p-4 bg-[#FEF7EE] rounded-xl border-2 border-[#DCB87F] space-y-3 animate-in fade-in duration-150">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#DCB87F]/40">
-                    <span className="text-xs font-bold text-[#9A5B12] uppercase font-mono flex items-center gap-1.5">
+                <div className="p-4 bg-[var(--color-pending-bg)] rounded-xl border-2 border-[var(--color-accent)] space-y-3 animate-in fade-in duration-150">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--color-accent)]/40">
+                    <span className="text-xs font-bold text-[var(--color-pending-text)] uppercase font-sans flex items-center gap-1.5">
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>Registrar Recambio: {itemParaRecambio.nombreElemento}</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => setItemParaRecambio(null)}
-                      className="text-xs text-[#9A5B12] hover:text-[#075158] font-bold cursor-pointer"
+                      className="text-xs text-[var(--color-pending-text)] hover:text-[var(--color-primary-dark)] font-bold cursor-pointer"
                     >
-                      ✕ Cerrar
+                      Cerrar
                     </button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Motivo de Renovación</label>
+                      <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Motivo de Renovación</label>
                       <input
                         type="text"
                         value={motivoRecambio}
                         onChange={(e) => setMotivoRecambio(e.target.value)}
                         placeholder="Ej. Cumplimiento de ciclo anual (12 meses)"
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#075158]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-primary-dark)]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Condición del Nuevo Artículo</label>
+                      <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Condición del Nuevo Artículo</label>
                       <select
                         value={condicionNuevo}
                         onChange={(e) => setCondicionNuevo(e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#075158]"
+                        className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-primary-dark)]"
                       >
                         <option value="Nuevo de paquete">Nuevo de paquete</option>
                         <option value="Excelente estado (Lavandería)">Excelente estado (Lavandería)</option>
@@ -1442,25 +1701,25 @@ export const ResidentDetailModal: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Observaciones</label>
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Observaciones</label>
                     <input
                       type="text"
                       value={observacionesRecambio}
                       onChange={(e) => setObservacionesRecambio(e.target.value)}
                       placeholder="Ej. Se retira juego de sábanas anterior deteriorado y se entrega juego nuevo color beige."
-                      className="w-full px-3 py-1.5 rounded-lg border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#075158]"
+                      className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-primary-dark)]"
                     />
                   </div>
 
                   <div className="flex items-center justify-between pt-2">
-                    <span className="text-[11px] text-[#7A745F]">
+                    <span className="text-[11px] text-[var(--color-text-sec)]">
                       Próximo recambio calculado en: <strong>{itemParaRecambio.frecuenciaCambioMeses || 12} meses</strong>
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setItemParaRecambio(null)}
-                        className="px-3 py-1 text-xs text-[#5C6058] font-bold hover:bg-[#fcecd7] rounded-lg cursor-pointer"
+                        className="px-3 py-1 text-xs text-[var(--color-text-sec)] font-bold hover:bg-[#fcecd7] rounded-lg cursor-pointer"
                       >
                         Cancelar
                       </button>
@@ -1476,7 +1735,7 @@ export const ResidentDetailModal: React.FC = () => {
                           setMotivoRecambio('Cumplimiento de ciclo de recambio programado');
                           setObservacionesRecambio('');
                         }}
-                        className="px-4 py-1.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white text-xs font-bold rounded-lg cursor-pointer"
+                        className="px-4 py-1.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white text-xs font-bold rounded-lg cursor-pointer"
                       >
                         Confirmar y Renovar Ciclo
                       </button>
@@ -1495,67 +1754,67 @@ export const ResidentDetailModal: React.FC = () => {
                     return (
                       <div
                         key={dot.id}
-                        className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] space-y-2.5 shadow-2xs"
+                        className="p-3.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] space-y-2.5 shadow-2xs"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-sm font-bold text-[#075158]">
+                              <span className="text-sm font-bold text-[var(--color-primary-dark)]">
                                 {dot.nombreElemento}
                               </span>
-                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#DCB87F]/30 text-[#694819]">
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-accent)]/30 text-[#694819]">
                                 {dot.categoria}
                               </span>
-                              <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white border border-[#DEDBD1] text-[#075158] font-bold">
+                              <span className="text-[11px] font-sans px-2 py-0.5 rounded-md bg-white border border-[var(--color-border)] text-[var(--color-primary-dark)] font-bold">
                                 {dot.cantidad} unidad(es)
                               </span>
                               {dot.estadoElemento === 'Solicitado' && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-special-bg)] text-[var(--color-special-text)] border border-[var(--color-primary)]/30">
                                   SOLICITADO
                                 </span>
                               )}
                             </div>
 
                             {dot.estadoElemento === 'Solicitado' ? (
-                              <div className="text-xs text-[#5C6058] mt-1.5 space-y-1">
+                              <div className="text-xs text-[var(--color-text-sec)] mt-1.5 space-y-1">
                                 <div className="flex items-center gap-3 flex-wrap">
                                   {dot.fechaSolicitud && (
                                     <span>
-                                      Fecha Solicitud: <strong className="text-[#075158]">{dot.fechaSolicitud}</strong>
+                                      Fecha Solicitud: <strong className="text-[var(--color-primary-dark)]">{dot.fechaSolicitud}</strong>
                                     </span>
                                   )}
                                   {dot.fechaRequerida && (
                                     <span>
-                                      Requerido para: <strong className="text-[#075158]">{dot.fechaRequerida}</strong>
+                                      Requerido para: <strong className="text-[var(--color-primary-dark)]">{dot.fechaRequerida}</strong>
                                     </span>
                                   )}
                                   {dot.condicionEntrega && (
-                                    <span className="font-semibold text-[#9A5B12]">
+                                    <span className="font-semibold text-[var(--color-pending-text)]">
                                       {dot.condicionEntrega}
                                     </span>
                                   )}
                                 </div>
                                 {dot.notas && (
-                                  <p className="text-[11px] text-[#7A745F] italic">
+                                  <p className="text-[11px] text-[var(--color-text-sec)] italic">
                                     {dot.notas}
                                   </p>
                                 )}
                               </div>
                             ) : (
-                              <div className="flex items-center gap-4 text-xs text-[#5C6058] mt-1.5 flex-wrap">
+                              <div className="flex items-center gap-4 text-xs text-[var(--color-text-sec)] mt-1.5 flex-wrap">
                                 <span>
-                                  Entrega inicial: <strong className="text-[#075158]">{dot.fechaEntrega}</strong>
+                                  Entrega inicial: <strong className="text-[var(--color-primary-dark)]">{dot.fechaEntrega}</strong>
                                 </span>
                                 {dot.frecuenciaCambioMeses ? (
                                   <span>
-                                    Ciclo de reposición: <strong className="text-[#075158]">{dot.frecuenciaCambioMeses} meses</strong>
+                                    Ciclo de reposición: <strong className="text-[var(--color-primary-dark)]">{dot.frecuenciaCambioMeses} meses</strong>
                                   </span>
                                 ) : (
                                   <span>Entrega única</span>
                                 )}
                                 {dot.fechaUltimoCambio && dot.fechaUltimoCambio !== dot.fechaEntrega && (
                                   <span>
-                                    Último recambio: <strong className="text-[#075158]">{dot.fechaUltimoCambio}</strong>
+                                    Último recambio: <strong className="text-[var(--color-primary-dark)]">{dot.fechaUltimoCambio}</strong>
                                   </span>
                                 )}
                               </div>
@@ -1566,45 +1825,45 @@ export const ResidentDetailModal: React.FC = () => {
                           <div className="flex flex-col items-end gap-1.5 shrink-0">
                             {dot.estadoElemento === 'Solicitado' ? (
                               <>
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-300">
-                                  <Clock className="w-3 h-3 text-blue-600" />
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--color-special-bg)] text-[var(--color-special-text)] border border-[var(--color-primary)]/30">
+                                  <Clock className="w-3 h-3 text-[var(--color-special-text)]" />
                                   <span>Pendiente Recibir</span>
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => entregarDotacionSolicitada(dot.id)}
-                                  className="flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-[#075158] hover:bg-[#068591] text-white transition-all cursor-pointer shadow-2xs"
+                                  className="flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white transition-all cursor-pointer shadow-2xs"
                                   title="Confirmar recepción física y entrega al residente"
                                 >
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#DCB87F]" />
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                                   <span>Marcar Entregado</span>
                                 </button>
                               </>
                             ) : (
                               <>
                                 {semaforo === 'VENCIDO' && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700 border border-red-300">
-                                    <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30">
+                                    <span className="w-2 h-2 rounded-full bg-[var(--color-alert-text)] animate-pulse" />
                                     <span>Vencido ({Math.abs(dias || 0)} días)</span>
                                   </span>
                                 )}
 
                                 {semaforo === 'PROXIMO' && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                                    <span className="w-2 h-2 rounded-full bg-amber-500" />
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]">
+                                    <span className="w-2 h-2 rounded-full bg-[var(--color-accent-strong)]" />
                                     <span>Próximo recambio ({dias} días)</span>
                                   </span>
                                 )}
 
                                 {semaforo === 'VIGENTE' && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30">
+                                    <span className="w-2 h-2 rounded-full bg-[var(--color-success-text)]" />
                                     <span>Vigente ({dias} días)</span>
                                   </span>
                                 )}
 
                                 {semaforo === 'SIN_VENCIMIENTO' && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]">
                                     Sin vencimiento
                                   </span>
                                 )}
@@ -1621,10 +1880,10 @@ export const ResidentDetailModal: React.FC = () => {
                                           : 'Recambio periódico programado'
                                       );
                                     }}
-                                    className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-[#DEDBD1] hover:border-[#075158] text-[#075158] hover:bg-[#075158] hover:text-white transition-all cursor-pointer shadow-2xs"
+                                    className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-[var(--color-border)] hover:border-[var(--color-primary-dark)] text-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] hover:text-white transition-all cursor-pointer shadow-2xs"
                                     title="Registrar nuevo recambio físico y resetear ciclo"
                                   >
-                                    <RotateCcw className="w-3 h-3 text-[#C68A3D]" />
+                                    <RotateCcw className="w-3 h-3 text-[var(--color-accent)]" />
                                     <span>Registrar Recambio</span>
                                   </button>
                                 )}
@@ -1635,17 +1894,17 @@ export const ResidentDetailModal: React.FC = () => {
 
                         {/* Historial de recambios previos si existen */}
                         {dot.historial && dot.historial.length > 0 && (
-                          <div className="pt-2 border-t border-[#DEDBD1]/60 text-[11px] text-[#7A745F]">
-                            <span className="font-bold text-[#075158] block mb-1">
-                              📋 Historial de Recambios ({dot.historial.length}):
+                          <div className="pt-2 border-t border-[var(--color-border)]/60 text-[11px] text-[var(--color-text-sec)]">
+                            <span className="font-bold text-[var(--color-primary-dark)] block mb-1">
+                              Historial de Recambios ({dot.historial.length}):
                             </span>
-                            <div className="space-y-1 pl-2 border-l-2 border-[#DCB87F]">
+                            <div className="space-y-1 pl-2 border-l-2 border-[var(--color-accent)]">
                               {dot.historial.map((h, i) => (
                                 <div key={i} className="flex items-center justify-between">
                                   <span>
                                     <strong>{h.fechaCambio}</strong>: {h.motivo} ({h.condicionNuevo})
                                   </span>
-                                  <span className="text-[10px] text-[#5C6058]">{h.usuarioRegistra}</span>
+                                  <span className="text-[10px] text-[var(--color-text-sec)]">{h.usuarioRegistra}</span>
                                 </div>
                               ))}
                             </div>
@@ -1656,7 +1915,7 @@ export const ResidentDetailModal: React.FC = () => {
                   })}
                 </div>
               ) : (
-                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+                <div className="p-8 bg-[var(--color-page-bg)] rounded-2xl text-center text-xs text-[var(--color-text-sec)] border border-[var(--color-border)]">
                   No tiene elementos de dotación asignados todavía. Utilice el botón "Entregar Artículo" para asignarle sábanas, cobijas o toallas.
                 </div>
               )}
@@ -1668,21 +1927,16 @@ export const ResidentDetailModal: React.FC = () => {
           {/* ========================================================================= */}
           {tabActiva === 'documentos' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between border-b border-[#DEDBD1] pb-3">
+              <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#EAE7DC] text-[#068591] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[var(--color-special-bg)] text-[var(--color-special-text)] flex items-center justify-center">
                     <Paperclip className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h4 className="font-serif font-bold text-sm text-[#075158]">
-                      Documentos & Archivos Adjuntos
-                    </h4>
-                    <p className="text-[11px] text-[#7A745F]">
-                      Expediente digital alojado en la nube institucional
-                    </p>
-                  </div>
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
+                    Documentos & Archivos Adjuntos
+                  </h4>
                 </div>
-                <span className="text-xs text-[#068591] font-mono font-bold bg-[#068591]/15 px-2.5 py-1 rounded-full">
+                <span className="text-xs text-[var(--color-special-text)] font-sans font-bold bg-[var(--color-special-bg)] px-2.5 py-1 rounded-lg">
                   {selectedResidente.archivosAdjuntos?.length || 0} archivo(s)
                 </span>
               </div>
@@ -1712,36 +1966,36 @@ export const ResidentDetailModal: React.FC = () => {
                     return (
                       <div
                         key={arch.id || idx}
-                        className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-3 shadow-2xs hover:border-[#068591]/50 transition-colors"
+                        className="p-3.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex items-center justify-between gap-3 shadow-2xs hover:border-[var(--color-primary)]/50 transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-white border border-[#DEDBD1] flex items-center justify-center shrink-0">
-                            <FileText className="w-4 h-4 text-[#068591]" />
+                          <div className="w-8 h-8 rounded-lg bg-white border border-[var(--color-border)] flex items-center justify-center shrink-0">
+                            <FileText className="w-4 h-4 text-[var(--color-primary)]" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-xs font-bold text-[#075158] truncate block max-w-[170px]" title={arch.nombreArchivo}>
+                              <span className="text-xs font-bold text-[var(--color-primary-dark)] truncate block max-w-[170px]" title={arch.nombreArchivo}>
                                 {arch.nombreArchivo}
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[#068591]/10 text-[#068591] border border-[#068591]/20">
+                              <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/20">
                                 {arch.claseArchivo}
                               </span>
                               {arch.tamanoBytes && (
-                                <span className="text-[10px] text-[#7A745F]">
+                                <span className="text-[10px] text-[var(--color-text-sec)]">
                                   {(arch.tamanoBytes / 1024).toFixed(1)} KB
                                 </span>
                               )}
                             </div>
                             {arch.descripcion && (
-                              <p className="text-[11px] text-[#5C6058] truncate mt-0.5">
+                              <p className="text-[11px] text-[var(--color-text-sec)] truncate mt-0.5">
                                 {arch.descripcion}
                               </p>
                             )}
                             {/* Ruta oficial del archivo en el sistema */}
-                            <div className="mt-1 flex items-center gap-1 text-[10px] font-mono text-[#068591] bg-[#EAE7DC]/70 px-2 py-0.5 rounded border border-[#DEDBD1] truncate max-w-[280px]" title={rutaOficial}>
-                              <span className="shrink-0">📁</span>
+                            <div className="mt-1 flex items-center gap-1 text-[10px] font-sans text-[var(--color-primary)] bg-[#EAE7DC]/70 px-2 py-0.5 rounded border border-[var(--color-border)] truncate max-w-[280px]" title={rutaOficial}>
+                              <span className="shrink-0"></span>
                               <span className="truncate">{rutaOficial}</span>
                             </div>
                           </div>
@@ -1752,7 +2006,7 @@ export const ResidentDetailModal: React.FC = () => {
                             href={openUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-1.5 bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-lg text-[#068591] transition-colors flex items-center gap-1 text-[11px] font-bold shadow-2xs"
+                            className="p-1.5 bg-white hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] rounded-lg text-[var(--color-primary)] transition-colors flex items-center gap-1 text-[11px] font-bold shadow-2xs"
                             title="Abrir en Google Drive"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -1764,7 +2018,7 @@ export const ResidentDetailModal: React.FC = () => {
                   })}
                 </div>
               ) : (
-                <div className="p-8 bg-[#F7F7F8] rounded-2xl text-center text-xs text-[#7A745F] border border-[#DEDBD1]">
+                <div className="p-8 bg-[var(--color-page-bg)] rounded-2xl text-center text-xs text-[var(--color-text-sec)] border border-[var(--color-border)]">
                   No se adjuntaron documentos durante la admisión del residente.
                 </div>
               )}
@@ -1785,43 +2039,6 @@ export const ResidentDetailModal: React.FC = () => {
               registrarMovimientoStock={registrarMovimientoStock}
             />
           )}
-        </div>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-[#DEDBD1] bg-[#F7F7F8] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setEditingResidente(selectedResidente);
-                setIsEditResidenteOpen(true);
-              }}
-              className="flex items-center gap-2 px-4 py-2.5 bg-[#FEF7EE] hover:bg-[#fcecd7] text-[#9A5B12] font-bold rounded-xl text-xs transition-colors cursor-pointer border border-[#DCB87F]"
-            >
-              <Edit3 className="w-4 h-4" />
-              <span>Editar Información</span>
-            </button>
-
-            {dotacionesSolicitadas.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setMostrarModalImprimir(true)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[#075158] hover:bg-[#068591] text-[#DCB87F] font-bold rounded-xl text-xs transition-colors cursor-pointer border border-[#DCB87F]/40 shadow-xs"
-                title="Generar PDF e imprimir solicitud de dotación pendiente, o enviar por WhatsApp/Correo"
-              >
-                <Printer className="w-4 h-4 text-[#DCB87F]" />
-                <span>Imprimir Solicitud Pendiente ({dotacionesSolicitadas.length})</span>
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsResidenteDetailOpen(false)}
-            className="px-5 py-2.5 bg-[#075158] hover:bg-[#068591] text-white font-bold rounded-xl text-sm transition-colors cursor-pointer"
-          >
-            Cerrar Ficha
-          </button>
         </div>
       </div>
 

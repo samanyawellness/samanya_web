@@ -15,48 +15,53 @@ export const ViewModeSelector: React.FC<ViewModeSelectorProps> = ({
   className = ''
 }) => {
   return (
-    <div className={`flex items-center p-1 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] ${className}`}>
-      <button
-        type="button"
-        title="Vista en Tarjetas"
-        onClick={() => onChange('grid')}
-        className={`p-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
-          viewMode === 'grid'
-            ? 'bg-white text-[#075158] shadow-xs'
-            : 'text-[#7A745F] hover:text-[#075158]'
-        }`}
-      >
-        <LayoutGrid className="w-4 h-4" />
-        <span className="hidden sm:inline">Tarjetas</span>
-      </button>
+    <div className={`flex items-center gap-2 ${className}`}>
+      <span className="text-xs font-semibold text-[var(--color-text-sec)] whitespace-nowrap">
+        Vista:
+      </span>
+      <div className="flex items-center p-1 bg-[var(--color-surface-hover)] rounded-xl border border-[var(--color-border)]">
+        <button
+          type="button"
+          title="Vista en Tarjetas"
+          aria-label="Vista en Tarjetas"
+          onClick={() => onChange('grid')}
+          className={`w-9 h-9 rounded-lg transition-all cursor-pointer flex items-center justify-center ${
+            viewMode === 'grid'
+              ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+              : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+          }`}
+        >
+          <LayoutGrid className="w-4 h-4" />
+        </button>
 
-      <button
-        type="button"
-        title="Vista en Lista"
-        onClick={() => onChange('list')}
-        className={`p-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
-          viewMode === 'list'
-            ? 'bg-white text-[#075158] shadow-xs'
-            : 'text-[#7A745F] hover:text-[#075158]'
-        }`}
-      >
-        <List className="w-4 h-4" />
-        <span className="hidden sm:inline">Lista</span>
-      </button>
+        <button
+          type="button"
+          title="Vista en Lista"
+          aria-label="Vista en Lista"
+          onClick={() => onChange('list')}
+          className={`w-9 h-9 rounded-lg transition-all cursor-pointer flex items-center justify-center ${
+            viewMode === 'list'
+              ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+              : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+          }`}
+        >
+          <List className="w-4 h-4" />
+        </button>
 
-      <button
-        type="button"
-        title="Vista en Tabla"
-        onClick={() => onChange('table')}
-        className={`p-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
-          viewMode === 'table'
-            ? 'bg-white text-[#075158] shadow-xs'
-            : 'text-[#7A745F] hover:text-[#075158]'
-        }`}
-      >
-        <Table className="w-4 h-4" />
-        <span className="hidden sm:inline">Tabla</span>
-      </button>
+        <button
+          type="button"
+          title="Vista en Tabla"
+          aria-label="Vista en Tabla"
+          onClick={() => onChange('table')}
+          className={`w-9 h-9 rounded-lg transition-all cursor-pointer flex items-center justify-center ${
+            viewMode === 'table'
+              ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+              : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
+          }`}
+        >
+          <Table className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 };

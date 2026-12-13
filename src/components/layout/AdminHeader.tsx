@@ -105,24 +105,24 @@ export const AdminHeader: React.FC = () => {
     matchedResidentes.length + matchedTrabajadores.length + matchedFamiliares.length;
 
   return (
-    <header className="h-16 bg-white border-b border-[#DEDBD1] px-6 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
+    <header className="h-16 bg-white border-b border-[var(--color-border)] px-6 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
       {/* 1. Sede Selector */}
       <div className="relative">
         <button
           type="button"
           onClick={() => setIsSedeDropdownOpen(!isSedeDropdownOpen)}
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#075158] font-semibold text-sm transition-all border border-[#DEDBD1] cursor-pointer"
+          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-primary-dark)] font-semibold text-sm transition-all border border-[var(--color-border)] cursor-pointer"
         >
-          <Building2 className="w-4 h-4 text-[#C68A3D]" />
+          <Building2 className="w-4 h-4 text-[var(--color-accent)]" />
           <span className="font-serif font-bold text-sm truncate max-w-[200px] md:max-w-xs">
             {activeSede.nombre}
           </span>
-          <ChevronDown className="w-4 h-4 text-[#5C6058]" />
+          <ChevronDown className="w-4 h-4 text-[var(--color-text-sec)]" />
         </button>
 
         {isSedeDropdownOpen && (
-          <div className="absolute left-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-[#DEDBD1] py-2 z-40 animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-3 py-2 text-[11px] font-mono uppercase text-[#7A745F] font-bold border-b border-[#DEDBD1]/60">
+          <div className="absolute left-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-[var(--color-border)] py-2 z-40 animate-in fade-in zoom-in-95 duration-150">
+            <div className="px-3 py-2 text-[11px] font-sans uppercase text-[var(--color-text-sec)] font-bold border-b border-[var(--color-border)]/60">
               Seleccionar Sede del Centro
             </div>
             {sedes.map((sede) => (
@@ -133,28 +133,28 @@ export const AdminHeader: React.FC = () => {
                   setActiveSedeId(sede.id);
                   setIsSedeDropdownOpen(false);
                 }}
-                className={`w-full text-left px-4 py-2.5 flex items-center justify-between hover:bg-[#F7F7F8] transition-colors cursor-pointer ${
-                  sede.id === activeSedeId ? 'bg-[#F7F7F8] font-bold text-[#075158]' : 'text-[#4B4636]'
+                className={`w-full text-left px-4 py-2.5 flex items-center justify-between hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer ${
+                  sede.id === activeSedeId ? 'bg-[var(--color-page-bg)] font-bold text-[var(--color-primary-dark)]' : 'text-[var(--color-text-main)]'
                 }`}
               >
                 <div>
                   <div className="text-sm font-semibold">{sede.nombre}</div>
-                  <div className="text-xs text-[#7A745F]">{sede.ciudad} • Cap: {sede.capacidadTotal}</div>
+                  <div className="text-xs text-[var(--color-text-sec)]">{sede.ciudad} • Cap: {sede.capacidadTotal}</div>
                 </div>
                 {sede.id === activeSedeId && (
-                  <CheckCircle2 className="w-4 h-4 text-[#1E7A4C]" />
+                  <CheckCircle2 className="w-4 h-4 text-[var(--color-success-text)]" />
                 )}
               </button>
             ))}
 
-            <div className="p-2 border-t border-[#DEDBD1]/60 mt-1">
+            <div className="p-2 border-t border-[var(--color-border)]/60 mt-1">
               <button
                 type="button"
                 onClick={() => {
                   setIsSedeDropdownOpen(false);
                   setIsEditSedeOpen(true);
                 }}
-                className="w-full px-3 py-2 text-xs font-bold text-[#9A5B12] hover:bg-[#FEF7EE] rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer border border-[#DCB87F]"
+                className="w-full px-3 py-2 text-xs font-bold text-[var(--color-pending-text)] hover:bg-[var(--color-pending-bg)] rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer border border-[var(--color-accent)]"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Editar Sede y Capacidad de Camas</span>
@@ -167,7 +167,7 @@ export const AdminHeader: React.FC = () => {
       {/* 2. Global Search Bar with Live Spotlight Dropdown */}
       <div className="flex-1 max-w-md mx-6 hidden md:block relative">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#7A745F] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--color-text-sec)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Buscar por nombre, documento o habitación..."
@@ -177,7 +177,7 @@ export const AdminHeader: React.FC = () => {
               setSearchQuery(e.target.value);
               setIsSearchFocused(true);
             }}
-            className="w-full pl-10 pr-10 py-2 rounded-xl bg-[#F7F7F8] border border-[#DEDBD1] text-sm text-[#292A24] placeholder:text-[#9A917A] focus:outline-none focus:border-[#C68A3D] focus:bg-white transition-all shadow-2xs"
+            className="w-full pl-10 pr-10 py-2 rounded-xl bg-[var(--color-page-bg)] border border-[var(--color-border)] text-sm text-[var(--color-text-main)] placeholder:text-[var(--color-text-sec)] focus:outline-none focus:border-[var(--color-accent)] focus:bg-white transition-all shadow-2xs"
           />
           {searchQuery && (
             <button
@@ -186,7 +186,7 @@ export const AdminHeader: React.FC = () => {
                 setSearchQuery('');
                 setIsSearchFocused(false);
               }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A745F] hover:text-[#075158] p-1 rounded-full hover:bg-[#EAE8DF] transition-colors cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] p-1 rounded-full hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
               title="Limpiar búsqueda"
             >
               <X className="w-3.5 h-3.5" />
@@ -201,25 +201,25 @@ export const AdminHeader: React.FC = () => {
               className="fixed inset-0 z-30"
               onClick={() => setIsSearchFocused(false)}
             />
-            <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-[#DEDBD1] py-2 z-40 max-h-[75vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
-              <div className="px-4 py-2 border-b border-[#DEDBD1]/60 flex items-center justify-between text-xs text-[#7A745F]">
-                <span className="font-mono font-bold uppercase">Resultados en {activeSede.nombre}</span>
-                <span className="font-semibold text-[#C68A3D]">{totalResultsCount} encontrados</span>
+            <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-[var(--color-border)] py-2 z-40 max-h-[75vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+              <div className="px-4 py-2 border-b border-[var(--color-border)]/60 flex items-center justify-between text-xs text-[var(--color-text-sec)]">
+                <span className="font-sans font-bold uppercase">Resultados en {activeSede.nombre}</span>
+                <span className="font-semibold text-[var(--color-accent)]">{totalResultsCount} encontrados</span>
               </div>
 
               {totalResultsCount === 0 ? (
-                <div className="p-5 text-center text-sm text-[#7A745F]">
-                  <p className="font-semibold text-[#075158]">Sin coincidencias</p>
-                  <p className="text-xs mt-1 text-[#5C6058]">
+                <div className="p-5 text-center text-sm text-[var(--color-text-sec)]">
+                  <p className="font-semibold text-[var(--color-primary-dark)]">Sin coincidencias</p>
+                  <p className="text-xs mt-1 text-[var(--color-text-sec)]">
                     No se encontró ningún residente, colaborador o familiar con "{searchQuery}"
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#DEDBD1]/40">
+                <div className="divide-y divide-[var(--color-border)]/40">
                   {/* Categoría: Residentes */}
                   {matchedResidentes.length > 0 && (
                     <div className="py-1.5">
-                      <div className="px-4 py-1 text-[11px] font-bold text-[#C68A3D] uppercase tracking-wider flex items-center gap-1.5">
+                      <div className="px-4 py-1 text-[11px] font-bold text-[var(--color-accent)] uppercase tracking-wider flex items-center gap-1.5">
                         <Users className="w-3 h-3" />
                         <span>Residentes ({matchedResidentes.length})</span>
                       </div>
@@ -231,7 +231,7 @@ export const AdminHeader: React.FC = () => {
                             setIsResidenteDetailOpen(true);
                             setIsSearchFocused(false);
                           }}
-                          className="px-4 py-2 hover:bg-[#F7F7F8] cursor-pointer flex items-center justify-between transition-colors"
+                          className="px-4 py-2 hover:bg-[var(--color-page-bg)] cursor-pointer flex items-center justify-between transition-colors"
                         >
                           <div className="flex items-center gap-2.5">
                             <ResidentAvatar
@@ -244,13 +244,13 @@ export const AdminHeader: React.FC = () => {
                               textClass="text-[11px]"
                             />
                             <div>
-                              <div className="text-sm font-bold text-[#075158]">{res.nombreCompleto}</div>
-                              <div className="text-xs text-[#7A745F]">
+                              <div className="text-sm font-bold text-[var(--color-primary-dark)]">{res.nombreCompleto}</div>
+                              <div className="text-xs text-[var(--color-text-sec)]">
                                 Hab. {res.habitacion} • Cama {res.cama} • CC {res.identificacion}
                               </div>
                             </div>
                           </div>
-                          <span className="text-[10px] font-bold text-[#1E7A4C] bg-[#DFF3E7] px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] font-bold text-[var(--color-success-text)] bg-[var(--color-success-bg)] px-2 py-0.5 rounded-md">
                             {res.estado}
                           </span>
                         </div>
@@ -261,7 +261,7 @@ export const AdminHeader: React.FC = () => {
                   {/* Categoría: Talento Humano */}
                   {matchedTrabajadores.length > 0 && (
                     <div className="py-1.5">
-                      <div className="px-4 py-1 text-[11px] font-bold text-[#068591] uppercase tracking-wider flex items-center gap-1.5">
+                      <div className="px-4 py-1 text-[11px] font-bold text-[var(--color-primary)] uppercase tracking-wider flex items-center gap-1.5">
                         <UserCheck className="w-3 h-3" />
                         <span>Talento Humano ({matchedTrabajadores.length})</span>
                       </div>
@@ -272,7 +272,7 @@ export const AdminHeader: React.FC = () => {
                             setActiveTab('trabajadores');
                             setIsSearchFocused(false);
                           }}
-                          className="px-4 py-2 hover:bg-[#F7F7F8] cursor-pointer flex items-center justify-between transition-colors"
+                          className="px-4 py-2 hover:bg-[var(--color-page-bg)] cursor-pointer flex items-center justify-between transition-colors"
                         >
                           <div className="flex items-center gap-2.5">
                             <img
@@ -282,16 +282,16 @@ export const AdminHeader: React.FC = () => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = DEFAULT_AVATAR;
                               }}
-                              className="w-8 h-8 rounded-full object-cover border border-[#DEDBD1]"
+                              className="w-8 h-8 rounded-full object-cover border border-[var(--color-border)]"
                             />
                             <div>
-                              <div className="text-sm font-bold text-[#075158]">{worker.nombreCompleto}</div>
-                              <div className="text-xs text-[#7A745F]">
-                                {worker.cargo} • <span className="text-[#068591]">{worker.area}</span>
+                              <div className="text-sm font-bold text-[var(--color-primary-dark)]">{worker.nombreCompleto}</div>
+                              <div className="text-xs text-[var(--color-text-sec)]">
+                                {worker.cargo} • <span className="text-[var(--color-primary)]">{worker.area}</span>
                               </div>
                             </div>
                           </div>
-                          <span className="text-[10px] font-bold text-[#075158] bg-[#D9F0F1] px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] font-bold text-[var(--color-primary-dark)] bg-[var(--color-special-bg)] px-2 py-0.5 rounded-md">
                             {worker.estado}
                           </span>
                         </div>
@@ -302,7 +302,7 @@ export const AdminHeader: React.FC = () => {
                   {/* Categoría: Familiares */}
                   {matchedFamiliares.length > 0 && (
                     <div className="py-1.5">
-                      <div className="px-4 py-1 text-[11px] font-bold text-[#7A4F9E] uppercase tracking-wider flex items-center gap-1.5">
+                      <div className="px-4 py-1 text-[11px] font-bold text-[var(--color-primary-dark)] uppercase tracking-wider flex items-center gap-1.5">
                         <HeartHandshake className="w-3 h-3" />
                         <span>Familiares & Acudientes ({matchedFamiliares.length})</span>
                       </div>
@@ -313,15 +313,15 @@ export const AdminHeader: React.FC = () => {
                             setActiveTab('familiares');
                             setIsSearchFocused(false);
                           }}
-                          className="px-4 py-2 hover:bg-[#F7F7F8] cursor-pointer flex items-center justify-between transition-colors"
+                          className="px-4 py-2 hover:bg-[var(--color-page-bg)] cursor-pointer flex items-center justify-between transition-colors"
                         >
                           <div>
-                            <div className="text-sm font-bold text-[#075158]">{fam.nombreCompleto}</div>
-                            <div className="text-xs text-[#7A745F]">
+                            <div className="text-sm font-bold text-[var(--color-primary-dark)]">{fam.nombreCompleto}</div>
+                            <div className="text-xs text-[var(--color-text-sec)]">
                               Tel: {fam.telefonoPrincipal} • {fam.residentesAsociados?.[0]?.parentesco || 'Acudiente'}
                             </div>
                           </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#7A745F]" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[var(--color-text-sec)]" />
                         </div>
                       ))}
                     </div>
@@ -344,13 +344,13 @@ export const AdminHeader: React.FC = () => {
             title="Conectado al sistema. Clic para sincronizar en vivo."
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer shadow-2xs ${
               isSyncingGlobal
-                ? 'bg-[#FEF7EE] text-[#9A5B12] border-[#DCB87F]'
+                ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-accent)]'
                 : isOracleLive
-                ? 'bg-[#DFF3E7] text-[#1E7A4C] border-[#1E7A4C]/30 hover:bg-[#cbebd6]'
-                : 'bg-[#F7F7F8] text-[#4B4636] border-[#DEDBD1] hover:bg-[#EAE8DF]'
+                ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-text)]/30 hover:bg-[var(--color-success-bg-hover)]'
+                : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] border-[var(--color-border)] hover:bg-[var(--color-surface-subtle)]'
             }`}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isSyncingGlobal ? 'animate-spin text-[#9A5B12]' : isOracleLive ? 'text-[#1E7A4C]' : 'text-[#7A745F]'}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncingGlobal ? 'animate-spin text-[var(--color-pending-text)]' : isOracleLive ? 'text-[var(--color-success-text)]' : 'text-[var(--color-text-sec)]'}`} />
             <span className="hidden sm:inline">
               {isSyncingGlobal ? 'Sincronizando...' : isOracleLive ? 'En línea' : 'Sincronizar'}
             </span>
@@ -360,7 +360,7 @@ export const AdminHeader: React.FC = () => {
             type="button"
             onClick={limpiarCacheYReconectarOracle}
             title="Depurar caché local y recargar datos desde el servidor"
-            className="p-1.5 rounded-xl text-[#7A745F] hover:text-[#A4453A] hover:bg-[#FBE8E6] border border-transparent hover:border-[#A4453A]/30 transition-all cursor-pointer"
+            className="p-1.5 rounded-xl text-[var(--color-text-sec)] hover:text-[var(--color-alert-text)] hover:bg-[var(--color-alert-bg)] border border-transparent hover:border-[var(--color-alert-text)]/30 transition-all cursor-pointer"
           >
             <Database className="w-3.5 h-3.5" />
           </button>
@@ -371,7 +371,7 @@ export const AdminHeader: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsQuickActionOpen(!isQuickActionOpen)}
-            className="flex items-center gap-2 px-3.5 py-2 bg-[#068591] hover:bg-[#075158] text-white rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Nuevo Registro</span>
@@ -379,73 +379,65 @@ export const AdminHeader: React.FC = () => {
           </button>
 
           {isQuickActionOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-[#DEDBD1] py-2 z-40 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-[var(--color-border)] py-2 z-40 animate-in fade-in zoom-in-95 duration-150">
               <button
                 type="button"
                 onClick={() => {
                   setIsQuickActionOpen(false);
+                  setActiveTab('residentes');
                   setIsRegisterResidentOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F7F8] flex items-center gap-2.5 text-[#075158] font-medium cursor-pointer"
+                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[var(--color-page-bg)] flex items-center gap-2.5 text-[var(--color-primary-dark)] font-medium cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#068591]/10 text-[#068591] flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-primary)] flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
                 </div>
-                <div>
-                  <div className="font-semibold">Registrar Residente</div>
-                  <div className="text-[11px] text-[#7A745F]">Nueva admisión y ficha</div>
-                </div>
+                <div className="font-semibold">Registrar Residente</div>
               </button>
 
               <button
                 type="button"
                 onClick={() => {
                   setIsQuickActionOpen(false);
+                  setActiveTab('familiares');
                   setIsRegisterFamilyOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F7F8] flex items-center gap-2.5 text-[#075158] font-medium cursor-pointer"
+                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[var(--color-page-bg)] flex items-center gap-2.5 text-[var(--color-primary-dark)] font-medium cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#C68A3D]/10 text-[#C68A3D] flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-primary)] flex items-center justify-center">
                   <HeartHandshake className="w-4 h-4" />
                 </div>
-                <div>
-                  <div className="font-semibold">Registrar Familiar</div>
-                  <div className="text-[11px] text-[#7A745F]">Contacto y acudiente</div>
-                </div>
+                <div className="font-semibold">Registrar Acudiente</div>
               </button>
 
               <button
                 type="button"
                 onClick={() => {
                   setIsQuickActionOpen(false);
+                  setActiveTab('trabajadores');
                   setIsRegisterWorkerOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F7F8] flex items-center gap-2.5 text-[#075158] font-medium cursor-pointer"
+                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[var(--color-page-bg)] flex items-center gap-2.5 text-[var(--color-primary-dark)] font-medium cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#7A4F9E]/10 text-[#7A4F9E] flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-primary)] flex items-center justify-center">
                   <UserCheck className="w-4 h-4" />
                 </div>
-                <div>
-                  <div className="font-semibold">Registrar Trabajador</div>
-                  <div className="text-[11px] text-[#7A745F]">Colaborador / Personal</div>
-                </div>
+                <div className="font-semibold">Registrar Colaborador</div>
               </button>
 
               <button
                 type="button"
                 onClick={() => {
                   setIsQuickActionOpen(false);
+                  setActiveTab('turnos');
                   setIsProgramarTurnosOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F7F7F8] flex items-center gap-2.5 text-[#075158] font-medium cursor-pointer"
+                className="w-full text-left px-4 py-2.5 text-sm hover:bg-[var(--color-page-bg)] flex items-center gap-2.5 text-[var(--color-primary-dark)] font-medium cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#068591]/10 text-[#068591] flex items-center justify-center">
-                  <CalendarPlus className="w-4 h-4 text-[#C68A3D]" />
+                <div className="w-7 h-7 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-primary)] flex items-center justify-center">
+                  <CalendarPlus className="w-4 h-4" />
                 </div>
-                <div>
-                  <div className="font-semibold">Programar Turnos</div>
-                  <div className="text-[11px] text-[#7A745F]">Cuadrantes por rango de fechas</div>
-                </div>
+                <div className="font-semibold">Programar Turnos</div>
               </button>
             </div>
           )}
@@ -456,39 +448,39 @@ export const AdminHeader: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsNotificationOpen(!isNotificationOpen)}
-            className="w-10 h-10 rounded-xl bg-[#F7F7F8] hover:bg-[#EAE8DF] border border-[#DEDBD1] flex items-center justify-center text-[#4B4636] relative transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-text-main)] relative transition-colors cursor-pointer"
             title="Notificaciones Operativas"
           >
             <Bell className="w-4 h-4" />
             {metrics.alertasCriticas > 0 && (
-              <span className="w-2.5 h-2.5 rounded-full bg-[#A4453A] absolute top-2 right-2 ring-2 ring-white" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-alert-text)] absolute top-2 right-2 ring-2 ring-white" />
             )}
           </button>
 
           {isNotificationOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-[#DEDBD1] p-3 z-40 animate-in fade-in zoom-in-95 duration-150">
-              <div className="text-xs font-mono font-bold text-[#7A745F] uppercase mb-2">
+            <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-[var(--color-border)] p-3 z-40 animate-in fade-in zoom-in-95 duration-150">
+              <div className="text-xs font-sans font-bold text-[var(--color-text-sec)] uppercase mb-2">
                 Avisos del Centro
               </div>
               <div className="space-y-2">
                 {metrics.incidentesActivos > 0 && (
-                  <div className="p-2.5 bg-[#FBEAEA] border border-[#E5B8B8] rounded-xl text-xs text-[#292A24]">
-                    <div className="font-bold text-[#8C2E2E]">
+                  <div className="p-2.5 bg-[var(--color-alert-bg)] border border-[#E5B8B8] rounded-xl text-xs text-[var(--color-text-main)]">
+                    <div className="font-bold text-[var(--color-alert-text)]">
                       {metrics.incidentesActivos} {metrics.incidentesActivos === 1 ? 'Incidente clínico activo' : 'Incidentes clínicos activos'}
                     </div>
-                    <p className="mt-0.5 text-[#5C6058]">Requiere seguimiento asistencial.</p>
+                    <p className="mt-0.5 text-[var(--color-text-sec)]">Requiere seguimiento asistencial.</p>
                   </div>
                 )}
                 {metrics.permisosPendientes > 0 && (
-                  <div className="p-2.5 bg-[#FEF7EE] border border-[#DCB87F] rounded-xl text-xs text-[#292A24]">
-                    <div className="font-bold text-[#9A5B12]">
+                  <div className="p-2.5 bg-[var(--color-pending-bg)] border border-[var(--color-accent)] rounded-xl text-xs text-[var(--color-text-main)]">
+                    <div className="font-bold text-[var(--color-pending-text)]">
                       {metrics.permisosPendientes} {metrics.permisosPendientes === 1 ? 'Solicitud de permiso' : 'Solicitudes de permiso'}
                     </div>
-                    <p className="mt-0.5 text-[#5C6058]">Pendientes de aprobación por coordinación.</p>
+                    <p className="mt-0.5 text-[var(--color-text-sec)]">Pendientes de aprobación por coordinación.</p>
                   </div>
                 )}
                 {metrics.incidentesActivos === 0 && metrics.permisosPendientes === 0 && (
-                  <div className="p-3 bg-[#F7F7F8] border border-[#DEDBD1] rounded-xl text-xs text-[#5C6058] text-center">
+                  <div className="p-3 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-sec)] text-center">
                     Sin avisos ni alertas pendientes en este centro.
                   </div>
                 )}
@@ -498,11 +490,11 @@ export const AdminHeader: React.FC = () => {
         </div>
 
         {/* Admin Profile & Logout */}
-        <div className="flex items-center gap-2.5 pl-3 border-l border-[#DEDBD1]">
+        <div className="flex items-center gap-2.5 pl-3 border-l border-[var(--color-border)]">
           <button
             type="button"
             onClick={() => setIsUserProfileOpen(true)}
-            className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-[#F7F7F8] transition-colors text-left cursor-pointer group"
+            className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-[var(--color-page-bg)] transition-colors text-left cursor-pointer group"
             title="Editar mi perfil y contraseña"
           >
             <div className="relative shrink-0">
@@ -511,37 +503,25 @@ export const AdminHeader: React.FC = () => {
                   src={resolverAvatarUrl(currentUser.avatarUrl)}
                   alt=""
                   onError={() => setAvatarError(true)}
-                  className="w-9 h-9 rounded-full object-cover border border-[#C68A3D]/40 shadow-2xs group-hover:border-[#075158] transition-colors"
+                  className="w-9 h-9 rounded-full object-cover border border-[var(--color-accent)]/40 shadow-2xs group-hover:border-[var(--color-primary-dark)] transition-colors"
                 />
               ) : (
                 <div
-                  className="w-9 h-9 rounded-full bg-[#075158] border border-[#DCB87F]/60 text-[#DCB87F] flex items-center justify-center font-serif font-bold text-xs shadow-2xs tracking-wider select-none"
+                  className="w-9 h-9 rounded-full bg-[var(--color-primary-dark)] border border-[var(--color-border)] text-white flex items-center justify-center font-serif font-bold text-xs tracking-wider select-none"
                   title={currentUser?.nombreCompleto}
                 >
                   {obtenerIniciales(undefined, undefined, currentUser?.nombreCompleto || 'Admin Principal')}
                 </div>
               )}
-              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-[#075158] text-white rounded-full flex items-center justify-center border border-white">
-                <UserCog className="w-2 h-2 text-[#DCB87F]" />
-              </div>
             </div>
             <div className="hidden lg:block text-left leading-tight">
-              <div className="text-xs font-bold text-[#075158] max-w-[150px] truncate group-hover:text-[#C68A3D] transition-colors">
-                {currentUser?.nombreCompleto || 'Administrador Principal'}
+              <div className="text-xs font-bold text-[var(--color-primary-dark)] max-w-[150px] truncate group-hover:text-[var(--color-primary)] transition-colors">
+                {currentUser?.nombreCompleto || 'Administrador'}
               </div>
-              <div className="text-[11px] text-[#7A745F]">
-                {currentUser?.nombreRol || 'Administrador del Centro'}
+              <div className="text-xs text-[var(--color-text-sec)]">
+                {currentUser?.nombreRol || 'Administrador'}
               </div>
             </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsUserProfileOpen(true)}
-            className="w-8 h-8 rounded-xl bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#4B4636] hover:text-[#075158] border border-[#DEDBD1] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
-            title="Editar perfil y cambiar contraseña"
-          >
-            <UserCog className="w-3.5 h-3.5 text-[#7A745F]" />
           </button>
 
           <button
@@ -549,19 +529,21 @@ export const AdminHeader: React.FC = () => {
             onClick={async () => {
               const confirmed = await showConfirm({
                 title: 'Cerrar Sesión',
-                message: '¿Está seguro de cerrar su sesión de administrador?',
+                message: '¿Está seguro de cerrar su sesión?',
                 type: 'warning',
-                confirmText: 'Sí, Salir',
-                cancelText: 'Permanecer'
+                confirmText: 'Salir',
+                cancelText: 'Cancelar'
               });
               if (confirmed) {
                 logout();
               }
             }}
-            className="w-8 h-8 rounded-xl bg-[#F7F7F8] hover:bg-[#FBE8E6] text-[#7A745F] hover:text-[#A4453A] border border-[#DEDBD1] hover:border-[#E9A8A0] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-alert-bg)] text-[var(--color-text-sec)] hover:text-[var(--color-alert-text)] border border-[var(--color-border)] hover:border-[var(--color-alert-text)] flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
             title="Cerrar Sesión"
+            aria-label="Cerrar Sesión"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-4 h-4" />
+            <span className="hidden xl:inline">Salir</span>
           </button>
         </div>
       </div>

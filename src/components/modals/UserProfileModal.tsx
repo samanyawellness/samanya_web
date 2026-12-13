@@ -165,33 +165,23 @@ export const UserProfileModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-[#DEDBD1] overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60  animate-in fade-in duration-200">
+      <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-[var(--color-border)] overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200">
         {/* Header Premium Samanya */}
-        <div className="px-6 py-5 bg-[#075158] text-white flex items-center justify-between border-b border-[#DCB87F]/30 relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-64 h-64 bg-radial from-[#DCB87F]/15 via-transparent to-transparent pointer-events-none" />
-
-          <div className="flex items-center gap-3.5 relative z-10">
-            <div className="w-11 h-11 rounded-xl bg-white/10 border border-[#DCB87F]/40 flex items-center justify-center text-[#DCB87F] shadow-inner">
-              <Shield className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-serif font-bold text-white tracking-wide flex items-center gap-2">
-                Mi Perfil y Seguridad
-                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#DCB87F]/20 text-[#DCB87F] border border-[#DCB87F]/30">
-                  {currentUser.rol}
-                </span>
-              </h2>
-              <p className="text-xs text-white/70">
-                Administración de datos personales y credenciales de acceso
-              </p>
-            </div>
+        <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-serif font-bold text-[var(--color-text-main)]">
+              Mi Perfil y Seguridad
+            </h2>
+            <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)]">
+              {currentUser.rol}
+            </span>
           </div>
 
           <button
             type="button"
             onClick={() => setIsUserProfileOpen(false)}
-            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer relative z-10"
+            className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title="Cerrar ventana"
           >
             <X className="w-5 h-5" />
@@ -199,14 +189,14 @@ export const UserProfileModal: React.FC = () => {
         </div>
 
         {/* Pestañas de Navegación */}
-        <div className="flex border-b border-[#DEDBD1] bg-[#F7F7F8] px-6 pt-3 gap-2">
+        <div className="flex border-b border-[var(--color-border)] bg-[var(--color-page-bg)] px-6 pt-3 gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('perfil')}
             className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all cursor-pointer border-t border-x ${
               activeTab === 'perfil'
-                ? 'bg-white text-[#075158] border-[#DEDBD1] shadow-xs -mb-[1px]'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158]'
+                ? 'bg-white text-[var(--color-primary-dark)] border-[var(--color-border)] shadow-xs -mb-[1px]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)]'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -217,8 +207,8 @@ export const UserProfileModal: React.FC = () => {
             onClick={() => setActiveTab('clave')}
             className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all cursor-pointer border-t border-x ${
               activeTab === 'clave'
-                ? 'bg-white text-[#075158] border-[#DEDBD1] shadow-xs -mb-[1px]'
-                : 'border-transparent text-[#7A745F] hover:text-[#075158]'
+                ? 'bg-white text-[var(--color-primary-dark)] border-[var(--color-border)] shadow-xs -mb-[1px]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)]'
             }`}
           >
             <KeyRound className="w-3.5 h-3.5" />
@@ -231,7 +221,7 @@ export const UserProfileModal: React.FC = () => {
           {activeTab === 'perfil' ? (
             <form onSubmit={handleGuardarPerfil} className="space-y-5">
               {/* Sección Avatar con iniciales o foto cargada y botón de selección de archivo */}
-              <div className="p-4 rounded-xl bg-[#F7F7F8] border border-[#DEDBD1]">
+              <div className="p-4 rounded-xl bg-[var(--color-page-bg)] border border-[var(--color-border)]">
                 <div className="flex items-center gap-4">
                   {/* Avatar Circular o Iniciales */}
                   <div className="relative shrink-0">
@@ -240,11 +230,11 @@ export const UserProfileModal: React.FC = () => {
                         src={resolverAvatarUrl(avatarUrl)}
                         alt=""
                         onError={() => setImgError(true)}
-                        className="w-18 h-18 rounded-full object-cover border-2 border-[#DCB87F] shadow-sm bg-white"
+                        className="w-18 h-18 rounded-full object-cover border-2 border-[var(--color-accent)] shadow-sm bg-white"
                       />
                     ) : (
                       <div
-                        className="w-18 h-18 rounded-full bg-[#075158] border-2 border-[#DCB87F] text-[#DCB87F] flex items-center justify-center font-serif font-bold text-2xl shadow-sm tracking-wider select-none"
+                        className="w-18 h-18 rounded-full bg-[var(--color-primary-dark)] border-2 border-[var(--color-accent)] text-white flex items-center justify-center font-serif font-bold text-2xl shadow-sm tracking-wider select-none"
                         title={`Iniciales: ${iniciales}`}
                       >
                         {iniciales}
@@ -254,10 +244,10 @@ export const UserProfileModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#075158] border-2 border-white text-white flex items-center justify-center hover:bg-[#0E1F1A] hover:border-[#DCB87F] cursor-pointer shadow-sm transition-all"
+                      className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[var(--color-primary-dark)] border-2 border-white text-white flex items-center justify-center hover:bg-[var(--color-primary-dark)] hover:border-[var(--color-accent)] cursor-pointer shadow-sm transition-all"
                       title="Seleccionar foto de perfil desde el equipo"
                     >
-                      <Camera className="w-3.5 h-3.5 text-[#DCB87F]" />
+                      <Camera className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                     </button>
                   </div>
 
@@ -265,14 +255,14 @@ export const UserProfileModal: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="text-[11px] font-mono font-bold text-[#7A745F] uppercase">
+                        <div className="text-[11px] font-sans font-bold text-[var(--color-text-sec)] uppercase">
                           USUARIO DEL SISTEMA
                         </div>
-                        <div className="text-base font-bold text-[#075158] truncate">
+                        <div className="text-base font-bold text-[var(--color-primary-dark)] truncate">
                           @{currentUser.username}
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#DCB87F]/20 text-[#8B642A] border border-[#DCB87F]/40 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--color-accent)]/20 text-[#8B642A] border border-[var(--color-accent)]/40 shrink-0">
                         <Sparkles className="w-3 h-3" />
                         {currentUser.nombreRol || 'Administrador del Centro'}
                       </span>
@@ -289,9 +279,9 @@ export const UserProfileModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] text-[#075158] font-bold text-xs shadow-2xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-primary-dark)] font-bold text-xs shadow-2xs transition-colors cursor-pointer"
                       >
-                        <Upload className="w-3.5 h-3.5 text-[#C68A3D]" />
+                        <Upload className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                         <span>{avatarUrl ? 'Cambiar Foto' : 'Escoger Archivo'}</span>
                       </button>
 
@@ -299,7 +289,7 @@ export const UserProfileModal: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleQuitarFoto}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#A4453A] hover:bg-[#FBE8E6] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[var(--color-alert-text)] hover:bg-[var(--color-alert-bg)] transition-colors cursor-pointer"
                           title="Eliminar foto y usar iniciales"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -311,19 +301,19 @@ export const UserProfileModal: React.FC = () => {
                 </div>
 
                 {!avatarUrl && (
-                  <p className="mt-2.5 text-[11px] text-[#7A745F] italic border-t border-[#DEDBD1]/60 pt-2">
-                    💡 Sin foto cargada: se mostrarán automáticamente las iniciales <strong>({iniciales})</strong> correspondientes a su nombre y apellido.
+                  <p className="mt-2.5 text-[11px] text-[var(--color-text-sec)] italic border-t border-[var(--color-border)]/60 pt-2">
+                    Sin foto cargada: se mostrarán automáticamente las iniciales <strong>({iniciales})</strong> correspondientes a su nombre y apellido.
                   </p>
                 )}
               </div>
 
               {/* Nombre Completo */}
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1.5">
-                  Nombre Completo <span className="text-[#A4453A]">*</span>
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5">
+                  Nombre Completo <span className="text-[var(--color-alert-text)]">*</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A745F]">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--color-text-sec)]">
                     <User className="w-4 h-4" />
                   </div>
                   <input
@@ -332,7 +322,7 @@ export const UserProfileModal: React.FC = () => {
                     value={nombreCompleto}
                     onChange={(e) => setNombreCompleto(e.target.value)}
                     placeholder="Ej. Martha Cecilia Rodríguez"
-                    className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[#DEDBD1] focus:outline-none focus:border-[#075158] focus:ring-1 focus:ring-[#075158] font-medium text-[#075158]"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] font-medium text-[var(--color-primary-dark)]"
                   />
                 </div>
               </div>
@@ -340,11 +330,11 @@ export const UserProfileModal: React.FC = () => {
               {/* Correo Electrónico y Teléfono */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#4B4636] mb-1.5">
-                    Correo Electrónico <span className="text-[#A4453A]">*</span>
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5">
+                    Correo Electrónico <span className="text-[var(--color-alert-text)]">*</span>
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A745F]">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--color-text-sec)]">
                       <Mail className="w-4 h-4" />
                     </div>
                     <input
@@ -353,17 +343,17 @@ export const UserProfileModal: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="admin@samanya.com.co"
-                      className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[#DEDBD1] focus:outline-none focus:border-[#075158] focus:ring-1 focus:ring-[#075158] text-[#075158]"
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#4B4636] mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5">
                     Teléfono Móvil
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A745F]">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--color-text-sec)]">
                       <Phone className="w-4 h-4" />
                     </div>
                     <input
@@ -371,25 +361,25 @@ export const UserProfileModal: React.FC = () => {
                       value={telefono}
                       onChange={(e) => setTelefono(e.target.value)}
                       placeholder="+57 310 123 4567"
-                      className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[#DEDBD1] focus:outline-none focus:border-[#075158] focus:ring-1 focus:ring-[#075158] text-[#075158]"
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Botón Guardar Perfil */}
-              <div className="pt-2 flex justify-end gap-3 border-t border-[#DEDBD1]">
+              <div className="pt-2 flex justify-end gap-3 border-t border-[var(--color-border)]">
                 <button
                   type="button"
                   onClick={() => setIsUserProfileOpen(false)}
-                  className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#4B4636] border border-[#DEDBD1] transition-colors cursor-pointer"
+                  className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] border border-[var(--color-border)] transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingProfile}
-                  className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl bg-[#075158] hover:bg-[#0E1F1A] text-white transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white transition-all shadow-md cursor-pointer disabled:opacity-50"
                 >
                   {isSavingProfile ? (
                     <>
@@ -398,7 +388,6 @@ export const UserProfileModal: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <Save className="w-3.5 h-3.5" />
                       Guardar Cambios
                     </>
                   )}
@@ -408,7 +397,7 @@ export const UserProfileModal: React.FC = () => {
           ) : (
             <form onSubmit={handleCambiarClave} className="space-y-4">
               {passwordError && (
-                <div className="p-3 bg-[#FBE8E6] border border-[#E9A8A0] rounded-xl flex items-center gap-2.5 text-xs text-[#A4453A]">
+                <div className="p-3 bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)] rounded-xl flex items-center gap-2.5 text-xs text-[var(--color-alert-text)]">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{passwordError}</span>
                 </div>
@@ -416,11 +405,11 @@ export const UserProfileModal: React.FC = () => {
 
               {/* Contraseña Actual */}
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1.5">
-                  Contraseña Actual <span className="text-[#A4453A]">*</span>
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5">
+                  Contraseña Actual <span className="text-[var(--color-alert-text)]">*</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A745F]">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--color-text-sec)]">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -429,12 +418,12 @@ export const UserProfileModal: React.FC = () => {
                     value={claveActual}
                     onChange={(e) => setClaveActual(e.target.value)}
                     placeholder="Ingrese su contraseña actual"
-                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[#DEDBD1] focus:outline-none focus:border-[#075158] focus:ring-1 focus:ring-[#075158] text-[#075158]"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowClaveActual(!showClaveActual)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#7A745F] hover:text-[#075158] cursor-pointer"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] cursor-pointer"
                   >
                     {showClaveActual ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -443,11 +432,11 @@ export const UserProfileModal: React.FC = () => {
 
               {/* Nueva Contraseña */}
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1.5">
-                  Nueva Contraseña <span className="text-[#A4453A]">*</span>
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5">
+                  Nueva Contraseña <span className="text-[var(--color-alert-text)]">*</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A745F]">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--color-text-sec)]">
                     <KeyRound className="w-4 h-4" />
                   </div>
                   <input
@@ -456,12 +445,12 @@ export const UserProfileModal: React.FC = () => {
                     value={claveNueva}
                     onChange={(e) => setClaveNueva(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[#DEDBD1] focus:outline-none focus:border-[#075158] focus:ring-1 focus:ring-[#075158] text-[#075158]"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowClaveNueva(!showClaveNueva)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#7A745F] hover:text-[#075158] cursor-pointer"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] cursor-pointer"
                   >
                     {showClaveNueva ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -470,11 +459,11 @@ export const UserProfileModal: React.FC = () => {
 
               {/* Confirmar Nueva Contraseña */}
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1.5">
-                  Confirmar Nueva Contraseña <span className="text-[#A4453A]">*</span>
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5">
+                  Confirmar Nueva Contraseña <span className="text-[var(--color-alert-text)]">*</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A745F]">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--color-text-sec)]">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -483,12 +472,12 @@ export const UserProfileModal: React.FC = () => {
                     value={claveConfirmacion}
                     onChange={(e) => setClaveConfirmacion(e.target.value)}
                     placeholder="Repita la nueva contraseña"
-                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[#DEDBD1] focus:outline-none focus:border-[#075158] focus:ring-1 focus:ring-[#075158] text-[#075158]"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowClaveConfirm(!showClaveConfirm)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#7A745F] hover:text-[#075158] cursor-pointer"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] cursor-pointer"
                   >
                     {showClaveConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -496,45 +485,45 @@ export const UserProfileModal: React.FC = () => {
               </div>
 
               {/* Requisitos y Ayuda Visual */}
-              <div className="p-3.5 bg-[#F7F7F8] rounded-xl border border-[#DEDBD1] space-y-2">
-                <div className="text-[11px] font-bold text-[#4B4636]">
+              <div className="p-3.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] space-y-2">
+                <div className="text-[11px] font-bold text-[var(--color-text-main)]">
                   Requisitos de Seguridad:
                 </div>
                 <div className="flex items-center gap-2 text-xs">
                   <CheckCircle2
                     className={`w-3.5 h-3.5 ${
-                      tieneLongitudMinima ? 'text-[#1E7A4C]' : 'text-[#7A745F]'
+                      tieneLongitudMinima ? 'text-[var(--color-success-text)]' : 'text-[var(--color-text-sec)]'
                     }`}
                   />
-                  <span className={tieneLongitudMinima ? 'text-[#075158] font-medium' : 'text-[#7A745F]'}>
+                  <span className={tieneLongitudMinima ? 'text-[var(--color-primary-dark)] font-medium' : 'text-[var(--color-text-sec)]'}>
                     Longitud mínima de 6 caracteres
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-xs">
                   <CheckCircle2
                     className={`w-3.5 h-3.5 ${
-                      clavesCoinciden ? 'text-[#1E7A4C]' : 'text-[#7A745F]'
+                      clavesCoinciden ? 'text-[var(--color-success-text)]' : 'text-[var(--color-text-sec)]'
                     }`}
                   />
-                  <span className={clavesCoinciden ? 'text-[#075158] font-medium' : 'text-[#7A745F]'}>
+                  <span className={clavesCoinciden ? 'text-[var(--color-primary-dark)] font-medium' : 'text-[var(--color-text-sec)]'}>
                     Las contraseñas ingresadas coinciden exactamente
                   </span>
                 </div>
               </div>
 
               {/* Botón Cambiar Contraseña */}
-              <div className="pt-2 flex justify-end gap-3 border-t border-[#DEDBD1]">
+              <div className="pt-2 flex justify-end gap-3 border-t border-[var(--color-border)]">
                 <button
                   type="button"
                   onClick={() => setIsUserProfileOpen(false)}
-                  className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#F7F7F8] hover:bg-[#EAE8DF] text-[#4B4636] border border-[#DEDBD1] transition-colors cursor-pointer"
+                  className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] border border-[var(--color-border)] transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={!puedeCambiarClave}
-                  className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl bg-[#075158] hover:bg-[#0E1F1A] text-white transition-all shadow-md cursor-pointer disabled:opacity-40"
+                  className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white transition-all shadow-md cursor-pointer disabled:opacity-40"
                 >
                   {isSavingPassword ? (
                     <>

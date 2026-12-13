@@ -17,8 +17,8 @@
   }
 }
 
-.font-mono-code {
-  font-family: var(--font-mono);
+.font-sans {
+  font-family: var(--font-sans);
 }
 
 /* Custom Scrollbar */

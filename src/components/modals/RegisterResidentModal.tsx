@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import {
   X,
+  ChevronLeft,
   UserPlus,
   HeartHandshake,
   Stethoscope,
@@ -548,39 +549,32 @@ export const RegisterResidentModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-3xl lg:max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header Modal */}
-        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#068591] flex items-center justify-center text-[#DCB87F] border border-[#DCB87F]/30">
-              <UserPlus className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-serif text-lg font-bold text-white">
-                Admisión y Registro de Residente
-              </h3>
-              <p className="text-xs text-[#DCB87F]">
-                {activeSede.nombre} • Creación de ficha clínica e institucional
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsRegisterResidentOpen(false)}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <div className="fixed inset-0 z-40 bg-[var(--color-page-bg)] overflow-y-auto flex flex-col animate-in fade-in duration-150">
+      {/* Encabezado Sección 7 (pantalla completa) */}
+      <header className="sticky top-0 z-20 bg-white/95 border-b border-[var(--color-border)] px-4 sm:px-6 py-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setIsRegisterResidentOpen(false)}
+          aria-label="Volver"
+          className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-primary)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        <h1 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+          Admitir Residente
+        </h1>
+      </header>
 
-        {/* Stepper Indicator */}
-        <div className="flex border-b border-[#DEDBD1] bg-[#F7F7F8] px-6 py-2.5 text-xs font-semibold text-[#5C6058] overflow-x-auto gap-2">
+      <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+        {/* Separador de Secciones */}
+        <div className="flex items-center border-b border-[var(--color-border)] overflow-x-auto scrollbar-none gap-1">
           <button
             type="button"
             onClick={() => handleGoToStep(1)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg cursor-pointer shrink-0 ${
-              step === 1 ? 'bg-[#068591] text-white font-bold' : 'hover:text-[#075158]'
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              step === 1
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
             <span>1. Datos Personales</span>
@@ -588,22 +582,26 @@ export const RegisterResidentModal: React.FC = () => {
           <button
             type="button"
             onClick={() => handleGoToStep(2)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg cursor-pointer shrink-0 ${
-              step === 2 ? 'bg-[#068591] text-white font-bold' : 'hover:text-[#075158]'
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              step === 2
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <span>2. Cuidado & Dieta</span>
+            <span>2. Cuidado y Dieta</span>
           </button>
           <button
             type="button"
             onClick={() => handleGoToStep(3)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg cursor-pointer shrink-0 ${
-              step === 3 ? 'bg-[#068591] text-white font-bold' : 'hover:text-[#075158]'
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              step === 3
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <span>3. Medicamentos (Opcional)</span>
+            <span>3. Medicamentos</span>
             {medicamentos.length > 0 && (
-              <span className="text-[10px] bg-[#DCB87F] text-[#075158] px-1.5 py-0.2 rounded-full font-bold">
+              <span className="text-[11px] bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] px-2 py-0.5 rounded-lg font-bold">
                 {medicamentos.length}
               </span>
             )}
@@ -611,34 +609,40 @@ export const RegisterResidentModal: React.FC = () => {
           <button
             type="button"
             onClick={() => handleGoToStep(4)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg cursor-pointer shrink-0 ${
-              step === 4 ? 'bg-[#068591] text-white font-bold' : 'hover:text-[#075158]'
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              step === 4
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <span>4. Acudiente Responsable</span>
+            <span>4. Acudiente</span>
           </button>
           <button
             type="button"
             onClick={() => handleGoToStep(5)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg cursor-pointer shrink-0 ${
-              step === 5 ? 'bg-[#068591] text-white font-bold' : 'hover:text-[#075158]'
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              step === 5
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <span>5. Dotación & Entregas</span>
-            <span className="text-[10px] bg-[#DCB87F] text-[#075158] px-1.5 py-0.2 rounded-full font-bold">
+            <span>5. Dotación</span>
+            <span className="text-[11px] bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] px-2 py-0.5 rounded-lg font-bold">
               {itemsDotacion.filter((i) => i.incluido).length}
             </span>
           </button>
           <button
             type="button"
             onClick={() => handleGoToStep(6)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg cursor-pointer shrink-0 ${
-              step === 6 ? 'bg-[#068591] text-white font-bold' : 'hover:text-[#075158]'
+            className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              step === 6
+                ? 'border-[var(--color-text-main)] text-[var(--color-text-main)]'
+                : 'border-transparent text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <span>6. Archivos & Documentos</span>
+            <span>6. Documentos</span>
             {archivos.length > 0 && (
-              <span className="text-[10px] bg-[#DCB87F] text-[#075158] px-1.5 py-0.2 rounded-full font-bold">
+              <span className="text-[11px] bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] px-2 py-0.5 rounded-lg font-bold">
                 {archivos.length}
               </span>
             )}
@@ -647,15 +651,15 @@ export const RegisterResidentModal: React.FC = () => {
 
         {/* Banner de alerta de validación contextual */}
         {errorMensaje && (
-          <div className="mx-6 mt-3 p-3 bg-[#FBE8E6] border border-[#A4453A]/30 rounded-2xl flex items-center justify-between text-[#6B241C] text-xs font-semibold animate-in fade-in slide-in-from-top-1 duration-150">
+          <div className="mx-6 mt-3 p-3 bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)]/30 rounded-2xl flex items-center justify-between text-[var(--color-alert-strong)] text-xs font-semibold animate-in fade-in slide-in-from-top-1 duration-150">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-[#A4453A] shrink-0" />
+              <AlertCircle className="w-4 h-4 text-[var(--color-alert-text)] shrink-0" />
               <span>{errorMensaje}</span>
             </div>
             <button
               type="button"
               onClick={() => setErrorMensaje(null)}
-              className="text-[#A4453A] hover:text-[#6B241C] p-1 cursor-pointer"
+              className="text-[var(--color-alert-text)] hover:text-[var(--color-alert-strong)] p-1 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -673,33 +677,33 @@ export const RegisterResidentModal: React.FC = () => {
               e.preventDefault();
             }
           }}
-          className="p-6 overflow-y-auto flex-1 space-y-4"
+          className="bg-[var(--color-card-bg)] rounded-2xl p-6 space-y-5"
         >
           {/* STEP 1: DATOS PERSONALES */}
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in duration-150">
               {/* Foto Opcional del Residente */}
-              <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
+              <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex items-center gap-4">
                 <div className="relative">
                   {fotoPreview ? (
                     <img
                       src={fotoPreview}
                       alt="Vista previa residente"
-                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[#068591] shadow-xs"
+                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[var(--color-primary)] shadow-xs"
                     />
                   ) : (
                     (() => {
                       const ini = obtenerIniciales(formData.nombres, formData.apellidos);
                       if (formData.nombres.trim() || formData.apellidos.trim()) {
                         return (
-                          <div className="w-16 h-16 rounded-2xl bg-[#075158] text-[#DCB87F] border border-[#DCB87F]/40 font-serif font-bold text-xl flex items-center justify-center shrink-0 shadow-inner">
+                          <div className="w-16 h-16 rounded-2xl bg-[var(--color-primary-dark)] text-white border border-transparent font-serif font-bold text-xl flex items-center justify-center shrink-0 shadow-inner">
                             {ini}
                           </div>
                         );
                       }
                       return (
-                        <div className="w-16 h-16 rounded-2xl bg-[#E8E4D9] flex items-center justify-center text-[#7A745F] border border-[#DEDBD1]">
-                          <Camera className="w-7 h-7 text-[#9A917A]" />
+                        <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-subtle)] flex items-center justify-center text-[var(--color-text-sec)] border border-[var(--color-border)]">
+                          <Camera className="w-7 h-7 text-[var(--color-text-sec)]" />
                         </div>
                       );
                     })()
@@ -707,15 +711,15 @@ export const RegisterResidentModal: React.FC = () => {
                 </div>
 
                 <div className="flex-1">
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
-                    Foto del Residente <span className="text-[#7A745F] font-normal">(Opcional)</span>
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                    Foto del Residente <span className="text-[var(--color-text-sec)] font-normal">(Opcional)</span>
                   </label>
-                  <p className="text-[11px] text-[#7A745F] mb-2">
+                  <p className="text-[11px] text-[var(--color-text-sec)] mb-2">
                     Foto tipo documento o carné para la ficha médica e institucional.
                   </p>
                   <div className="flex items-center gap-2">
-                    <label className="px-3 py-1.5 bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
-                      <Camera className="w-3.5 h-3.5 text-[#068591]" />
+                    <label className="px-3 py-1.5 bg-white hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
+                      <Camera className="w-3.5 h-3.5 text-[var(--color-primary)]" />
                       <span>{fotoPreview ? 'Cambiar Foto' : 'Seleccionar Archivo'}</span>
                       <input
                         type="file"
@@ -728,7 +732,7 @@ export const RegisterResidentModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setFotoPreview(undefined)}
-                        className="px-2.5 py-1.5 text-xs text-[#A4453A] hover:bg-[#FBE8E6] rounded-xl transition-colors cursor-pointer"
+                        className="px-2.5 py-1.5 text-xs text-[var(--color-alert-text)] hover:bg-[var(--color-alert-bg)] rounded-xl transition-colors cursor-pointer"
                       >
                         Quitar
                       </button>
@@ -739,7 +743,7 @@ export const RegisterResidentModal: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Nombres *
                   </label>
                   <input
@@ -748,11 +752,11 @@ export const RegisterResidentModal: React.FC = () => {
                     placeholder="Ej. Blanca Leonor"
                     value={formData.nombres}
                     onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Apellidos *
                   </label>
                   <input
@@ -761,20 +765,20 @@ export const RegisterResidentModal: React.FC = () => {
                     placeholder="Ej. Gómez de Restrepo"
                     value={formData.apellidos}
                     onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Tipo Doc.
                   </label>
                   <select
                     value={formData.tipoIdentificacion}
                     onChange={(e) => setFormData({ ...formData, tipoIdentificacion: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   >
                     <option value="CC">Cédula de Ciudadanía (CC)</option>
                     <option value="CE">Cédula de Extranjería (CE)</option>
@@ -782,7 +786,7 @@ export const RegisterResidentModal: React.FC = () => {
                   </select>
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Número de Documento *
                   </label>
                   <input
@@ -791,31 +795,31 @@ export const RegisterResidentModal: React.FC = () => {
                     placeholder="Ej. 24312890"
                     value={formData.identificacion}
                     onChange={(e) => setFormData({ ...formData, identificacion: limpiarIdentificacion(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Fecha Nacimiento
                   </label>
                   <input
                     type="date"
                     value={formData.fechaNacimiento}
                     onChange={(e) => setFormData({ ...formData, fechaNacimiento: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Género
                   </label>
                   <select
                     value={formData.genero}
                     onChange={(e) => setFormData({ ...formData, genero: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   >
                     <option value="F">Femenino</option>
                     <option value="M">Masculino</option>
@@ -823,13 +827,13 @@ export const RegisterResidentModal: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Grupo Sanguíneo
                   </label>
                   <select
                     value={formData.tipoSangre}
                     onChange={(e) => setFormData({ ...formData, tipoSangre: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   >
                     <option value="O+">O+</option>
                     <option value="O-">O-</option>
@@ -845,7 +849,7 @@ export const RegisterResidentModal: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Entidad de Salud (EPS)
                   </label>
                   <input
@@ -853,11 +857,11 @@ export const RegisterResidentModal: React.FC = () => {
                     placeholder="Ej. Sanitas EPS"
                     value={formData.eps}
                     onChange={(e) => setFormData({ ...formData, eps: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Prepagada / Plan Complementario
                   </label>
                   <input
@@ -865,7 +869,7 @@ export const RegisterResidentModal: React.FC = () => {
                     placeholder="Opcional: Colmédica, Colsanitas..."
                     value={formData.planComplementario}
                     onChange={(e) => setFormData({ ...formData, planComplementario: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   />
                 </div>
               </div>
@@ -877,7 +881,7 @@ export const RegisterResidentModal: React.FC = () => {
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Habitación Asignada *
                   </label>
                   <input
@@ -886,11 +890,11 @@ export const RegisterResidentModal: React.FC = () => {
                     placeholder="Ej. 104, 201..."
                     value={formData.habitacion}
                     onChange={(e) => setFormData({ ...formData, habitacion: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Cama / Unidad
                   </label>
                   <input
@@ -898,15 +902,15 @@ export const RegisterResidentModal: React.FC = () => {
                     placeholder="Ej. 104-A"
                     value={formData.cama}
                     onChange={(e) => setFormData({ ...formData, cama: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#068591]" />
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[var(--color-primary)]" />
                     <span>Fecha de Ingreso *</span>
                   </label>
                   <input
@@ -914,17 +918,17 @@ export const RegisterResidentModal: React.FC = () => {
                     required
                     value={formData.fechaIngreso}
                     onChange={(e) => setFormData({ ...formData, fechaIngreso: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Estado del Residente *
                   </label>
                   <select
                     value={formData.estado}
                     onChange={(e) => setFormData({ ...formData, estado: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   >
                     <option value="Activo">Activo (En sede)</option>
                     <option value="En Observación">En Observación</option>
@@ -936,13 +940,13 @@ export const RegisterResidentModal: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Nivel de Movilidad
                   </label>
                   <select
                     value={formData.nivelMovilidad}
                     onChange={(e) => setFormData({ ...formData, nivelMovilidad: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   >
                     <option value="Independiente">Independiente</option>
                     <option value="Asistencia Leve">Asistencia Leve</option>
@@ -951,13 +955,13 @@ export const RegisterResidentModal: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Tipo de Dieta Prescrita
                   </label>
                   <select
                     value={formData.tipoDieta}
                     onChange={(e) => setFormData({ ...formData, tipoDieta: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                   >
                     <option value="Normal / General">Normal / General</option>
                     <option value="Hiposódica">Hiposódica (Baja en sal)</option>
@@ -969,8 +973,8 @@ export const RegisterResidentModal: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#075158] mb-1 flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-[#A4453A]" />
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-alert-text)]" />
                   <span>Alergias o Alertas Clínicas Relevantes</span>
                 </label>
                 <textarea
@@ -978,27 +982,27 @@ export const RegisterResidentModal: React.FC = () => {
                   placeholder="Ej. Alérgica a Penicilina. Riesgo de caídas nocturnas. Hipertensión..."
                   value={formData.alertasClinicas}
                   onChange={(e) => setFormData({ ...formData, alertasClinicas: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#075158] mb-1 flex items-center justify-between">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-[#068591]" />
+                    <FileText className="w-3.5 h-3.5 text-[var(--color-primary)]" />
                     <span>Observaciones de Admisión (Bitácora de Ingreso)</span>
                   </span>
-                  <span className="text-[11px] font-normal text-[#7A745F]">Primer registro en bitácora</span>
+                  <span className="text-[11px] font-normal text-[var(--color-text-sec)]">Primer registro en bitácora</span>
                 </label>
                 <textarea
                   rows={3}
                   placeholder="Ingrese observaciones de llegada, estado anímico, recomendaciones o pertenencias del residente. Se registrará automáticamente como la primera nota de bitácora..."
                   value={formData.observaciones}
                   onChange={(e) => setFormData({ ...formData, observaciones: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D] focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
                 />
-                <p className="text-[11px] text-[#7A745F] mt-1">
-                  💡 Este texto se registrará en la bitácora del residente con la distinción institucional <strong className="text-[#075158]">[REGISTRO DEL RESIDENTE]</strong>.
+                <p className="text-[11px] text-[var(--color-text-sec)] mt-1">
+                  Este texto se registrará en la bitácora del residente con la distinción institucional <strong className="text-[var(--color-primary-dark)]">[REGISTRO DEL RESIDENTE]</strong>.
                 </p>
               </div>
             </div>
@@ -1008,33 +1012,33 @@ export const RegisterResidentModal: React.FC = () => {
           {step === 3 && (
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="p-4 bg-[#F2F8F5] rounded-2xl border border-[#BDE0D0] flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#DFF3E7] text-[#1E7A4C] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-9 h-9 rounded-xl bg-[var(--color-success-bg)] text-[var(--color-success-text)] flex items-center justify-center shrink-0 mt-0.5">
                   <Pill className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#075158]">
-                    Plan Farmacoterapéutico Inicial <span className="text-[#5C6058] font-normal">(Opcional)</span>
+                  <h4 className="text-sm font-bold text-[var(--color-text-main)]">
+                    Plan Farmacoterapéutico Inicial <span className="text-[var(--color-text-sec)] font-normal">(Opcional)</span>
                   </h4>
-                  <p className="text-xs text-[#5C6058] mt-0.5">
+                  <p className="text-xs text-[var(--color-text-sec)] mt-0.5">
                     Puede registrar los medicamentos, dosis, frecuencia y fecha límite prescritos si dispone de ellos en la admisión.
                   </p>
                 </div>
               </div>
 
               {/* Formulario para agregar medicamento */}
-              <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
+              <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-3">
                 <div className="flex items-center justify-between">
-                  <h5 className="text-xs font-mono font-bold uppercase text-[#7A745F]">
+                  <h5 className="text-xs font-sans font-bold uppercase text-[var(--color-text-sec)]">
                     Agregar Medicamento
                   </h5>
-                  <span className="text-[11px] text-[#7A745F]">
+                  <span className="text-[11px] text-[var(--color-text-sec)]">
                     Todos los campos con (*) son requeridos para agregar
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#075158] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Medicamento *
                     </label>
                     <input
@@ -1042,12 +1046,12 @@ export const RegisterResidentModal: React.FC = () => {
                       placeholder="Ej. Losartán 50mg, Enoxaparina..."
                       value={nuevoMed.medicamento}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, medicamento: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#075158] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Cantidad / Dosis *
                     </label>
                     <input
@@ -1055,14 +1059,14 @@ export const RegisterResidentModal: React.FC = () => {
                       placeholder="Ej. 1 tableta, 10 ml, 500 mg..."
                       value={nuevoMed.cantidad}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, cantidad: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#075158] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Frecuencia *
                     </label>
                     <input
@@ -1071,7 +1075,7 @@ export const RegisterResidentModal: React.FC = () => {
                       placeholder="Ej. Cada 8 horas, En el desayuno..."
                       value={nuevoMed.frecuencia}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, frecuencia: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
                     />
                     <datalist id="frecuencias-sugeridas-reg">
                       <option value="Cada 8 horas" />
@@ -1085,28 +1089,28 @@ export const RegisterResidentModal: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#075158] mb-1">
-                      Hasta qué fecha <span className="text-[#7A745F] font-normal">(Vacío = Continuo)</span>
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                      Hasta qué fecha <span className="text-[var(--color-text-sec)] font-normal">(Vacío = Continuo)</span>
                     </label>
                     <input
                       type="date"
                       value={nuevoMed.fechaFin}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, fechaFin: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
-                    Indicaciones Especiales <span className="text-[#7A745F] font-normal">(Opcional)</span>
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                    Indicaciones Especiales <span className="text-[var(--color-text-sec)] font-normal">(Opcional)</span>
                   </label>
                   <input
                     type="text"
                     placeholder="Ej. Tomar en ayunas con abundante agua..."
                     value={nuevoMed.indicaciones}
                     onChange={(e) => setNuevoMed({ ...nuevoMed, indicaciones: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
                   />
                 </div>
 
@@ -1114,7 +1118,7 @@ export const RegisterResidentModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleAgregarMedicamento}
-                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-2xs"
+                    className="flex items-center gap-1.5 px-3.5 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-2xs"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Agregar Medicamento</span>
@@ -1125,11 +1129,11 @@ export const RegisterResidentModal: React.FC = () => {
               {/* Lista de Medicamentos Agregados */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold uppercase text-[#7A745F]">
+                  <span className="text-xs font-sans font-bold uppercase text-[var(--color-text-sec)]">
                     Medicamentos Agregados ({medicamentos.length})
                   </span>
                   {medicamentos.length === 0 && (
-                    <span className="text-[11px] text-[#7A745F] italic">
+                    <span className="text-[11px] text-[var(--color-text-sec)] italic">
                       Ninguno agregado aún. Puedes continuar sin ingresar medicamentos.
                     </span>
                   )}
@@ -1138,31 +1142,31 @@ export const RegisterResidentModal: React.FC = () => {
                 {medicamentos.map((m, idx) => (
                   <div
                     key={idx}
-                    className="p-3 bg-white rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-3 shadow-2xs hover:border-[#1E7A4C]/50 transition-colors"
+                    className="p-3 bg-white rounded-xl border border-[var(--color-border)] flex items-center justify-between gap-3 shadow-2xs hover:border-[var(--color-success-text)]/50 transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-[#DFF3E7] text-[#1E7A4C] flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-lg bg-[var(--color-success-bg)] text-[var(--color-success-text)] flex items-center justify-center shrink-0">
                         <Pill className="w-3.5 h-3.5" />
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-[#075158] flex items-center gap-2">
+                        <div className="text-xs font-bold text-[var(--color-text-main)] flex items-center gap-2">
                           <span>{m.medicamento}</span>
-                          <span className="text-[10px] bg-[#FEF7EE] text-[#9A5B12] px-1.5 py-0.5 rounded font-medium border border-[#DCB87F]/30">
+                          <span className="text-[10px] bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] px-1.5 py-0.5 rounded font-medium border border-[var(--color-accent)]/30">
                             Dosis: {m.cantidad}
                           </span>
                         </div>
-                        <div className="text-[11px] text-[#5C6058] flex items-center gap-3 mt-0.5">
+                        <div className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-3 mt-0.5">
                           <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-[#068591]" />
+                            <Clock className="w-3 h-3 text-[var(--color-primary)]" />
                             {m.frecuencia}
                           </span>
                           <span className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3 text-[#C68A3D]" />
+                            <Calendar className="w-3 h-3 text-[var(--color-accent)]" />
                             Hasta: {m.fechaFin ? m.fechaFin : 'Continuo'}
                           </span>
                         </div>
                         {m.indicaciones && (
-                          <div className="text-[10px] text-[#7A745F] italic mt-0.5">
+                          <div className="text-[10px] text-[var(--color-text-sec)] italic mt-0.5">
                             {m.indicaciones}
                           </div>
                         )}
@@ -1172,7 +1176,7 @@ export const RegisterResidentModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleEliminarMedicamento(idx)}
-                      className="w-7 h-7 rounded-lg bg-[#FBE8E6] text-[#A4453A] hover:bg-[#f7d6d3] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      className="w-7 h-7 rounded-lg bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] hover:bg-[var(--color-alert-bg)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                       title="Eliminar medicamento"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1186,10 +1190,10 @@ export const RegisterResidentModal: React.FC = () => {
           {/* STEP 4: VINCULACIÓN DE ACUDIENTE */}
           {step === 4 && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-3 bg-[#FEF7EE] border border-[#DCB87F] rounded-2xl flex items-center justify-between">
+              <div className="p-3 bg-[var(--color-pending-bg)] border border-[var(--color-accent)] rounded-2xl flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <HeartHandshake className="w-5 h-5 text-[#C68A3D]" />
-                  <span className="text-xs font-bold text-[#075158]">
+                  <HeartHandshake className="w-5 h-5 text-[var(--color-accent)]" />
+                  <span className="text-xs font-bold text-[var(--color-text-main)]">
                     Registrar familiar responsable en este momento
                   </span>
                 </div>
@@ -1197,7 +1201,7 @@ export const RegisterResidentModal: React.FC = () => {
                   type="checkbox"
                   checked={formData.incluirAcudiente}
                   onChange={(e) => setFormData({ ...formData, incluirAcudiente: e.target.checked })}
-                  className="w-4 h-4 text-[#068591] rounded accent-[#068591] cursor-pointer"
+                  className="w-4 h-4 text-[var(--color-primary)] rounded accent-[var(--color-primary)] cursor-pointer"
                 />
               </div>
 
@@ -1205,7 +1209,7 @@ export const RegisterResidentModal: React.FC = () => {
                 <div className="space-y-3 pt-2">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-[#075158] mb-1">
+                      <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                         Nombres Familiar *
                       </label>
                       <input
@@ -1213,11 +1217,11 @@ export const RegisterResidentModal: React.FC = () => {
                         placeholder="Ej. Claudia Patricia"
                         value={formData.acudienteNombres}
                         onChange={(e) => setFormData({ ...formData, acudienteNombres: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#075158] mb-1">
+                      <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                         Apellidos Familiar
                       </label>
                       <input
@@ -1225,14 +1229,14 @@ export const RegisterResidentModal: React.FC = () => {
                         placeholder="Ej. Restrepo Gómez"
                         value={formData.acudienteApellidos}
                         onChange={(e) => setFormData({ ...formData, acudienteApellidos: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-[#075158] mb-1">
+                      <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                         Documento Acudiente
                       </label>
                       <input
@@ -1240,17 +1244,17 @@ export const RegisterResidentModal: React.FC = () => {
                         placeholder="Ej. 52489120"
                         value={formData.acudienteIdentificacion}
                         onChange={(e) => setFormData({ ...formData, acudienteIdentificacion: limpiarIdentificacion(e.target.value) })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#075158] mb-1">
+                      <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                         Parentesco
                       </label>
                       <select
                         value={formData.acudienteParentesco}
                         onChange={(e) => setFormData({ ...formData, acudienteParentesco: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                       >
                         <option value="Hijo/a">Hijo / Hija</option>
                         <option value="Cónyuge">Cónyuge / Esposo(a)</option>
@@ -1264,7 +1268,7 @@ export const RegisterResidentModal: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-[#075158] mb-1">
+                      <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                         Teléfono / WhatsApp *
                       </label>
                       <input
@@ -1272,13 +1276,13 @@ export const RegisterResidentModal: React.FC = () => {
                         placeholder="Ej. 310 845 9921"
                         value={formData.acudienteTelefono}
                         onChange={(e) => setFormData({ ...formData, acudienteTelefono: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-sm focus:outline-none focus:border-[#C68A3D]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#075158] mb-1 flex items-center justify-between">
+                      <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center justify-between">
                         <span>Correo Electrónico *</span>
-                        <span className="text-[10px] text-[#C68A3D] font-semibold">Obligatorio</span>
+                        <span className="text-[10px] text-[var(--color-accent)] font-semibold">Obligatorio</span>
                       </label>
                       <input
                         type="email"
@@ -1288,11 +1292,11 @@ export const RegisterResidentModal: React.FC = () => {
                         onChange={(e) => setFormData({ ...formData, acudienteEmail: e.target.value })}
                         className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none ${
                           formData.incluirAcudiente && formData.acudienteNombres && !formData.acudienteEmail.trim()
-                            ? 'border-amber-400 bg-amber-50/30 focus:border-[#C68A3D]'
-                            : 'border-[#DEDBD1] bg-[#F7F7F8] focus:border-[#C68A3D]'
+                            ? 'border-[var(--color-pending-border)] bg-[var(--color-pending-bg)]/30 focus:border-[var(--color-accent)]'
+                            : 'border-[var(--color-border)] bg-[var(--color-page-bg)] focus:border-[var(--color-accent)]'
                         }`}
                       />
-                      <span className="text-[10px] text-[#5C6058] mt-1 block">
+                      <span className="text-[10px] text-[var(--color-text-sec)] mt-1 block">
                         Requerido para la cuenta y notificaciones del acudiente.
                       </span>
                     </div>
@@ -1305,15 +1309,15 @@ export const RegisterResidentModal: React.FC = () => {
           {/* STEP 5: DOTACIÓN Y ELEMENTOS DE INGRESO */}
           {step === 5 && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-4 bg-[#FEF7EE] rounded-2xl border border-[#DCB87F]/40 flex items-start gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#DCB87F]/30 text-[#9A5B12] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="p-4 bg-[var(--color-pending-bg)] rounded-2xl border border-[var(--color-accent)]/40 flex items-start gap-3">
+                <div className="w-8 h-8 rounded-xl bg-[var(--color-accent)]/30 text-[var(--color-pending-text)] flex items-center justify-center shrink-0 mt-0.5">
                   <Calendar className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-sm text-[#075158]">
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                     Control de Dotación y Elementos Entregados al Residente
                   </h4>
-                  <p className="text-xs text-[#5C6058] mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[var(--color-text-sec)] mt-0.5 leading-relaxed">
                     Personalice la lista de elementos entregados al residente. Puede <strong>excluir</strong> artículos
                     desmarcando la casilla, <strong>aumentar cantidades</strong> o <strong>agregar nuevos artículos</strong> personalizados.
                     Los artículos con periodicidad tendrán alertas visuales de recambio automático en la ficha.
@@ -1322,27 +1326,27 @@ export const RegisterResidentModal: React.FC = () => {
               </div>
 
               {/* Agregar artículo adicional o ad-hoc */}
-              <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
-                <span className="text-xs font-bold text-[#075158] uppercase font-mono block">
+              <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-3">
+                <span className="text-xs font-bold text-[var(--color-text-sec)] font-sans block">
                   + Agregar Artículo Extra o Personalizado
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                   <div className="sm:col-span-4">
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Nombre Artículo</label>
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Nombre Artículo</label>
                     <input
                       type="text"
                       placeholder="Ej. Almohada extra, Cojín antireflujo"
                       value={nuevoItemDotacion.nombreElemento}
                       onChange={(e) => setNuevoItemDotacion({ ...nuevoItemDotacion, nombreElemento: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                     />
                   </div>
                   <div className="sm:col-span-3">
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Categoría</label>
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Categoría</label>
                     <select
                       value={nuevoItemDotacion.categoria}
                       onChange={(e) => setNuevoItemDotacion({ ...nuevoItemDotacion, categoria: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                     >
                       <option value="Lencería y Ropa de Cama">Lencería</option>
                       <option value="Aseo y Cuidado Personal">Aseo Personal</option>
@@ -1352,24 +1356,24 @@ export const RegisterResidentModal: React.FC = () => {
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Cantidad</label>
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Cantidad</label>
                     <input
                       type="number"
                       min="1"
                       value={nuevoItemDotacion.cantidad}
                       onChange={(e) => setNuevoItemDotacion({ ...nuevoItemDotacion, cantidad: parseInt(e.target.value) || 1 })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-[#5C6058] mb-1">Periodicidad</label>
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Periodicidad</label>
                     <select
                       value={nuevoItemDotacion.frecuenciaCambioMeses ?? ''}
                       onChange={(e) => {
                         const val = e.target.value === '' ? null : parseInt(e.target.value);
                         setNuevoItemDotacion({ ...nuevoItemDotacion, frecuenciaCambioMeses: val });
                       }}
-                      className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#075158]"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary-dark)]"
                     >
                       <option value="">Única vez</option>
                       <option value="6">6 meses</option>
@@ -1404,7 +1408,7 @@ export const RegisterResidentModal: React.FC = () => {
                           frecuenciaCambioMeses: 12
                         });
                       }}
-                      className="w-full py-2 bg-[#075158] hover:bg-[#068591] text-white text-xs font-bold rounded-xl flex items-center justify-center cursor-pointer"
+                      className="w-full py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold rounded-xl flex items-center justify-center cursor-pointer"
                       title="Agregar a la lista"
                     >
                       <Plus className="w-4 h-4" />
@@ -1414,20 +1418,20 @@ export const RegisterResidentModal: React.FC = () => {
               </div>
 
               {/* Lista editable de dotación sugerida */}
-              <div className="border border-[#DEDBD1] rounded-2xl overflow-hidden bg-white">
-                <div className="p-3 bg-[#F7F7F8] border-b border-[#DEDBD1] flex items-center justify-between text-xs font-bold text-[#075158]">
+              <div className="border border-[var(--color-border)] rounded-2xl overflow-hidden bg-white">
+                <div className="p-3 bg-[var(--color-page-bg)] border-b border-[var(--color-border)] flex items-center justify-between text-xs font-bold text-[var(--color-text-main)]">
                   <span>Artículos Propuestos para Entrega Física</span>
-                  <span className="font-mono text-[#7A745F]">
+                  <span className="font-sans text-[var(--color-text-sec)]">
                     {itemsDotacion.filter((i) => i.incluido).length} de {itemsDotacion.length} incluidos
                   </span>
                 </div>
 
-                <div className="divide-y divide-[#DEDBD1]/60 max-h-[300px] overflow-y-auto">
+                <div className="divide-y divide-[var(--color-border)]/60 max-h-[300px] overflow-y-auto">
                   {itemsDotacion.map((item, idx) => (
                     <div
                       key={idx}
                       className={`p-3.5 flex items-center justify-between gap-3 transition-colors ${
-                        item.incluido ? 'bg-white' : 'bg-gray-50/70 opacity-60'
+                        item.incluido ? 'bg-white' : 'bg-[var(--color-surface-muted)]/70 opacity-60'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -1440,20 +1444,20 @@ export const RegisterResidentModal: React.FC = () => {
                               prev.map((it, i) => (i === idx ? { ...it, incluido: checked } : it))
                             );
                           }}
-                          className="w-4 h-4 rounded border-[#DEDBD1] text-[#075158] focus:ring-[#075158] cursor-pointer"
+                          className="w-4 h-4 rounded border-[var(--color-border)] text-[var(--color-primary-dark)] focus:ring-[var(--color-primary-dark)] cursor-pointer"
                         />
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#075158]">
+                            <span className="text-sm font-bold text-[var(--color-text-main)]">
                               {item.nombreElemento}
                             </span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#DCB87F]/30 text-[#694819]">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-accent)]/30 text-[#694819]">
                               {item.categoria}
                             </span>
                           </div>
-                          <div className="flex items-center gap-3 text-[11px] text-[#7A745F] mt-0.5">
+                          <div className="flex items-center gap-3 text-[11px] text-[var(--color-text-sec)] mt-0.5">
                             <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-[#C68A3D]" />
+                              <Clock className="w-3 h-3 text-[var(--color-accent)]" />
                               {item.frecuenciaCambioMeses
                                 ? `Recambio cada ${item.frecuenciaCambioMeses} meses (calculado automáticamente)`
                                 : 'Entrega única (sin ciclo de recambio)'}
@@ -1463,7 +1467,7 @@ export const RegisterResidentModal: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <label className="text-xs text-[#5C6058] font-bold">Cant:</label>
+                        <label className="text-xs text-[var(--color-text-sec)] font-bold">Cant:</label>
                         <input
                           type="number"
                           min="1"
@@ -1475,7 +1479,7 @@ export const RegisterResidentModal: React.FC = () => {
                               prev.map((it, i) => (i === idx ? { ...it, cantidad: val } : it))
                             );
                           }}
-                          className="w-16 px-2 py-1 rounded-lg border border-[#DEDBD1] text-xs font-bold text-center focus:outline-none focus:border-[#075158]"
+                          className="w-16 px-2 py-1 rounded-lg border border-[var(--color-border)] text-xs font-bold text-center focus:outline-none focus:border-[var(--color-primary-dark)]"
                         />
 
                         <button
@@ -1483,7 +1487,7 @@ export const RegisterResidentModal: React.FC = () => {
                           onClick={() => {
                             setItemsDotacion((prev) => prev.filter((_, i) => i !== idx));
                           }}
-                          className="p-1.5 hover:bg-red-50 text-red-500 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 hover:bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] rounded-lg transition-colors cursor-pointer"
                           title="Eliminar de la lista"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1499,32 +1503,32 @@ export const RegisterResidentModal: React.FC = () => {
           {/* STEP 6: ARCHIVOS Y DOCUMENTOS (OPCIONAL) */}
           {step === 6 && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-4 bg-[#F2F7F4] border border-[#068591]/20 rounded-2xl flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-[#068591] text-white shrink-0 mt-0.5">
-                  <Paperclip className="w-5 h-5 text-[#DCB87F]" />
+              <div className="p-4 bg-[#F2F7F4] border border-[var(--color-primary)]/20 rounded-2xl flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-[var(--color-primary-dark)] text-white shrink-0 mt-0.5">
+                  <Paperclip className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#075158]">
+                  <h4 className="text-sm font-bold text-[var(--color-text-main)]">
                     Subida de Documentos y Soportes (Opcional)
                   </h4>
-                  <p className="text-xs text-[#5C6058] mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[var(--color-text-sec)] mt-0.5 leading-relaxed">
                     Puede adjuntar historia clínica, exámenes de laboratorio, copias de cédula, consentimientos informados u otros soportes.
-                    <strong className="text-[#068591] font-bold"> Ningún archivo es obligatorio</strong> para completar la admisión del residente.
+                    <strong className="text-[var(--color-primary)] font-bold"> Ningún archivo es obligatorio</strong> para completar la admisión del residente.
                   </p>
                 </div>
               </div>
 
               {/* Formulario de selección y clasificación */}
-              <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] space-y-3">
-                <h5 className="text-xs font-bold text-[#075158] flex items-center gap-1.5 uppercase font-mono tracking-wider">
-                  <FilePlus className="w-4 h-4 text-[#C68A3D]" />
+              <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-3">
+                <h5 className="text-xs font-bold text-[var(--color-text-sec)] flex items-center gap-1.5 font-sans">
+                  <FilePlus className="w-4 h-4 text-[var(--color-accent)]" />
                   <span>Adjuntar Nuevo Archivo</span>
                 </h5>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Selector de Archivo Físico */}
                   <div>
-                    <label className="block text-xs font-bold text-[#075158] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Seleccionar Archivo (PDF, JPG, PNG, DOCX)
                     </label>
                     <input
@@ -1532,24 +1536,24 @@ export const RegisterResidentModal: React.FC = () => {
                       type="file"
                       accept=".pdf,image/*,.doc,.docx"
                       onChange={handleFileSelected}
-                      className="w-full text-xs text-[#5C6058] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-[#DEDBD1] file:text-xs file:font-bold file:bg-white file:text-[#075158] hover:file:bg-[#EAE8DF] file:cursor-pointer cursor-pointer border border-[#DEDBD1] rounded-xl p-1 bg-white"
+                      className="w-full text-xs text-[var(--color-text-sec)] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-[var(--color-border)] file:text-xs file:font-bold file:bg-white file:text-[var(--color-primary-dark)] hover:file:bg-[var(--color-surface-subtle)] file:cursor-pointer cursor-pointer border border-[var(--color-border)] rounded-xl p-1 bg-white"
                     />
                     {archivoSeleccionado && (
-                      <span className="text-[11px] text-[#068591] font-semibold mt-1 block">
-                        ✓ Seleccionado: {archivoSeleccionado.name} ({(archivoSeleccionado.size / 1024).toFixed(1)} KB)
+                      <span className="text-[11px] text-[var(--color-primary)] font-semibold mt-1 block">
+                        Seleccionado: {archivoSeleccionado.name} ({(archivoSeleccionado.size / 1024).toFixed(1)} KB)
                       </span>
                     )}
                   </div>
 
                   {/* Preguntar obligatoriamente la Clase de Archivo al adjuntar */}
                   <div>
-                    <label className="block text-xs font-bold text-[#075158] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Clase de Archivo *
                     </label>
                     <select
                       value={nuevoArchivoClase}
                       onChange={(e) => setNuevoArchivoClase(e.target.value as ClaseArchivoResidente)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-accent)]"
                     >
                       {CLASES_ARCHIVOS.map((c) => (
                         <option key={c} value={c}>{c}</option>
@@ -1560,15 +1564,15 @@ export const RegisterResidentModal: React.FC = () => {
 
                 {/* Descripción o Título Opcional */}
                 <div>
-                  <label className="block text-xs font-bold text-[#075158] mb-1">
-                    Título o Descripción del Documento <span className="text-[#7A745F] font-normal">(Opcional)</span>
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                    Título o Descripción del Documento <span className="text-[var(--color-text-sec)] font-normal">(Opcional)</span>
                   </label>
                   <input
                     type="text"
                     placeholder="Ej. Epicrisis de egreso hospitalario, Examen de sangre reciente, Cédula escaneada..."
                     value={nuevoArchivoDescripcion}
                     onChange={(e) => setNuevoArchivoDescripcion(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-accent)]"
                   />
                 </div>
 
@@ -1577,7 +1581,7 @@ export const RegisterResidentModal: React.FC = () => {
                     type="button"
                     onClick={handleAgregarArchivo}
                     disabled={!archivoSeleccionado}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Agregar Documento a la Admisión</span>
@@ -1587,18 +1591,18 @@ export const RegisterResidentModal: React.FC = () => {
 
               {/* Lista de archivos adjuntados */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-[#075158]">
+                <div className="flex items-center justify-between text-xs font-bold text-[var(--color-text-main)]">
                   <span>Archivos Listos para Guardar ({archivos.length})</span>
                   {archivos.length === 0 && (
-                    <span className="text-[11px] text-[#7A745F] font-normal">Opcional - Ninguno agregado</span>
+                    <span className="text-[11px] text-[var(--color-text-sec)] font-normal">Opcional - Ninguno agregado</span>
                   )}
                 </div>
 
                 {archivos.length === 0 ? (
-                  <div className="p-6 bg-[#F7F7F8] rounded-2xl border border-dashed border-[#DEDBD1] text-center space-y-1">
-                    <FileText className="w-8 h-8 text-[#9A917A] mx-auto mb-1 opacity-60" />
-                    <p className="text-xs font-bold text-[#5C6058]">No se han adjuntado archivos</p>
-                    <p className="text-[11px] text-[#7A745F]">
+                  <div className="p-6 bg-[var(--color-page-bg)] rounded-2xl border border-dashed border-[var(--color-border)] text-center space-y-1">
+                    <FileText className="w-8 h-8 text-[var(--color-text-sec)] mx-auto mb-1 opacity-60" />
+                    <p className="text-xs font-bold text-[var(--color-text-sec)]">No se han adjuntado archivos</p>
+                    <p className="text-[11px] text-[var(--color-text-sec)]">
                       Este paso no es obligatorio. Si no dispone de los archivos en este momento, puede hacer clic en "Completar Admisión del Residente".
                     </p>
                   </div>
@@ -1607,26 +1611,26 @@ export const RegisterResidentModal: React.FC = () => {
                     {archivos.map((a) => (
                       <div
                         key={a.id}
-                        className="p-3 bg-white rounded-xl border border-[#DEDBD1] flex items-center justify-between gap-3 shadow-2xs hover:border-[#068591]/40 transition-colors"
+                        className="p-3 bg-white rounded-xl border border-[var(--color-border)] flex items-center justify-between gap-3 shadow-2xs hover:border-[var(--color-primary)]/40 transition-colors"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-lg bg-[#F7F7F8] border border-[#DEDBD1] flex items-center justify-center shrink-0">
-                            <FileText className="w-5 h-5 text-[#068591]" />
+                          <div className="w-9 h-9 rounded-lg bg-[var(--color-page-bg)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+                            <FileText className="w-5 h-5 text-[var(--color-primary)]" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold text-[#075158] truncate">
+                              <span className="text-xs font-bold text-[var(--color-text-main)] truncate">
                                 {a.nombreArchivo}
                               </span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#068591]/10 text-[#068591] border border-[#068591]/20">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/20">
                                 {a.claseArchivo}
                               </span>
-                              <span className="text-[10px] text-[#7A745F]">
+                              <span className="text-[10px] text-[var(--color-text-sec)]">
                                 ({(a.tamanoBytes / 1024).toFixed(1)} KB)
                               </span>
                             </div>
                             {a.descripcion && (
-                              <p className="text-[11px] text-[#5C6058] truncate mt-0.5">
+                              <p className="text-[11px] text-[var(--color-text-sec)] truncate mt-0.5">
                                 {a.descripcion}
                               </p>
                             )}
@@ -1636,7 +1640,7 @@ export const RegisterResidentModal: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleEliminarArchivo(a.id)}
-                          className="p-1.5 hover:bg-[#FBE8E6] text-[#A4453A] rounded-lg transition-colors cursor-pointer shrink-0"
+                          className="p-1.5 hover:bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] rounded-lg transition-colors cursor-pointer shrink-0"
                           title="Quitar archivo de la lista"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1650,12 +1654,12 @@ export const RegisterResidentModal: React.FC = () => {
           )}
 
           {/* Footer Controls */}
-          <div className="pt-4 border-t border-[#DEDBD1] flex items-center justify-between">
+          <div className="pt-4 border-t border-[var(--color-border)] flex items-center justify-between">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={() => setStep((step - 1) as any)}
-                className="px-4 py-2 rounded-xl text-sm font-semibold text-[#5C6058] hover:bg-[#F7F7F8] transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-sm font-semibold text-[var(--color-text-sec)] hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer"
               >
                 ← Anterior
               </button>
@@ -1664,14 +1668,14 @@ export const RegisterResidentModal: React.FC = () => {
             )}
 
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-[#7A745F] hidden sm:inline-block mr-1">
+              <span className="text-xs font-semibold text-[var(--color-text-sec)] hidden sm:inline-block mr-1">
                 Paso {step} de 6
               </span>
 
               <button
                 type="button"
                 onClick={() => setIsRegisterResidentOpen(false)}
-                className="px-4 py-2 rounded-xl text-sm font-semibold text-[#5C6058] hover:bg-[#F7F7F8] transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-sm font-semibold text-[var(--color-text-sec)] hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer"
               >
                 Cancelar
               </button>
@@ -1680,7 +1684,7 @@ export const RegisterResidentModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="px-5 py-2.5 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <span>{getBotonSiguienteTexto()}</span>
                 </button>
@@ -1689,7 +1693,7 @@ export const RegisterResidentModal: React.FC = () => {
                   type="button"
                   onClick={() => handleSubmit()}
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 bg-[#C68A3D] hover:bg-[#9a6c32] text-white font-bold rounded-xl text-sm shadow-md transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                  className="px-6 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-xl text-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-2"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>{isSubmitting ? 'Guardando...' : 'Completar Admisión del Residente'}</span>

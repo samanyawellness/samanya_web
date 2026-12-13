@@ -145,61 +145,47 @@ export const EditWorkerModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl max-w-4xl w-full border border-[#DEDBD1] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-white rounded-2xl max-w-4xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
-        <div className="p-6 bg-[#075158] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#068591] flex items-center justify-center text-[#DFF3E7]">
-              <UserCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-serif text-lg font-bold text-white">
-                Editar Información del Colaborador
-              </h3>
-              <p className="text-xs text-[#DCB87F]">
-                {editingTrabajador.cargo} • {editingTrabajador.nombreCompleto}
-              </p>
-            </div>
-          </div>
+        <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
+          <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+            Editar Información del Colaborador
+          </h3>
 
           <button
             type="button"
             onClick={handleClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#CFC9B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Foto del Trabajador (Opcional) */}
-          <div className="p-4 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1] flex items-center gap-4">
+          <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl flex items-center gap-4">
             <div className="relative">
               {fotoPreview && !fotoError ? (
                 <img
                   src={resolverAvatarUrl(fotoPreview)}
                   alt={editingTrabajador.nombreCompleto}
                   onError={() => setFotoError(true)}
-                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#068591] shadow-xs"
+                  className="w-16 h-16 rounded-full object-cover border border-[var(--color-border)]"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-2xl bg-[#075158] text-[#DCB87F] flex items-center justify-center font-serif font-bold text-xl border-2 border-[#C68A3D] shadow-xs select-none">
+                <div className="w-16 h-16 rounded-full bg-[var(--color-special-bg)] text-[var(--color-special-text)] flex items-center justify-center font-serif font-bold text-xl select-none">
                   {obtenerIniciales(formData.nombres, formData.apellidos, editingTrabajador.nombreCompleto)}
                 </div>
               )}
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs font-bold text-[#075158] mb-1">
-                Foto del Colaborador <span className="text-[#7A745F] font-normal">(Opcional)</span>
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-2">
+                Foto del Colaborador <span className="text-[var(--color-text-sec)] font-normal">(Opcional)</span>
               </label>
-              <p className="text-[11px] text-[#7A745F] mb-2">
-                Actualice la foto de perfil para el carné institucional y asignación de turnos.
-              </p>
               <div className="flex items-center gap-2">
-                <label className="px-3 py-1.5 bg-white hover:bg-[#EAE8DF] border border-[#DEDBD1] rounded-xl text-xs font-semibold text-[#075158] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
-                  <Camera className="w-3.5 h-3.5 text-[#068591]" />
+                <label className="min-h-[38px] px-3 py-1.5 bg-white hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-text-main)] cursor-pointer transition-colors inline-flex items-center">
                   <span>{fotoPreview && !fotoError ? 'Cambiar Foto' : 'Seleccionar Archivo'}</span>
                   <input
                     type="file"
@@ -216,7 +202,7 @@ export const EditWorkerModal: React.FC = () => {
                       setFotoError(false);
                       setSelectedFile(null);
                     }}
-                    className="px-2.5 py-1.5 text-xs text-[#A4453A] hover:bg-[#FBE8E6] rounded-xl transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs font-semibold text-[var(--color-alert-text)] bg-[var(--color-alert-bg)] rounded-xl transition-colors cursor-pointer"
                   >
                     Quitar
                   </button>
@@ -226,27 +212,25 @@ export const EditWorkerModal: React.FC = () => {
           </div>
 
           {/* Navegación por Pestañas */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 bg-[#F7F7F8] rounded-2xl border border-[#DEDBD1]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-[var(--color-surface-hover)] rounded-2xl border border-[var(--color-border)]">
             {[
-              { id: 'identificacion' as const, label: '1. Identificación', icon: UserCheck },
-              { id: 'operativa' as const, label: '2. Asignación y Cargo', icon: Briefcase },
-              { id: 'contacto' as const, label: '3. Contacto y Seg. Social', icon: Phone },
-              { id: 'acceso' as const, label: '4. Acceso y Clave', icon: KeyRound },
+              { id: 'identificacion' as const, label: '1. Identificación' },
+              { id: 'operativa' as const, label: '2. Asignación y Cargo' },
+              { id: 'contacto' as const, label: '3. Contacto y Seg. Social' },
+              { id: 'acceso' as const, label: '4. Acceso y Clave' },
             ].map((tab) => {
-              const Icon = tab.icon;
               const isActive = activeSection === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveSection(tab.id)}
-                  className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#068591] text-white shadow-xs'
-                      : 'text-[#5C6058] hover:bg-[#EAE8DF] hover:text-[#075158]'
+                      ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
+                      : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{tab.label}</span>
                 </button>
               );
@@ -256,13 +240,12 @@ export const EditWorkerModal: React.FC = () => {
           {/* 1. Datos Personales */}
           {activeSection === 'identificacion' && (
           <div>
-            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <UserCheck className="w-4 h-4 text-[#068591]" />
+            <h4 className="text-xs font-bold font-sans text-[var(--color-text-main)] mb-3">
               1. Identificación y Nombres
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Nombres *
                 </label>
                 <input
@@ -270,12 +253,12 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.nombres || ''}
                   onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Apellidos *
                 </label>
                 <input
@@ -283,18 +266,18 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.apellidos || ''}
                   onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Tipo Doc
                 </label>
                 <select
                   value={formData.tipoIdentificacion || 'CC'}
                   onChange={(e) => setFormData({ ...formData, tipoIdentificacion: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
                   <option value="CC">CC - Cédula de Ciudadanía</option>
                   <option value="CE">CE - Cédula de Extranjería</option>
@@ -303,7 +286,7 @@ export const EditWorkerModal: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Número de Identificación *
                 </label>
                 <input
@@ -311,7 +294,7 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.identificacion || ''}
                   onChange={(e) => setFormData({ ...formData, identificacion: limpiarIdentificacion(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                 />
               </div>
             </div>
@@ -321,13 +304,12 @@ export const EditWorkerModal: React.FC = () => {
           {/* 2. Rol y Operación */}
           {activeSection === 'operativa' && (
           <div>
-            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4 text-[#068591]" />
+            <h4 className="text-xs font-bold font-sans text-[var(--color-text-main)] mb-3">
               2. Asignación Operativa y Cargo
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Cargo *
                 </label>
                 <input
@@ -335,12 +317,12 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.cargo || ''}
                   onChange={(e) => setFormData({ ...formData, cargo: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Área Asistencial / Operativa *
                 </label>
                 <select
@@ -357,7 +339,7 @@ export const EditWorkerModal: React.FC = () => {
                         | 'Administrativo'
                     })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
                   <option value="Enfermería">Enfermería</option>
                   <option value="Cuidado Asistencial">Cuidado Asistencial</option>
@@ -369,7 +351,7 @@ export const EditWorkerModal: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Unidad / Piso Asignado
                 </label>
                 <input
@@ -377,18 +359,18 @@ export const EditWorkerModal: React.FC = () => {
                   value={formData.unidadAsignada || ''}
                   onChange={(e) => setFormData({ ...formData, unidadAsignada: e.target.value })}
                   placeholder="Ej. Piso 1, Torre A"
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Estado del Trabajador
                 </label>
                 <select
                   value={formData.estado || 'Activo'}
                   onChange={(e) => setFormData({ ...formData, estado: e.target.value as 'Activo' | 'En Permiso' | 'Inactivo' })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
                   <option value="Activo">Activo</option>
                   <option value="En Permiso">En Permiso</option>
@@ -397,7 +379,7 @@ export const EditWorkerModal: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Tipo de Contrato
                 </label>
                 <select
@@ -411,7 +393,7 @@ export const EditWorkerModal: React.FC = () => {
                         | 'Prestación de Servicios'
                     })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
                   <option value="Término Indefinido">Término Indefinido</option>
                   <option value="Término Fijo">Término Fijo</option>
@@ -420,13 +402,13 @@ export const EditWorkerModal: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Turno Habitual
                 </label>
                 <select
                   value={formData.turnoHabitual || 'Rotativo'}
                   onChange={(e) => setFormData({ ...formData, turnoHabitual: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
                   <option value="Mañana (06:00 - 14:00)">Mañana (06:00 - 14:00)</option>
                   <option value="Tarde (14:00 - 22:00)">Tarde (14:00 - 22:00)</option>
@@ -442,13 +424,12 @@ export const EditWorkerModal: React.FC = () => {
           {/* 3. Contacto y Afiliaciones */}
           {activeSection === 'contacto' && (
           <div>
-            <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-[#068591]" />
+            <h4 className="text-xs font-bold font-sans text-[var(--color-text-main)] mb-3">
               3. Contacto y Seguridad Social
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Teléfono Móvil *
                 </label>
                 <input
@@ -456,43 +437,43 @@ export const EditWorkerModal: React.FC = () => {
                   required
                   value={formData.telefono || ''}
                   onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Correo Electrónico
                 </label>
                 <input
                   type="email"
                   value={formData.email || ''}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#068591]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   EPS
                 </label>
                 <input
                   type="text"
                   value={formData.eps || ''}
                   onChange={(e) => setFormData({ ...formData, eps: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#4B4636] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   ARL
                 </label>
                 <input
                   type="text"
                   value={formData.arl || ''}
                   onChange={(e) => setFormData({ ...formData, arl: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 />
               </div>
             </div>
@@ -502,8 +483,7 @@ export const EditWorkerModal: React.FC = () => {
           {/* 4. Acceso y Clave */}
           {activeSection === 'acceso' && (
             <div>
-              <h4 className="text-xs font-bold font-mono text-[#075158] uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                <KeyRound className="w-4 h-4 text-[#068591]" />
+              <h4 className="text-xs font-bold font-sans text-[var(--color-text-main)] mb-3">
                 4. Acceso y Contraseña del Sistema
               </h4>
               <AdminResetPasswordPanel
@@ -527,11 +507,11 @@ export const EditWorkerModal: React.FC = () => {
           )}
 
           {/* Footer de Acciones */}
-          <div className="pt-4 border-t border-[#DEDBD1] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-[var(--color-border)] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 text-xs font-bold text-[#7A745F] hover:text-[#075158] rounded-xl cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-[var(--color-text-sec)] hover:text-[var(--color-text-main)] rounded-xl cursor-pointer"
             >
               Cancelar
             </button>
@@ -539,9 +519,8 @@ export const EditWorkerModal: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#068591] hover:bg-[#075158] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] flex items-center justify-center px-5 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
-              <Save className="w-4 h-4" />
               <span>{loading ? 'Guardando...' : 'Guardar Cambios'}</span>
             </button>
           </div>

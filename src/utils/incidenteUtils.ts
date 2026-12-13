@@ -51,10 +51,10 @@ export function extraerDatosIncidente(item: BitacoraResidente): DatosIncidenteBi
 export function obtenerClasesSeveridad(severidad: string): string {
   const s = (severidad || '').toLowerCase();
   if (s.includes('crítica') || s.includes('critica') || s.includes('alta')) {
-    return 'bg-red-100 text-red-800 border-red-300';
+    return 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border-[var(--color-alert-text)]/30';
   }
   if (s.includes('media')) {
-    return 'bg-amber-100 text-amber-800 border-amber-300';
+    return 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-pending-border)]';
   }
-  return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+  return 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-text)]/30';
 }

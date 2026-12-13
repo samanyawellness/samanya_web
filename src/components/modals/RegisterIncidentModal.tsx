@@ -175,24 +175,24 @@ export const RegisterIncidentModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60  animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
     >
-      <div className="bg-[#FAF9F5] border border-[#DEDBD1] rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden text-[#292A24]">
+      <div className="bg-[#FAF9F5] border border-[var(--color-border)] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden text-[var(--color-text-main)]">
         {/* Cabecera del Modal */}
-        <div className="px-6 py-4 border-b border-[#DEDBD1] bg-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 border-b border-[var(--color-border)] bg-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#FBE8E6] text-[#A4453A] border border-[#A4453A]/30 flex items-center justify-center shadow-xs">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30 flex items-center justify-center shadow-xs">
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-serif font-bold text-lg text-[#075158] leading-tight">
+              <h3 className="font-serif font-bold text-lg text-[var(--color-primary-dark)] leading-tight">
                 Reportar Incidente Operativo / Clínico
               </h3>
-              <p className="text-xs text-[#7A745F]">
+              <p className="text-xs text-[var(--color-text-sec)]">
                 Registro de eventos adversos, alertas y activación de protocolos en{' '}
-                <strong className="text-[#075158]">{activeSede.nombre}</strong>
+                <strong className="text-[var(--color-primary-dark)]">{activeSede.nombre}</strong>
               </p>
             </div>
           </div>
@@ -200,7 +200,7 @@ export const RegisterIncidentModal: React.FC = () => {
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            className="p-2 rounded-xl text-[#7A745F] hover:text-[#075158] hover:bg-[#F7F7F8] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -210,12 +210,12 @@ export const RegisterIncidentModal: React.FC = () => {
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* 1. SELECCIÓN DEL RESIDENTE */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center justify-between">
+            <label className="text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-[#C68A3D]" />
+                <User className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                 <span>Residente Involucrado *</span>
               </span>
-              <span className="text-[11px] text-[#7A745F] font-normal normal-case">
+              <span className="text-[11px] text-[var(--color-text-sec)] font-normal normal-case">
                 ({residentesSede.length} en sede activa)
               </span>
             </label>
@@ -224,7 +224,7 @@ export const RegisterIncidentModal: React.FC = () => {
               value={selectedResidenteId}
               onChange={(e) => setSelectedResidenteId(e.target.value ? Number(e.target.value) : '')}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D] focus:ring-1 focus:ring-[#C68A3D]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]"
             >
               <option value="">-- Seleccionar Residente --</option>
               {residentesSede.map((r) => (
@@ -236,7 +236,7 @@ export const RegisterIncidentModal: React.FC = () => {
 
             {/* Ficha Resumen del Residente Seleccionado */}
             {selectedResidente && (
-              <div className="p-3 bg-white rounded-2xl border border-[#DEDBD1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="p-3 bg-white rounded-2xl border border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-3">
                   <img
                     src={resolverAvatarUrl(selectedResidente.fotoUrl)}
@@ -245,13 +245,13 @@ export const RegisterIncidentModal: React.FC = () => {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = DEFAULT_AVATAR;
                     }}
-                    className="w-10 h-10 rounded-xl object-cover border border-[#DEDBD1] shrink-0"
+                    className="w-10 h-10 rounded-xl object-cover border border-[var(--color-border)] shrink-0"
                   />
                   <div>
-                    <h5 className="font-serif font-bold text-sm text-[#075158]">
+                    <h5 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                       {selectedResidente.nombreCompleto}
                     </h5>
-                    <p className="text-[11px] text-[#7A745F]">
+                    <p className="text-[11px] text-[var(--color-text-sec)]">
                       Habitación <strong>{selectedResidente.habitacion}</strong> • Cama{' '}
                       <strong>{selectedResidente.cama}</strong> • EPS: {selectedResidente.eps}
                     </p>
@@ -259,12 +259,12 @@ export const RegisterIncidentModal: React.FC = () => {
                 </div>
 
                 {acudientePrincipal && (
-                  <div className="bg-[#F7F7F8] px-3 py-1.5 rounded-xl border border-[#DEDBD1] text-[11px] text-[#5C6058] shrink-0">
-                    <span className="font-bold text-[#075158] block">
+                  <div className="bg-[var(--color-page-bg)] px-3 py-1.5 rounded-xl border border-[var(--color-border)] text-[11px] text-[var(--color-text-sec)] shrink-0">
+                    <span className="font-bold text-[var(--color-primary-dark)] block">
                       Acudiente: {acudientePrincipal.nombreCompleto} ({acudientePrincipal.parentesco})
                     </span>
-                    <span className="flex items-center gap-1 text-[#7A745F]">
-                      <Phone className="w-3 h-3 text-[#C68A3D]" />
+                    <span className="flex items-center gap-1 text-[var(--color-text-sec)]">
+                      <Phone className="w-3 h-3 text-[var(--color-accent)]" />
                       {acudientePrincipal.telefono}
                     </span>
                   </div>
@@ -277,14 +277,14 @@ export const RegisterIncidentModal: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Tipo de Incidente */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-[#C68A3D]" />
+              <label className="text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                 <span>Tipo de Incidente *</span>
               </label>
               <select
                 value={tipo}
                 onChange={(e) => setTipo(e.target.value as IncidenteOperativo['tipo'])}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DEDBD1] bg-white text-xs font-bold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-xs font-bold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
               >
                 <option value="Caída">Caída</option>
                 <option value="Alteración de Signos">Alteración de Signos</option>
@@ -296,8 +296,8 @@ export const RegisterIncidentModal: React.FC = () => {
 
             {/* Severidad */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 text-[#C68A3D]" />
+              <label className="text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                 <span>Severidad / Nivel de Riesgo *</span>
               </label>
               <div className="grid grid-cols-4 gap-1.5">
@@ -306,19 +306,19 @@ export const RegisterIncidentModal: React.FC = () => {
                   const colorClasses =
                     sev === 'Baja'
                       ? isSel
-                        ? 'bg-[#DFF3E7] text-[#1E7A4C] border-[#1E7A4C]'
-                        : 'bg-white text-[#1E7A4C] border-[#DEDBD1] hover:bg-[#DFF3E7]/40'
+                        ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-text)]'
+                        : 'bg-white text-[var(--color-success-text)] border-[var(--color-border)] hover:bg-[var(--color-success-bg)]/40'
                       : sev === 'Media'
                       ? isSel
-                        ? 'bg-[#FEF7EE] text-[#9A5B12] border-[#9A5B12]'
-                        : 'bg-white text-[#9A5B12] border-[#DEDBD1] hover:bg-[#FEF7EE]/40'
+                        ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-pending-text)]'
+                        : 'bg-white text-[var(--color-pending-text)] border-[var(--color-border)] hover:bg-[var(--color-pending-bg)]/40'
                       : sev === 'Alta'
                       ? isSel
-                        ? 'bg-[#FBE8E6] text-[#A4453A] border-[#A4453A]'
-                        : 'bg-white text-[#A4453A] border-[#DEDBD1] hover:bg-[#FBE8E6]/40'
+                        ? 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border-[var(--color-alert-text)]'
+                        : 'bg-white text-[var(--color-alert-text)] border-[var(--color-border)] hover:bg-[var(--color-alert-bg)]/40'
                       : isSel
-                      ? 'bg-[#A4453A] text-white border-[#A4453A]'
-                      : 'bg-white text-[#A4453A] border-[#DEDBD1] hover:bg-[#FBE8E6]/60';
+                      ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]'
+                      : 'bg-white text-[var(--color-alert-text)] border-[var(--color-border)] hover:bg-[var(--color-alert-bg)]/60';
 
                   return (
                     <button
@@ -338,8 +338,8 @@ export const RegisterIncidentModal: React.FC = () => {
           {/* 3. FECHA, HORA Y REPORTADO POR */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
             <div className="sm:col-span-3 space-y-1">
-              <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-[#C68A3D]" />
+              <label className="text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center gap-1">
+                <Calendar className="w-3 h-3 text-[var(--color-accent)]" />
                 <span>Fecha del Evento</span>
               </label>
               <input
@@ -347,13 +347,13 @@ export const RegisterIncidentModal: React.FC = () => {
                 value={fecha}
                 onChange={(e) => setFecha(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
               />
             </div>
 
             <div className="sm:col-span-3 space-y-1">
-              <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1">
-                <Clock className="w-3 h-3 text-[#C68A3D]" />
+              <label className="text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center gap-1">
+                <Clock className="w-3 h-3 text-[var(--color-accent)]" />
                 <span>Hora del Evento</span>
               </label>
               <input
@@ -362,17 +362,17 @@ export const RegisterIncidentModal: React.FC = () => {
                 onChange={(e) => setHora(e.target.value)}
                 placeholder="Ej. 10:30 AM"
                 required
-                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
               />
             </div>
 
             <div className="sm:col-span-6 space-y-1">
-              <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center justify-between">
+              <label className="text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center justify-between">
                 <span className="flex items-center gap-1">
-                  <User className="w-3 h-3 text-[#C68A3D]" />
+                  <User className="w-3 h-3 text-[var(--color-accent)]" />
                   <span>Reportado Por *</span>
                 </span>
-                <span className="text-[10px] text-[#7A745F] normal-case font-normal">
+                <span className="text-[10px] text-[var(--color-text-sec)] normal-case font-normal">
                   (Admin o Talento Humano)
                 </span>
               </label>
@@ -394,22 +394,22 @@ export const RegisterIncidentModal: React.FC = () => {
                   }
                 }}
                 required
-                className="w-full px-3 py-2 rounded-xl border border-[#DEDBD1] bg-white text-xs font-semibold text-[#075158] focus:outline-none focus:border-[#C68A3D]"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
               >
                 <optgroup label="Administración de Sede">
                   <option value="ADMIN">
-                    👑 {currentUser?.nombreCompleto || 'Administrador de Sede'} (Administrador)
+                    {currentUser?.nombreCompleto || 'Administrador de Sede'} (Administrador)
                   </option>
                 </optgroup>
                 <optgroup label={`Talento Humano (${trabajadoresSede.length} colaboradores)`}>
                   {trabajadoresSede.map((t) => (
                     <option key={t.id} value={`TRAB_${t.id}`}>
-                      🩺 {t.nombreCompleto} — {t.cargo} ({t.area})
+                      {t.nombreCompleto} — {t.cargo} ({t.area})
                     </option>
                   ))}
                 </optgroup>
                 <optgroup label="Otro Profesional / Persona">
-                  <option value="OTRO">✍️ Especificar otra persona / profesional externo...</option>
+                  <option value="OTRO">️ Especificar otra persona / profesional externo...</option>
                 </optgroup>
               </select>
 
@@ -423,7 +423,7 @@ export const RegisterIncidentModal: React.FC = () => {
                   }}
                   placeholder="Ingrese el nombre completo y cargo de quien reporta..."
                   required
-                  className="w-full mt-1.5 px-3 py-2 rounded-xl border border-[#C68A3D] bg-white text-xs font-semibold text-[#075158] focus:outline-none"
+                  className="w-full mt-1.5 px-3 py-2 rounded-xl border border-[var(--color-accent)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                 />
               )}
             </div>
@@ -431,8 +431,8 @@ export const RegisterIncidentModal: React.FC = () => {
 
           {/* 4. DESCRIPCIÓN DEL EVENTO */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-[#C68A3D]" />
+            <label className="text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5 text-[var(--color-accent)]" />
               <span>Descripción Detallada del Evento *</span>
             </label>
             <textarea
@@ -441,14 +441,14 @@ export const RegisterIncidentModal: React.FC = () => {
               required
               rows={3}
               placeholder="Describa con precisión qué ocurrió, lugar del incidente (habitación, pasillo, baño), signos visibles o estado del residente al momento del evento..."
-              className="w-full p-3 rounded-xl border border-[#DEDBD1] bg-white text-xs text-[#292A24] placeholder:text-[#7A745F] focus:outline-none focus:border-[#C68A3D]"
+              className="w-full p-3 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] placeholder:text-[var(--color-text-sec)] focus:outline-none focus:border-[var(--color-accent)]"
             />
           </div>
 
           {/* 5. ACCIONES TOMADAS / PROTOCOLO */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#075158] uppercase font-mono flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-[#1E7A4C]" />
+            <label className="text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center gap-1.5">
+              <ShieldAlert className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
               <span>Acciones Tomadas / Protocolo Activado *</span>
             </label>
             <textarea
@@ -457,16 +457,16 @@ export const RegisterIncidentModal: React.FC = () => {
               required
               rows={3}
               placeholder="Detalle los primeros auxilios brindados, toma de signos vitales, valoración médica realizada, medicamentos suministrados o traslados solicitados..."
-              className="w-full p-3 rounded-xl border border-[#DEDBD1] bg-[#F7F7F8] text-xs text-[#292A24] placeholder:text-[#7A745F] focus:outline-none focus:border-[#C68A3D]"
+              className="w-full p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-text-main)] placeholder:text-[var(--color-text-sec)] focus:outline-none focus:border-[var(--color-accent)]"
             />
           </div>
 
           {/* 6. ESTADO Y NOTIFICACIONES */}
-          <div className="p-4 bg-white rounded-2xl border border-[#DEDBD1] space-y-3">
+          <div className="p-4 bg-white rounded-2xl border border-[var(--color-border)] space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <span className="text-xs font-bold text-[#075158] block">Estado Inicial del Caso</span>
-                <span className="text-[11px] text-[#7A745F]">
+                <span className="text-xs font-bold text-[var(--color-primary-dark)] block">Estado Inicial del Caso</span>
+                <span className="text-[11px] text-[var(--color-text-sec)]">
                   Indica si el incidente requiere seguimiento continuo o si ya quedó cerrado.
                 </span>
               </div>
@@ -478,8 +478,8 @@ export const RegisterIncidentModal: React.FC = () => {
                     onClick={() => setEstadoInicial(est)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                       estadoInicial === est
-                        ? 'bg-[#075158] text-white border-[#075158]'
-                        : 'bg-[#F7F7F8] text-[#5C6058] border-[#DEDBD1] hover:bg-[#EAE7DC]'
+                        ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-primary-dark)]'
+                        : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[#EAE7DC]'
                     }`}
                   >
                     {est}
@@ -488,17 +488,17 @@ export const RegisterIncidentModal: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#DEDBD1] space-y-2">
+            <div className="pt-2 border-t border-[var(--color-border)] space-y-2">
               {/* Notificación a familiar */}
               <label className="flex items-center gap-2.5 cursor-pointer select-none text-xs">
                 <input
                   type="checkbox"
                   checked={notificadoFamiliar}
                   onChange={(e) => setNotificadoFamiliar(e.target.checked)}
-                  className="rounded border-[#DEDBD1] text-[#1E7A4C] focus:ring-[#1E7A4C] w-4 h-4 cursor-pointer"
+                  className="rounded border-[var(--color-border)] text-[var(--color-success-text)] focus:ring-[var(--color-success-text)] w-4 h-4 cursor-pointer"
                 />
-                <span className="text-[#075158] font-medium flex items-center gap-1.5">
-                  <HeartHandshake className="w-3.5 h-3.5 text-[#C68A3D]" />
+                <span className="text-[var(--color-primary-dark)] font-medium flex items-center gap-1.5">
+                  <HeartHandshake className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                   <span>Se contactó y notificó oportunamente al familiar / acudiente responsable</span>
                 </span>
               </label>
@@ -509,10 +509,10 @@ export const RegisterIncidentModal: React.FC = () => {
                   type="checkbox"
                   checked={registrarEnBitacora}
                   onChange={(e) => setRegistrarEnBitacora(e.target.checked)}
-                  className="rounded border-[#DEDBD1] text-[#075158] focus:ring-[#075158] w-4 h-4 cursor-pointer"
+                  className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)] focus:ring-[var(--color-primary-dark)] w-4 h-4 cursor-pointer"
                 />
-                <span className="text-[#075158] font-medium flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-[#075158]" />
+                <span className="text-[var(--color-primary-dark)] font-medium flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5 text-[var(--color-primary-dark)]" />
                   <span>Insertar automáticamente una nota de alerta en la Bitácora Clínica del Paciente</span>
                 </span>
               </label>
@@ -521,12 +521,12 @@ export const RegisterIncidentModal: React.FC = () => {
         </form>
 
         {/* Pie del Modal con Botones de Acción */}
-        <div className="px-6 py-4 border-t border-[#DEDBD1] bg-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 border-t border-[var(--color-border)] bg-white flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            className="px-4 py-2 text-xs font-bold text-[#5C6058] hover:text-[#075158] hover:bg-[#F7F7F8] rounded-xl transition-colors cursor-pointer border border-[#DEDBD1]"
+            className="px-4 py-2 text-xs font-bold text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] hover:bg-[var(--color-page-bg)] rounded-xl transition-colors cursor-pointer border border-[var(--color-border)]"
           >
             Cancelar
           </button>
@@ -535,7 +535,7 @@ export const RegisterIncidentModal: React.FC = () => {
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="px-5 py-2.5 bg-[#A4453A] hover:bg-[#8B3A31] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 bg-[var(--color-alert-text)] hover:bg-[#8B3A31] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <>
