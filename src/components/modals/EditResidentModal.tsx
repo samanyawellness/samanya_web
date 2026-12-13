@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
+import { useUnsavedClose } from '../../hooks/useUnsavedClose';
 import {
   X,
   Save,
@@ -110,15 +111,19 @@ export const EditResidentModal: React.FC = () => {
       setNuevoArchivoClase('Historia Clínica / Epicrisis');
       setObservacionCambioEstado('');
       setActiveTab('personales');
+      setHasEdited(false);
     }
   }, [editingResidente]);
 
-  if (!isEditResidenteOpen || !editingResidente) return null;
+  const [hasEdited, setHasEdited] = useState(false);
 
-  const handleClose = () => {
+  const handleClose = useUnsavedClose(hasEdited, () => {
     setIsEditResidenteOpen(false);
     setEditingResidente(null);
-  };
+    setHasEdited(false);
+  });
+
+  if (!isEditResidenteOpen || !editingResidente) return null;
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -383,7 +388,7 @@ export const EditResidentModal: React.FC = () => {
         </div>
 
         {/* Formulario */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+        <form onSubmit={handleSubmit} onChange={() => setHasEdited(true)} className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* TAB 1: DATOS PERSONALES */}
           {activeTab === 'personales' && (
             <div className="space-y-6 animate-in fade-in duration-150">
@@ -687,7 +692,7 @@ export const EditResidentModal: React.FC = () => {
                     </label>
                     <textarea
                       rows={3}
-                      placeholder="Ej. Se traslada a centro hospitalario de urgencia por cuadro respiratorio / Residente regresa a sede tras hospitalización..."
+                      placeholder="Ej. Traslado a urgencias o reingreso a sede"
                       value={observacionCambioEstado}
                       onChange={(e) => setObservacionCambioEstado(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] placeholder:text-[var(--color-text-sec)] shadow-inner"
@@ -762,7 +767,7 @@ export const EditResidentModal: React.FC = () => {
                     rows={3}
                     value={formData.alertasClinicas || ''}
                     onChange={(e) => setFormData({ ...formData, alertasClinicas: e.target.value })}
-                    placeholder="Ej. Alergia a la penicilina, antecedentes de caídas, hipertenso controlado"
+                    placeholder="Ej. Alergias, caídas, hipertensión"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
                   />
                 </div>
@@ -786,7 +791,7 @@ export const EditResidentModal: React.FC = () => {
                     </label>
                     <input
                       type="text"
-                      placeholder="Ej. Losartán 50mg, Enoxaparina..."
+                      placeholder="Ej. Losartán 50 mg"
                       value={nuevoMed.medicamento}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, medicamento: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
@@ -799,7 +804,7 @@ export const EditResidentModal: React.FC = () => {
                     </label>
                     <input
                       type="text"
-                      placeholder="Ej. 1 tableta, 10 ml, 500 mg..."
+                      placeholder="Ej. 1 tableta, 10 ml"
                       value={nuevoMed.cantidad}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, cantidad: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
@@ -815,7 +820,7 @@ export const EditResidentModal: React.FC = () => {
                     <input
                       type="text"
                       list="frecuencias-sugeridas-edit"
-                      placeholder="Ej. Cada 8 horas, En el desayuno..."
+                      placeholder="Ej. Cada 8 horas"
                       value={nuevoMed.frecuencia}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, frecuencia: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
@@ -850,7 +855,7 @@ export const EditResidentModal: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. Tomar en ayunas con abundante agua..."
+                    placeholder="Ej. Tomar en ayunas"
                     value={nuevoMed.indicaciones}
                     onChange={(e) => setNuevoMed({ ...nuevoMed, indicaciones: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
@@ -995,7 +1000,7 @@ export const EditResidentModal: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. Epicrisis reciente de hospitalización, Exámenes de sangre, Consentimiento firmado..."
+                    placeholder="Ej. Epicrisis, exámenes de sangre"
                     value={nuevoArchivoDescripcion}
                     onChange={(e) => setNuevoArchivoDescripcion(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
@@ -1157,7 +1162,7 @@ export const EditResidentModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
               >
                 <span>{loading ? 'Guardando...' : 'Guardar Cambios'}</span>
               </button>

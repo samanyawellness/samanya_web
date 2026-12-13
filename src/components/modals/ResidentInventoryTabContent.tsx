@@ -365,7 +365,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                 Sin Insumos en Custodia para este Residente
               </h5>
               <p className="text-xs text-[var(--color-text-sec)] max-w-md mx-auto leading-relaxed">
-                Cuando los familiares entreguen pañales, suplementos nutricionales o insumos personales, puedes registrarlos aquí con su factor de empaque y conversión automática a unidades.
+                Registra aquí los insumos personales entregados por familiares.
               </p>
               <button
                 type="button"
@@ -409,7 +409,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                           {ins.nombreArticulo}
                         </h5>
                         <p className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
-                          <Building2 className="w-3 h-3 text-[var(--color-primary)]" />
+                          <Building2 className="w-3 h-3" />
                           <span>Custodiado en: <strong>{ins.bodegaNombre}</strong></span>
                         </p>
                       </div>

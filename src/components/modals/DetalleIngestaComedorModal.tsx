@@ -291,7 +291,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
             </label>
             <textarea
               rows={2}
-              placeholder="Ej: Rechazó proteína, refiere inapetencia / Comió con agrado en posición erguida..."
+              placeholder="Ej. Rechazó proteína / Comió con agrado"
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
               className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] resize-none"
@@ -311,7 +311,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               <span>{submitting ? 'Guardando...' : 'Guardar Ingesta'}</span>
             </button>

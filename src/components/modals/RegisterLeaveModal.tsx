@@ -355,7 +355,7 @@ export const RegisterLeaveModal: React.FC = () => {
             <textarea
               required
               rows={3}
-              placeholder="Describa el motivo de la incapacidad, permiso o periodo de vacaciones (ej. Cuadro de gastroenteritis con reposo médico certificado por EPS)..."
+              placeholder="Ej. Incapacidad médica, permiso o vacaciones"
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all resize-none placeholder:text-[var(--color-text-sec)]"

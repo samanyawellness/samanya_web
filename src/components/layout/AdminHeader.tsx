@@ -139,7 +139,7 @@ export const AdminHeader: React.FC = () => {
               >
                 <div>
                   <div className="text-sm font-semibold">{sede.nombre}</div>
-                  <div className="text-xs text-[var(--color-text-sec)]">{sede.ciudad} • Cap: {sede.capacidadTotal}</div>
+                  <div className="text-xs font-normal text-[var(--color-text-sec)]">{sede.ciudad} • Cap: {sede.capacidadTotal}</div>
                 </div>
                 {sede.id === activeSedeId && (
                   <CheckCircle2 className="w-4 h-4 text-[var(--color-success-text)]" />

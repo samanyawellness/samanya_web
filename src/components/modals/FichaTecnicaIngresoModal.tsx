@@ -40,7 +40,7 @@ import {
   Residente
 } from '../../types';
 
-type FichaTab = 'historia' | 'genograma' | 'multidimensional' | 'riesgos' | 'formalizacion';
+type FichaTab = 'historia' | 'multidimensional' | 'riesgos' | 'formalizacion';
 
 interface FichaTecnicaIngresoModalProps {
   embeddedResidente?: Residente;
@@ -56,8 +56,20 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
     estadosCiviles,
     guardarFichaIngreso,
     cargarFichaIngreso,
-    familiares
+    familiares,
+    trabajadores
   } = useAdmin();
+
+  const colaboradorActual = useMemo(() => {
+    return trabajadores.find(
+      (t) =>
+        (t.idUsuario && currentUser?.id && t.idUsuario === currentUser.id) ||
+        (t.email && currentUser?.email && t.email.toLowerCase() === currentUser.email.toLowerCase()) ||
+        (t.nombreCompleto && currentUser?.nombreCompleto && t.nombreCompleto.toLowerCase() === currentUser.nombreCompleto.toLowerCase())
+    );
+  }, [trabajadores, currentUser]);
+
+  const cargoAsignadoEvaluador = colaboradorActual?.cargo || currentUser?.nombreRol || '';
 
   const activeResident = embeddedResidente || selectedResidenteParaFicha;
   const isModalOrEmbeddedOpen = Boolean(embeddedResidente) || isFichaIngresoOpen;
@@ -77,7 +89,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
   const [nombreEvaluador, setNombreEvaluador] = useState(
     currentUser?.nombreCompleto || 'Equipo Interdisciplinario Samanya'
   );
-  const [cargoEvaluador, setCargoEvaluador] = useState('Director(a) de Cuidados');
+  const [cargoEvaluador, setCargoEvaluador] = useState(cargoAsignadoEvaluador);
 
   // Pestaña 1: Datos Personales & Historia de Vida
   const [lugarNacimiento, setLugarNacimiento] = useState('');
@@ -247,6 +259,10 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
     }
     setNodosGenograma(nodosBase);
 
+    // Precargar evaluador y cargo asignado por defecto
+    setNombreEvaluador(currentUser?.nombreCompleto || 'Equipo Interdisciplinario Samanya');
+    setCargoEvaluador(cargoAsignadoEvaluador);
+
     // Consultar valoración previa en Oracle
     setCargando(true);
     cargarFichaIngreso(res.id)
@@ -256,7 +272,11 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
           setCodigoFicha(data.codigo_ficha || data.codigoFicha || '');
           if (data.fecha_valoracion) setFechaValoracion(String(data.fecha_valoracion).slice(0, 10));
           if (data.nombre_evaluador) setNombreEvaluador(data.nombre_evaluador);
-          if (data.cargo_evaluador) setCargoEvaluador(data.cargo_evaluador);
+          if (data.cargo_evaluador && data.cargo_evaluador !== 'Director(a) de Cuidados') {
+            setCargoEvaluador(data.cargo_evaluador);
+          } else if (cargoAsignadoEvaluador) {
+            setCargoEvaluador(cargoAsignadoEvaluador);
+          }
           if (data.lugar_crecimiento) setLugarCrecimiento(data.lugar_crecimiento);
           if (data.acontecimientos_importantes) setAcontecimientosImportantes(data.acontecimientos_importantes);
           if (data.perdidas_duelos_significativos) setPerdidasDuelosSignificativos(data.perdidas_duelos_significativos);
@@ -542,7 +562,174 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
   };
 
   const handlePrint = () => {
-    window.print();
+    if (!activeResident) return;
+    const printWindow = window.open('', '_blank', 'width=920,height=740');
+    if (!printWindow) {
+      window.print();
+      return;
+    }
+
+    const esc = (val: string | number | undefined | null) => {
+      if (val === undefined || val === null || val === '') return 'No registrado';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    };
+
+    const estadoCivilNombre =
+      estadosCiviles.find((ec) => ec.id === idEstadoCivil)?.nombre || 'No registrado';
+    const firmaHtml = firmaGuardada
+      ? `<div style="margin-top:8px;"><img src="${firmaGuardada}" alt="Firma registrada" style="max-height:90px;border:1px solid #DEDBD1;border-radius:8px;padding:6px;background:#fff;" /></div>`
+      : '<div style="margin-top:8px;color:#5C6058;font-style:italic;">Sin firma registrada</div>';
+
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html lang="es">
+      <head>
+        <meta charset="UTF-8" />
+        <title>Ficha del Residente - ${esc(activeResident.nombreCompleto)}</title>
+        <style>
+          * { box-sizing: border-box; }
+          body { font-family: 'Segoe UI', Arial, sans-serif; color: #292A24; margin: 24px; font-size: 12px; line-height: 1.45; }
+          .doc-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #075158; padding-bottom: 12px; margin-bottom: 18px; }
+          .doc-title { font-size: 18px; font-weight: 700; color: #075158; margin: 0; }
+          .doc-sub { font-size: 11px; color: #5C6058; margin-top: 2px; }
+          .section { margin-bottom: 18px; page-break-inside: avoid; }
+          .section-title { font-size: 13px; font-weight: 700; color: #075158; border-bottom: 1px solid #DEDBD1; padding-bottom: 4px; margin: 0 0 10px 0; }
+          .sub-title { font-size: 12px; font-weight: 700; color: #292A24; margin: 12px 0 6px 0; }
+          .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; }
+          .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px; }
+          .field { background: #F7F7F8; padding: 7px 10px; border-radius: 8px; }
+          .field-label { font-size: 10px; font-weight: 700; color: #5C6058; display: block; margin-bottom: 2px; }
+          .field-val { font-size: 12px; color: #292A24; word-break: break-word; }
+          @media print { body { margin: 12mm; } }
+        </style>
+      </head>
+      <body>
+        <div class="doc-header">
+          <div>
+            <h1 class="doc-title">Ficha Integral del Residente</h1>
+            <div class="doc-sub">${esc(activeSede?.nombre || 'Sede Samanya')} • Expediente ${esc(activeResident.codigoExpediente)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;color:#075158;">${esc(codigoFicha || 'Valoración de Ingreso')}</div>
+            <div class="doc-sub">Fecha de valoración: ${esc(fechaValoracion)}</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">1. Datos Básicos del Residente</h2>
+          <div class="grid">
+            <div class="field"><span class="field-label">Nombre Completo</span><span class="field-val">${esc(activeResident.nombreCompleto)}</span></div>
+            <div class="field"><span class="field-label">Identificación</span><span class="field-val">${esc(activeResident.tipoIdentificacion)} ${esc(activeResident.identificacion)}</span></div>
+            <div class="field"><span class="field-label">Edad</span><span class="field-val">${esc(activeResident.edad)} años</span></div>
+            <div class="field"><span class="field-label">Fecha de Nacimiento</span><span class="field-val">${esc(activeResident.fechaNacimiento)}</span></div>
+            <div class="field"><span class="field-label">Género</span><span class="field-val">${activeResident.genero === 'F' ? 'Femenino' : activeResident.genero === 'M' ? 'Masculino' : esc(activeResident.genero)}</span></div>
+            <div class="field"><span class="field-label">Estado</span><span class="field-val">${esc(activeResident.estado)}</span></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">2. Información General</h2>
+          <div class="grid">
+            <div class="field"><span class="field-label">Grupo Sanguíneo</span><span class="field-val">${esc(activeResident.tipoSangre)}</span></div>
+            <div class="field"><span class="field-label">EPS / Asegurador</span><span class="field-val">${esc(activeResident.eps)}</span></div>
+            <div class="field"><span class="field-label">Plan Complementario</span><span class="field-val">${esc(activeResident.planComplementario)}</span></div>
+            <div class="field"><span class="field-label">Habitación / Cama</span><span class="field-val">Hab. ${esc(activeResident.habitacion)}${activeResident.cama ? ` · ${esc(activeResident.cama)}` : ''}</span></div>
+            <div class="field"><span class="field-label">Movilidad</span><span class="field-val">${esc(activeResident.nivelMovilidad)}</span></div>
+            <div class="field"><span class="field-label">Dieta</span><span class="field-val">${esc(activeResident.tipoDieta)}</span></div>
+            <div class="field"><span class="field-label">Fecha de Ingreso</span><span class="field-val">${esc(activeResident.fechaIngreso)}</span></div>
+            <div class="field" style="grid-column: span 2;"><span class="field-label">Alertas Médicas / Alergias</span><span class="field-val">${esc(activeResident.alertasClinicas || 'Sin alertas registradas')}</span></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">3. Valoración de Ingreso</h2>
+          <div class="grid" style="margin-bottom:10px;">
+            <div class="field"><span class="field-label">Profesional Evaluador(a)</span><span class="field-val">${esc(nombreEvaluador)}</span></div>
+            <div class="field"><span class="field-label">Cargo / Especialidad</span><span class="field-val">${esc(cargoEvaluador)}</span></div>
+            <div class="field"><span class="field-label">Fecha de Valoración</span><span class="field-val">${esc(fechaValoracion)}</span></div>
+          </div>
+
+          <h3 class="sub-title">3.1 Historia & Vida</h3>
+          <div class="grid-2">
+            <div class="field"><span class="field-label">Lugar de Nacimiento</span><span class="field-val">${esc(lugarNacimiento)}</span></div>
+            <div class="field"><span class="field-label">Lugar de Crecimiento</span><span class="field-val">${esc(lugarCrecimiento)}</span></div>
+            <div class="field"><span class="field-label">Estado Civil</span><span class="field-val">${esc(estadoCivilNombre)}</span></div>
+            <div class="field"><span class="field-label">Ocupación Histórica</span><span class="field-val">${esc(ocupacionHistorica)}</span></div>
+            <div class="field"><span class="field-label">Nivel Educativo</span><span class="field-val">${esc(nivelEducativo)}</span></div>
+            <div class="field"><span class="field-label">Religión / Creencia</span><span class="field-val">${esc(religionCreencia)}</span></div>
+            <div class="field"><span class="field-label">Acontecimientos Importantes</span><span class="field-val">${esc(acontecimientosImportantes)}</span></div>
+            <div class="field"><span class="field-label">Pérdidas y Duelos Significativos</span><span class="field-val">${esc(perdidasDuelosSignificativos)}</span></div>
+            <div class="field"><span class="field-label">Gustos y Pasatiempos</span><span class="field-val">${esc(gustosPasatiemposMusica)}</span></div>
+            <div class="field"><span class="field-label">Costumbres y Tradiciones</span><span class="field-val">${esc(costumbresTradiciones)}</span></div>
+            <div class="field"><span class="field-label">Aspectos de Tranquilidad</span><span class="field-val">${esc(aspectosTranquilidad)}</span></div>
+            <div class="field"><span class="field-label">Temores o Incomodidades</span><span class="field-val">${esc(aspectosTemorIncomodidad)}</span></div>
+            <div class="field"><span class="field-label">Rasgos de Personalidad</span><span class="field-val">${esc(rasgosPersonalidad)}</span></div>
+            <div class="field"><span class="field-label">Rutinas y Hábitos Diarios</span><span class="field-val">${esc(rutinasHabitosDiarios)}</span></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="sub-title">3.2 Valoración Multidimensional</h3>
+          <div class="grid" style="margin-bottom:8px;">
+            <div class="field"><span class="field-label">Tensión Arterial</span><span class="field-val">${signosVitales.tensionArterialSistolica || '--'}/${signosVitales.tensionArterialDiastolica || '--'} mmHg</span></div>
+            <div class="field"><span class="field-label">Frecuencia Cardíaca / Resp.</span><span class="field-val">${signosVitales.frecuenciaCardiaca || '--'} lpm / ${signosVitales.frecuenciaRespiratoria || '--'} rpm</span></div>
+            <div class="field"><span class="field-label">Temp. / SatO2</span><span class="field-val">${signosVitales.temperatura || '--'} °C / ${signosVitales.saturacionOxigeno || '--'} %</span></div>
+            <div class="field"><span class="field-label">Peso / Talla / IMC</span><span class="field-val">${signosVitales.pesoKg || '--'} kg · ${signosVitales.tallaCm || '--'} cm · IMC ${calculoImc.valor || '--'} (${esc(calculoImc.categoria)})</span></div>
+            <div class="field" style="grid-column: span 2;"><span class="field-label">Estado General al Ingreso</span><span class="field-val">${esc(estadoGeneralIngreso)}</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><span class="field-label">Cognitiva y Orientación</span><span class="field-val">${esc(cognitivoOrientacion)}</span></div>
+            <div class="field"><span class="field-label">Emocional y Conductual</span><span class="field-val">${esc(emocionalConductual)}</span></div>
+            <div class="field"><span class="field-label">Movilidad y Marcha</span><span class="field-val">${esc(movilidadFuncional)}</span></div>
+            <div class="field"><span class="field-label">Nutrición y Deglución</span><span class="field-val">${esc(nutricionAlimentacion)}</span></div>
+            <div class="field"><span class="field-label">Eliminación y Continencia</span><span class="field-val">${esc(eliminacionContinencia)}</span></div>
+            <div class="field"><span class="field-label">Higiene y Autocuidado</span><span class="field-val">${esc(higieneAutocuidado)}</span></div>
+            <div class="field"><span class="field-label">Patrón de Sueño</span><span class="field-val">${esc(patronSueno)}</span></div>
+            <div class="field"><span class="field-label">Terapias y Apoyos Externos</span><span class="field-val">${esc(terapiasApoyosExternos)}</span></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="sub-title">3.3 Riesgos & Cuidados</h3>
+          <div class="grid" style="margin-bottom:8px;">
+            <div class="field"><span class="field-label">Riesgo de Caídas</span><span class="field-val">${esc(riesgoCaidas)}</span></div>
+            <div class="field"><span class="field-label">Riesgo UPP</span><span class="field-val">${esc(riesgoUlcerasPresion)}</span></div>
+            <div class="field"><span class="field-label">Riesgo de Fuga</span><span class="field-val">${esc(riesgoFuga)}</span></div>
+            <div class="field"><span class="field-label">Riesgo Broncoaspiración</span><span class="field-val">${esc(riesgoBroncoaspiracion)}</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><span class="field-label">Condiciones Físicas e Inspección de Piel</span><span class="field-val">${esc(condicionesFisicasPiel)}</span></div>
+            <div class="field"><span class="field-label">Ayudas Técnicas y Dispositivos</span><span class="field-val">${esc(ayudasTecnicas)}</span></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="sub-title">3.4 Ingreso y Firma</h3>
+          <div class="grid-2">
+            <div class="field"><span class="field-label">Motivo Principal del Ingreso</span><span class="field-val">${esc(motivoIngreso)}</span></div>
+            <div class="field"><span class="field-label">Disposición hacia la Adaptación</span><span class="field-val">${esc(disposicionAdaptacion)}</span></div>
+            <div class="field"><span class="field-label">Expectativas de la Familia y Acudientes</span><span class="field-val">${esc(expectativasIngreso)}</span></div>
+            <div class="field"><span class="field-label">Recomendaciones para el Plan Integral de Cuidados</span><span class="field-val">${esc(recomendacionesPlanCuidados)}</span></div>
+            <div class="field"><span class="field-label">Responsable / Acudiente de Entrega</span><span class="field-val">${esc(nombreEntregaResponsable)} (${esc(parentescoEntrega)}) • ${esc(identificacionEntrega)} • Tel: ${esc(telefonoEntrega)}</span></div>
+            <div class="field"><span class="field-label">Firma del Responsable o Acudiente</span>${firmaHtml}</div>
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    printWindow.document.open();
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+
+    setTimeout(() => {
+      printWindow.focus();
+      printWindow.print();
+    }, 300);
   };
 
   if (!isModalOrEmbeddedOpen || !activeResident) return null;
@@ -639,8 +826,8 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
         </div>
         )}
 
-        {/* Barra de Pestañas (5 Secciones) */}
-        <div className={`bg-[var(--color-surface-hover)] rounded-2xl border border-[var(--color-border)] p-1 grid grid-cols-2 sm:grid-cols-5 gap-1 shrink-0 ${embeddedResidente ? '' : 'mx-4 mt-3'}`}>
+        {/* Barra de Pestañas (4 Secciones) */}
+        <div className={`bg-[var(--color-surface-hover)] rounded-2xl border border-[var(--color-border)] p-1 grid grid-cols-2 sm:grid-cols-4 gap-1 shrink-0 ${embeddedResidente ? '' : 'mx-4 mt-3'}`}>
           <button
             type="button"
             onClick={() => setActiveTab('historia')}
@@ -655,21 +842,6 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
 
           <button
             type="button"
-            onClick={() => setActiveTab('genograma')}
-            className={`py-2 px-2 text-xs font-bold flex items-center justify-center gap-1.5 rounded-xl transition-all cursor-pointer text-center ${
-              activeTab === 'genograma'
-                ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
-                : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
-            }`}
-          >
-            <span className="truncate">2. Red Familiar</span>
-            <span className="text-[10px] font-sans px-1.5 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-bold shrink-0">
-              {nodosGenograma.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setActiveTab('multidimensional')}
             className={`py-2 px-2 text-xs font-bold flex items-center justify-center rounded-xl transition-all cursor-pointer text-center ${
               activeTab === 'multidimensional'
@@ -677,7 +849,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                 : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <span className="truncate">3. Multidimensional</span>
+            <span className="truncate">2. Multidimensional</span>
           </button>
 
           <button
@@ -689,7 +861,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                 : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <span className="truncate">4. Riesgos & Cuidados</span>
+            <span className="truncate">3. Riesgos & Cuidados</span>
             <span
               className={`text-[10px] font-bold px-1.5 py-0.5 rounded-lg shrink-0 ${
                 riesgoCaidas === 'ALTO' || riesgoUlcerasPresion === 'ALTO'
@@ -710,7 +882,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                 : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
             }`}
           >
-            <span className="truncate">5. Concepto & Firmas</span>
+            <span className="truncate">4. Ingreso y Firma</span>
           </button>
         </div>
 
@@ -763,7 +935,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Bloque Datos Biográficos del Adulto Mayor */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <User className="w-4 h-4 text-[var(--color-accent)]" />
+                  <User className="w-4 h-4 text-[var(--color-primary-dark)]" />
                   <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Historia Personal, Biográfica y Civil
                   </h4>
@@ -819,7 +991,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <input
                       type="text"
-                      placeholder="Ej. Docente de Primaria / Comerciante"
+                      placeholder="Ej. Docente, comerciante"
                       value={ocupacionHistorica}
                       onChange={(e) => setOcupacionHistorica(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
@@ -851,7 +1023,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <input
                       type="text"
-                      placeholder="Ej. Católica practicante / Cristiana / Ninguna"
+                      placeholder="Ej. Católica, cristiana, ninguna"
                       value={religionCreencia}
                       onChange={(e) => setReligionCreencia(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
@@ -866,7 +1038,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={3}
-                      placeholder="Hitos de vida significativos, matrimonio, viajes, logros profesionales o personales..."
+                      placeholder="Ej. Matrimonio, viajes, logros"
                       value={acontecimientosImportantes}
                       onChange={(e) => setAcontecimientosImportantes(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -879,7 +1051,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={3}
-                      placeholder="Fallecimiento de cónyuge, hijos, hermanos, cambios de domicilio o pérdida de autonomía..."
+                      placeholder="Ej. Duelos o cambios importantes"
                       value={perdidasDuelosSignificativos}
                       onChange={(e) => setPerdidasDuelosSignificativos(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -891,7 +1063,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Gustos, Hábitos y Factores Emocionales */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <Heart className="w-4 h-4 text-[#C2185B]" />
+                  <Heart className="w-4 h-4 text-[var(--color-primary-dark)]" />
                   <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Personalidad, Gustos y Bienestar Emocional
                   </h4>
@@ -904,7 +1076,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Música favorita (boleros, clásica), pasatiempos (lectura, tejido, jardinería, dominó)..."
+                      placeholder="Ej. Boleros, lectura, jardinería, dominó"
                       value={gustosPasatiemposMusica}
                       onChange={(e) => setGustosPasatiemposMusica(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -917,7 +1089,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Celebraciones especiales, comidas típicas, devociones religiosas o hábitos arraigados..."
+                      placeholder="Ej. Celebraciones, comidas típicas, devociones"
                       value={costumbresTradiciones}
                       onChange={(e) => setCostumbresTradiciones(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -930,7 +1102,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Estar acompañado, escuchar música suave, ver fotografías, pasear por el jardín..."
+                      placeholder="Ej. Música suave, compañía, pasear por el jardín"
                       value={aspectosTranquilidad}
                       onChange={(e) => setAspectosTranquilidad(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[#F0F8F4] border border-[#BDE0D0] rounded-xl focus:border-[var(--color-success-text)] outline-hidden resize-none"
@@ -943,7 +1115,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Ruidos fuertes, oscuridad, estar solo en la noche, personas desconocidas..."
+                      placeholder="Ej. Ruidos fuertes, oscuridad, estar solo"
                       value={aspectosTemorIncomodidad}
                       onChange={(e) => setAspectosTemorIncomodidad(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[#FDF2F1] border border-[#F5C2BE] rounded-xl focus:border-[var(--color-alert-text)] outline-hidden resize-none"
@@ -958,7 +1130,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <input
                       type="text"
-                      placeholder="Ej. Alegre, sociable, reflexivo, reservado, con carácter fuerte, afectuoso..."
+                      placeholder="Ej. Alegre, sociable, reservado"
                       value={rasgosPersonalidad}
                       onChange={(e) => setRasgosPersonalidad(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
@@ -971,7 +1143,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <input
                       type="text"
-                      placeholder="Ej. Se levanta a las 6am, toma café inmediatamente, siesta a las 2pm..."
+                      placeholder="Ej. Desayuno 7 a.m., siesta 2 p.m."
                       value={rutinasHabitosDiarios}
                       onChange={(e) => setRutinasHabitosDiarios(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
@@ -979,291 +1151,11 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                   </div>
                 </div>
               </div>
-
-              {/* Motivo de Ingreso y Adaptación */}
-              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <Clock className="w-4 h-4 text-[var(--color-primary)]" />
-                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
-                    Ingreso a la Institución y Proceso de Adaptación
-                  </h4>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
-                      Motivo Principal del Ingreso
-                    </label>
-                    <textarea
-                      rows={2}
-                      placeholder="Causa por la que la familia y el residente deciden institucionalizarse (necesidad de cuidados 24/7, soledad, rehabilitación)..."
-                      value={motivoIngreso}
-                      onChange={(e) => setMotivoIngreso(e.target.value)}
-                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
-                      Disposición hacia la Adaptación
-                    </label>
-                    <select
-                      value={disposicionAdaptacion}
-                      onChange={(e) => setDisposicionAdaptacion(e.target.value as any)}
-                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
-                    >
-                      <option value="Muy Favorable">Muy Favorable (Desea ingresar)</option>
-                      <option value="Favorable">Favorable (Acepta con agrado)</option>
-                      <option value="Reservada">Reservada (Con cautela o expectativa)</option>
-                      <option value="Reticente / Oposición">Reticente / Con Oposición</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
-                    Expectativas del Adulto Mayor y su Familia frente a Samanya
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Qué esperan de la estancia, metas de socialización, acompañamiento médico y bienestar..."
-                    value={expectativasIngreso}
-                    onChange={(e) => setExpectativasIngreso(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
-                  />
-                </div>
-              </div>
             </div>
           )}
 
           {/* ======================================================== */}
-          {/* PESTAÑA 2: GENOGRAMA & RED FAMILIAR                     */}
-          {/* ======================================================== */}
-          {activeTab === 'genograma' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
-              
-              {/* Visor Interactivo del Genograma */}
-              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
-                <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
-                  <div className="flex items-center gap-2">
-                    <HeartHandshake className="w-4 h-4 text-[var(--color-primary)]" />
-                    <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
-                      Genograma Estructurado y Red Afectiva
-                    </h4>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setMostrarModalNodo(true)}
-                    className="px-3 py-1.5 rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-                    <span>Agregar Miembro a la Red</span>
-                  </button>
-                </div>
-
-                {/* Lienzo Visual SVG del Genograma */}
-                <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] overflow-x-auto min-h-[220px] flex items-center justify-center">
-                  <div className="flex flex-wrap items-center justify-center gap-4 py-2">
-                    {nodosGenograma.map((nodo) => {
-                      const esFocal = nodo.parentesco.includes('Residente');
-                      return (
-                        <div
-                          key={nodo.id}
-                          className={`relative p-3 rounded-2xl border-2 transition-all flex flex-col items-center min-w-[130px] max-w-[160px] text-center shadow-xs ${
-                            esFocal
-                              ? 'bg-[var(--color-surface-muted)] from-[var(--color-primary-dark)] to-[var(--color-primary)] text-white border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]/30'
-                              : nodo.fallecido
-                              ? 'bg-[var(--color-surface-muted)] text-[var(--color-text-sec)] border-[var(--color-border)] opacity-70'
-                              : nodo.esCercaniaAfectiva
-                              ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-accent)]'
-                              : 'bg-white text-[var(--color-primary-dark)] border-[var(--color-border)]'
-                          }`}
-                        >
-                          {/* Figura geométrica genograma: Cuadrado (M) o Círculo (F) */}
-                          <div
-                            className={`w-9 h-9 flex items-center justify-center mb-1.5 font-bold text-xs ${
-                              nodo.genero === 'F' ? 'rounded-full' : 'rounded-lg'
-                            } ${
-                              esFocal
-                                ? 'bg-[var(--color-accent)] text-[var(--color-primary-dark)]'
-                                : nodo.fallecido
-                                ? 'bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] line-through'
-                                : 'bg-[var(--color-primary-dark)]/10 text-[var(--color-primary-dark)]'
-                            }`}
-                          >
-                            {nodo.fallecido ? '†' : nodo.genero}
-                          </div>
-
-                          <div className="font-bold text-xs truncate w-full" title={nodo.nombre}>
-                            {nodo.nombre}
-                          </div>
-                          <div className="text-[10px] font-medium opacity-80">
-                            {nodo.parentesco}
-                          </div>
-
-                          {/* Badges de soporte */}
-                          <div className="flex items-center gap-1 mt-1.5">
-                            {nodo.esCercaniaAfectiva && (
-                              <span
-                                className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]"
-                                title="Persona de mayor cercanía afectiva"
-                              >
-                                Afectivo
-                              </span>
-                            )}
-                            {nodo.asumeCuidado && (
-                              <span
-                                className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[var(--color-success-bg)] text-[var(--color-success-text)]"
-                                title="Asume principalmente acompañamiento"
-                              >
-                                Cuidador
-                              </span>
-                            )}
-                          </div>
-
-                          {!esFocal && (
-                            <button
-                              type="button"
-                              onClick={() => handleEliminarNodo(nodo.id)}
-                              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[var(--color-alert-text)] hover:bg-[var(--color-alert-text)] text-white flex items-center justify-center text-[10px] shadow-xs cursor-pointer"
-                              title="Remover miembro"
-                            >
-                              
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Leyenda del Genograma */}
-                <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[var(--color-text-sec)] pt-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded-lg bg-[var(--color-surface-subtle)] border border-[var(--color-border)] inline-block" />
-                    <span>Hombre (Cuadrado)</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded-full bg-[var(--color-surface-subtle)] border border-[var(--color-border)] inline-block" />
-                    <span>Mujer (Círculo)</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[var(--color-alert-text)] font-bold"></span>
-                    <span>Cercanía Afectiva</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[var(--color-success-text)] font-bold"></span>
-                    <span>Acompañamiento Principal</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-bold">†</span>
-                    <span>Fallecido</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Matriz de Personas Autorizadas para Trámites y Citas */}
-              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <Users className="w-4 h-4 text-[var(--color-accent)]" />
-                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
-                    Acudientes Registrados y Permisos de Representación
-                  </h4>
-                </div>
-
-                <div className="divide-y divide-[var(--color-border)]">
-                  {activeResident.acudientes && activeResident.acudientes.length > 0 ? (
-                    activeResident.acudientes.map((acu) => (
-                      <div key={acu.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                        <div>
-                          <div className="font-bold text-[var(--color-primary-dark)] flex items-center gap-2">
-                            <span>{acu.nombreCompleto}</span>
-                            <span className="text-[10px] font-sans px-2 py-0.2 rounded-full bg-[var(--color-page-bg)] border border-[var(--color-border)] text-[var(--color-text-sec)]">
-                              {acu.parentesco}
-                            </span>
-                            {acu.esPrincipal && (
-                              <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[var(--color-success-bg)] text-[var(--color-success-text)]">
-                                Acudiente Principal
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-[var(--color-text-sec)] mt-0.5">
-                            Tel: {acu.telefono} • Email: {acu.email}
-                          </p>
-                        </div>
-
-                        {/* Matriz de checkboxes autorizaciones */}
-                        <div className="flex flex-wrap items-center gap-3">
-                          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[var(--color-text-main)]">
-                            <input
-                              type="checkbox"
-                              defaultChecked={acu.autorizadoInfoMedica ?? true}
-                              className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
-                            />
-                            <span>Info Médica</span>
-                          </label>
-
-                          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[var(--color-text-main)]">
-                            <input
-                              type="checkbox"
-                              defaultChecked={acu.autorizadoAcompanarCitas ?? true}
-                              className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
-                            />
-                            <span>Acompañar Citas</span>
-                          </label>
-
-                          <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[var(--color-text-main)]">
-                            <input
-                              type="checkbox"
-                              defaultChecked={acu.autorizadoTramites ?? true}
-                              className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
-                            />
-                            <span>Trámites / Pagos</span>
-                          </label>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-xs text-[var(--color-text-sec)] py-2">
-                      No hay acudientes vinculados a este residente aún.
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Dinámica Familiar y Red No Familiar */}
-              <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
-                    Red de Apoyo No Familiar (Amigos, Vecinos, Antiguos Cuidadores)
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Mencione amistades cercanas, grupo parroquial, vecinos de confianza o cuidadores previos..."
-                    value={redApoyoNoFamiliar}
-                    onChange={(e) => setRedApoyoNoFamiliar(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
-                    Situaciones Familiares Relevantes y Dinámica Afectiva
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Describa conflictos latentes, distancia geográfica de los hijos, disponibilidad de visitas..."
-                    value={situacionesRelevantes}
-                    onChange={(e) => setSituacionesRelevantes(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ======================================================== */}
-          {/* PESTAÑA 3: VALORACIÓN MULTIDIMENSIONAL INTEGRAL          */}
+          {/* PESTAÑA 2: VALORACIÓN MULTIDIMENSIONAL INTEGRAL          */}
           {/* ======================================================== */}
           {activeTab === 'multidimensional' && (
             <div className="space-y-6 animate-in fade-in duration-150">
@@ -1272,7 +1164,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
                   <div className="flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[#E65100]" />
+                    <Activity className="w-4 h-4 text-[var(--color-primary-dark)]" />
                     <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                       Signos Vitales y Antropometría al Ingreso
                     </h4>
@@ -1449,7 +1341,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. Residente ingresa consciente, hidratado, afebril, hemodinámicamente estable en silla de ruedas..."
+                    placeholder="Ej. Consciente, estable, en silla de ruedas"
                     value={estadoGeneralIngreso}
                     onChange={(e) => setEstadoGeneralIngreso(e.target.value)}
                     className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
@@ -1460,7 +1352,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Dimensiones Clínicas y Funcionales */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <Stethoscope className="w-4 h-4 text-[var(--color-primary)]" />
+                  <Stethoscope className="w-4 h-4 text-[var(--color-primary-dark)]" />
                   <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Evaluación por Sistemas y Actividades de la Vida Diaria (AVD)
                   </h4>
@@ -1473,7 +1365,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Orientación alopsíquica y autopsíquica, memoria a corto y largo plazo, juicio..."
+                      placeholder="Ej. Orientación, memoria, juicio"
                       value={cognitivoOrientacion}
                       onChange={(e) => setCognitivoOrientacion(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1486,7 +1378,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Estado de ánimo, estabilidad afectiva, signos de ansiedad, colaboración..."
+                      placeholder="Ej. Ánimo, ansiedad, colaboración"
                       value={emocionalConductual}
                       onChange={(e) => setEmocionalConductual(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1499,7 +1391,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Capacidad para caminar, levantarse de cama o silla, equilibrio estático y dinámico..."
+                      placeholder="Ej. Marcha, equilibrio, traslados"
                       value={movilidadFuncional}
                       onChange={(e) => setMovilidadFuncional(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1512,7 +1404,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Tolerancia a vía oral, reflejo de deglución, uso de prótesis dental, preferencias..."
+                      placeholder="Ej. Deglución, apetito, prótesis"
                       value={nutricionAlimentacion}
                       onChange={(e) => setNutricionAlimentacion(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1525,7 +1417,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Continencia vesical y fecal, uso de pañal protector, hábito intestinal..."
+                      placeholder="Ej. Continencia, uso de pañal"
                       value={eliminacionContinencia}
                       onChange={(e) => setEliminacionContinencia(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1538,7 +1430,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Nivel de asistencia requerido para el baño, vestirse, cepillado y acicalamiento..."
+                      placeholder="Ej. Asistencia en baño y vestido"
                       value={higieneAutocuidado}
                       onChange={(e) => setHigieneAutocuidado(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1551,7 +1443,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Horas promedio de sueño, insomnio de conciliación, despertares nocturnos, siestas..."
+                      placeholder="Ej. Horas de sueño, insomnio"
                       value={patronSueno}
                       onChange={(e) => setPatronSueno(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1564,7 +1456,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="Fisioterapia, fonoaudiología, terapia ocupacional, citas de control especialista..."
+                      placeholder="Ej. Fisioterapia, fonoaudiología"
                       value={terapiasApoyosExternos}
                       onChange={(e) => setTerapiasApoyosExternos(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1584,7 +1476,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Tarjetas de Selección de Riesgos Clínicos */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <ShieldAlert className="w-4 h-4 text-[#C2185B]" />
+                  <ShieldAlert className="w-4 h-4 text-[var(--color-alert-text)]" />
                   <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Matriz de Riesgos Clínicos Asistenciales
                   </h4>
@@ -1739,7 +1631,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={3}
-                      placeholder="Describa presencia de hematomas, cicatrices quirúrgicas, lunares, lesiones previas o signos de resequedad..."
+                      placeholder="Ej. Hematomas, cicatrices, lesiones en piel"
                       value={condicionesFisicasPiel}
                       onChange={(e) => setCondicionesFisicasPiel(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1752,7 +1644,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </label>
                     <textarea
                       rows={3}
-                      placeholder="Bastón, caminador de ruedas, silla de ruedas de traslado, prótesis dental, audífono, gafas formuladas..."
+                      placeholder="Ej. Bastón, caminador, silla de ruedas, gafas"
                       value={ayudasTecnicas}
                       onChange={(e) => setAyudasTecnicas(e.target.value)}
                       className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1764,30 +1656,61 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
           )}
 
           {/* ======================================================== */}
-          {/* PESTAÑA 5: CONCEPTO, FIRMAS & FORMALIZACIÓN             */}
+          {/* PESTAÑA 4: INGRESO Y FIRMA                               */}
           {/* ======================================================== */}
           {activeTab === 'formalizacion' && (
             <div className="space-y-6 animate-in fade-in duration-150">
-              
-              {/* Concepto General y Plan de Cuidados */}
+
+              {/* Ingreso a la institución */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <FileText className="w-4 h-4 text-[var(--color-success-text)]" />
+                  <Clock className="w-4 h-4 text-[var(--color-primary-dark)]" />
                   <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
-                    Concepto Interdisciplinario y Plan de Atención
+                    Ingreso a la institución
                   </h4>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                      Motivo Principal del Ingreso
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Ej. Cuidados 24/7, rehabilitación, compañía"
+                      value={motivoIngreso}
+                      onChange={(e) => setMotivoIngreso(e.target.value)}
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                      Disposición hacia la Adaptación
+                    </label>
+                    <select
+                      value={disposicionAdaptacion}
+                      onChange={(e) => setDisposicionAdaptacion(e.target.value as any)}
+                      className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
+                    >
+                      <option value="Muy Favorable">Muy Favorable (Desea ingresar)</option>
+                      <option value="Favorable">Favorable (Acepta con agrado)</option>
+                      <option value="Reservada">Reservada (Con cautela o expectativa)</option>
+                      <option value="Reticente / Oposición">Reticente / Con Oposición</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
-                    Concepto General de Ingreso
+                    Expectativas de la Familia y Acudientes
                   </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Síntesis clínica, psicológica y social sobre las condiciones de ingreso del adulto mayor..."
-                    value={conceptoGeneralIngreso}
-                    onChange={(e) => setConceptoGeneralIngreso(e.target.value)}
-                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
+                  <input
+                    type="text"
+                    placeholder="Ej. Socialización, acompañamiento médico y bienestar"
+                    value={expectativasIngreso}
+                    onChange={(e) => setExpectativasIngreso(e.target.value)}
+                    className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden"
                   />
                 </div>
 
@@ -1797,7 +1720,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="Indicaciones prioritarias para enfermería, cuidadores, nutrición y actividades de estimulación..."
+                    placeholder="Ej. Indicaciones para enfermería y nutrición"
                     value={recomendacionesPlanCuidados}
                     onChange={(e) => setRecomendacionesPlanCuidados(e.target.value)}
                     className="w-full text-xs px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden resize-none"
@@ -1808,7 +1731,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Responsable de la Entrega y Declaración */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <User className="w-4 h-4 text-[var(--color-accent)]" />
+                  <User className="w-4 h-4 text-[var(--color-primary-dark)]" />
                   <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
                     Familiar o Responsable que Hace Entrega del Residente
                   </h4>
@@ -1892,38 +1815,40 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </h4>
                   </div>
 
-                  {firmaGuardada && !modoNuevaFirma ? (
+                  {firmaGuardada ? (
                     <span className="text-[11px] font-bold text-[var(--color-success-text)] bg-[var(--color-success-bg)] border border-[var(--color-success-text)]/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
                       <span>Firma Registrada</span>
                     </span>
-                  ) : (
+                  ) : modoNuevaFirma ? (
                     <div className="flex items-center gap-2">
-                      {firmaGuardada && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setModoNuevaFirma(false);
-                            setHasSignature(true);
-                          }}
-                          className="text-xs text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] font-bold cursor-pointer px-2 py-0.5 rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-page-bg)]"
-                        >
-                          Cancelar y mantener actual
-                        </button>
-                      )}
                       <button
                         type="button"
                         onClick={limpiarFirma}
-                        className="text-xs text-[var(--color-alert-text)] hover:text-[var(--color-alert-text)] font-bold flex items-center gap-1 cursor-pointer"
+                        className="text-xs text-[var(--color-alert-text)] font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <Eraser className="w-3.5 h-3.5" />
                         <span>Limpiar Trazo</span>
                       </button>
+                      <button
+                        type="button"
+                        disabled={!hasSignature}
+                        onClick={() => {
+                          if (!canvasRef.current || !hasSignature) return;
+                          const dataUrl = canvasRef.current.toDataURL('image/png');
+                          setFirmaGuardada(dataUrl);
+                          setModoNuevaFirma(false);
+                        }}
+                        className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Confirmar Firma</span>
+                      </button>
                     </div>
-                  )}
+                  ) : null}
                 </div>
 
-                {firmaGuardada && !modoNuevaFirma ? (
+                {firmaGuardada ? (
                   <div className="border-2 border-[#BDE0D0] rounded-2xl bg-[#F0F8F4]/30 flex flex-col items-center justify-center p-4 relative min-h-[160px] space-y-3">
                     <div className="bg-white rounded-xl p-3 border border-[var(--color-border)] shadow-2xs w-full max-w-[480px] flex items-center justify-center">
                       <img
@@ -1932,26 +1857,14 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                         className="max-h-[120px] max-w-full object-contain"
                       />
                     </div>
-                    <div className="flex items-center justify-between w-full max-w-[480px] pt-1 text-xs">
+                    <div className="flex items-center justify-center w-full max-w-[480px] pt-1 text-xs">
                       <span className="text-[var(--color-success-text)] font-semibold flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-[var(--color-success-text)]" />
-                        <span>Firma digitalizada guardada y vinculada a la valoración</span>
+                        <span>Firma confirmada y bloqueada en la valoración</span>
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setModoNuevaFirma(true);
-                          setHasSignature(false);
-                        }}
-                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] font-bold border border-[var(--color-accent)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                        title="Reemplazar firma existente con un nuevo trazo"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                        <span>Cambiar / Re-firmar</span>
-                      </button>
                     </div>
                   </div>
-                ) : (
+                ) : modoNuevaFirma ? (
                   <div className="border-2 border-dashed border-[var(--color-border)] rounded-2xl bg-[#FDFCF7] flex flex-col items-center justify-center p-2 relative">
                     <canvas
                       ref={canvasRef}
@@ -1972,6 +1885,22 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                         <span>Firme aquí con el cursor o pantalla táctil</span>
                       </div>
                     )}
+                  </div>
+                ) : (
+                  <div className="p-6 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex flex-col items-center justify-center gap-3 text-center">
+                    <p className="text-xs text-[var(--color-text-sec)]">
+                      Aún no se ha registrado la firma del responsable o acudiente.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModoNuevaFirma(true);
+                        setHasSignature(false);
+                      }}
+                      className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white text-xs font-semibold flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <span>Firmar</span>
+                    </button>
                   </div>
                 )}
               </div>
@@ -2145,7 +2074,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                 <label className="block font-bold text-[var(--color-text-main)] mb-1">Notas / Observaciones</label>
                 <input
                   type="text"
-                  placeholder="Ej. Vive en el exterior, llama todos los domingos..."
+                  placeholder="Ej. Llama todos los domingos"
                   value={nuevoNodo.notas || ''}
                   onChange={(e) => setNuevoNodo((prev) => ({ ...prev, notas: e.target.value }))}
                   className="w-full px-3 py-2 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl outline-hidden focus:border-[var(--color-primary-dark)]"

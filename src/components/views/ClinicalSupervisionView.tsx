@@ -826,7 +826,7 @@ export const ClinicalSupervisionView: React.FC = () => {
                         <button
                           type="submit"
                           disabled={!textoNuevaNota.trim() || isSaving}
-                          className="px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                          className="px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>{isSaving ? 'Guardando...' : 'Guardar en Bitácora'}</span>

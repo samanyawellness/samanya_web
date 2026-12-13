@@ -740,7 +740,7 @@ export const ResidentDetailModal: React.FC = () => {
                               type="text"
                               value={categoriaPersonalizadaNota}
                               onChange={(e) => setCategoriaPersonalizadaNota(e.target.value)}
-                              placeholder="Ej. Terapia ocupacional, Consulta odontológica..."
+                              placeholder="Ej. Terapia ocupacional, odontología"
                               className="w-full p-3 bg-[var(--color-page-bg)] border border-[var(--color-border)] focus:border-[var(--color-primary)] focus:bg-white rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none transition-colors"
                             />
                           </div>
@@ -870,7 +870,7 @@ export const ResidentDetailModal: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--color-border)]/60 text-xs">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-1.5">
-                      <CalendarDays className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+                      <CalendarDays className="w-3.5 h-3.5 text-[var(--color-text-sec)]" />
                       <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">DESDE:</span>
                       <input
                         type="date"
@@ -891,7 +891,7 @@ export const ResidentDetailModal: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                      <Users className="w-3.5 h-3.5 text-[var(--color-text-sec)]" />
                       <span className="font-sans text-[11px] text-[var(--color-text-sec)] font-bold">AUTOR:</span>
                       <select
                         value={filtroAutorBitacora}
@@ -1178,10 +1178,10 @@ export const ResidentDetailModal: React.FC = () => {
                                 </span>
                               )}
                               <span className="text-xs text-[var(--color-text-sec)] font-sans flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-[var(--color-primary)]" />
+                                <Calendar className="w-3 h-3" />
                                 <span>{item.fecha}</span>
                                 <span>•</span>
-                                <Clock className="w-3 h-3 text-[var(--color-primary)]" />
+                                <Clock className="w-3 h-3" />
                                 <span>{item.hora}</span>
                               </span>
                             </div>
@@ -1248,10 +1248,10 @@ export const ResidentDetailModal: React.FC = () => {
                               </span>
                             )}
                             <span className="text-xs text-[var(--color-text-sec)] font-sans flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-[var(--color-primary)]" />
+                              <Calendar className="w-3 h-3" />
                               <span>{item.fecha}</span>
                               <span>•</span>
-                              <Clock className="w-3 h-3 text-[var(--color-primary)]" />
+                              <Clock className="w-3 h-3" />
                               <span>{item.hora}</span>
                             </span>
                           </div>
@@ -1409,11 +1409,11 @@ export const ResidentDetailModal: React.FC = () => {
 
                       <div className="pt-2 border-t border-[var(--color-border)]/60 text-xs text-[var(--color-text-sec)] space-y-1">
                         <div className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+                          <Clock className="w-3.5 h-3.5" />
                           <span>Frecuencia: <strong className="text-[var(--color-primary-dark)]">{med.frecuencia}</strong></span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                          <Calendar className="w-3.5 h-3.5" />
                           <span>
                             Hasta:{' '}
                             <strong className="text-[var(--color-primary-dark)]">
@@ -1478,12 +1478,12 @@ export const ResidentDetailModal: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-5 text-xs text-[var(--color-text-sec)] mt-2 flex-wrap">
                           <span className="flex items-center gap-1.5 font-medium">
-                            <Phone className="w-4 h-4 text-[var(--color-primary)]" />
+                            <Phone className="w-4 h-4" />
                             {acu.telefono}
                           </span>
                           {acu.email && (
                             <span className="flex items-center gap-1.5 font-medium">
-                              <Mail className="w-4 h-4 text-[var(--color-primary)]" />
+                              <Mail className="w-4 h-4" />
                               {acu.email}
                             </span>
                           )}
@@ -1581,7 +1581,7 @@ export const ResidentDetailModal: React.FC = () => {
                       <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Nombre Artículo</label>
                       <input
                         type="text"
-                        placeholder="Ej. Cobija extra, Paquete de toallas"
+                        placeholder="Ej. Cobija, paquete de toallas"
                         value={nuevoArticuloDotacion.nombre}
                         onChange={(e) => setNuevoArticuloDotacion({ ...nuevoArticuloDotacion, nombre: e.target.value })}
                         className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary-dark)]"
@@ -1682,7 +1682,7 @@ export const ResidentDetailModal: React.FC = () => {
                         type="text"
                         value={motivoRecambio}
                         onChange={(e) => setMotivoRecambio(e.target.value)}
-                        placeholder="Ej. Cumplimiento de ciclo anual (12 meses)"
+                        placeholder="Ej. Reposición periódica"
                         className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-primary-dark)]"
                       />
                     </div>
@@ -1706,7 +1706,7 @@ export const ResidentDetailModal: React.FC = () => {
                       type="text"
                       value={observacionesRecambio}
                       onChange={(e) => setObservacionesRecambio(e.target.value)}
-                      placeholder="Ej. Se retira juego de sábanas anterior deteriorado y se entrega juego nuevo color beige."
+                      placeholder="Ej. Cambio de sábanas por desgaste"
                       className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-primary-dark)]"
                     />
                   </div>
@@ -1835,7 +1835,7 @@ export const ResidentDetailModal: React.FC = () => {
                                   className="flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white transition-all cursor-pointer shadow-2xs"
                                   title="Confirmar recepción física y entrega al residente"
                                 >
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
                                   <span>Marcar Entregado</span>
                                 </button>
                               </>
@@ -1883,7 +1883,7 @@ export const ResidentDetailModal: React.FC = () => {
                                     className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-[var(--color-border)] hover:border-[var(--color-primary-dark)] text-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] hover:text-white transition-all cursor-pointer shadow-2xs"
                                     title="Registrar nuevo recambio físico y resetear ciclo"
                                   >
-                                    <RotateCcw className="w-3 h-3 text-[var(--color-accent)]" />
+                                    <RotateCcw className="w-3 h-3" />
                                     <span>Registrar Recambio</span>
                                   </button>
                                 )}

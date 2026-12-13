@@ -1051,7 +1051,7 @@ export const InventoryView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsTrasladoModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-2 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>Solicitar Nuevo Traslado</span>
@@ -1166,7 +1166,7 @@ export const InventoryView: React.FC = () => {
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-sec)]" />
                 <input
                   type="text"
-                  placeholder="Buscar en catálogo por código, nombre o empaque..."
+                  placeholder="Buscar por código, nombre o empaque"
                   value={searchCatalogo}
                   onChange={(e) => setSearchCatalogo(e.target.value)}
                   className="w-full pl-10 pr-8 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
@@ -1200,7 +1200,7 @@ export const InventoryView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsNuevoArticuloModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-2 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
               <span>Nuevo Artículo al Catálogo</span>
@@ -1873,7 +1873,7 @@ const ModalRegistrarTraslado: React.FC<ModalRegistrarTrasladoProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
             >
               {loading ? 'Despachando...' : 'Despachar Traslado'}
             </button>
@@ -1975,7 +1975,7 @@ const ModalNuevoArticulo: React.FC<ModalNuevoArticuloProps> = ({
               required
               value={nombreArticulo}
               onChange={(e) => setNombreArticulo(e.target.value)}
-              placeholder="Ej. Pañal Desechable Adulto Talla M..."
+              placeholder="Ej. Pañal adulto talla M"
               className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)]"
             />
           </div>

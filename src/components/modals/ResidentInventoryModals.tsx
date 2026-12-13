@@ -368,7 +368,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
               rows={2}
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
-              placeholder="Ej: Empaques sellados de fábrica, entregados en recepción..."
+              placeholder="Ej. Empaques sellados, entrega en recepción"
               className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-primary-dark)] focus:border-[var(--color-primary-dark)] outline-none"
             />
           </div>
@@ -618,7 +618,7 @@ export const ModalDispensarInsumoResidente: React.FC<ModalDispensarInsumoResiden
                   rows={2}
                   value={motivoTurno}
                   onChange={(e) => setMotivoTurno(e.target.value)}
-                  placeholder="Ej: Cambio de pañal turno noche, curación asistencial..."
+                  placeholder="Ej. Cambio de pañal, turno noche"
                   className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-primary-dark)] focus:border-[var(--color-primary-dark)] outline-none"
                   required
                 />

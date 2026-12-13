@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
+import { useUnsavedClose } from '../../hooks/useUnsavedClose';
 import { X, UserCheck, Briefcase, Camera } from 'lucide-react';
 import { subirFotoTalentoHumano } from '../../services/driveService';
 import { limpiarIdentificacion } from '../../utils/formatters';
@@ -119,6 +120,13 @@ export const RegisterWorkerModal: React.FC = () => {
     }
   };
 
+  const [hasEdited, setHasEdited] = useState(false);
+
+  const handleClose = useUnsavedClose(hasEdited, () => {
+    setHasEdited(false);
+    setIsRegisterWorkerOpen(false);
+  });
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-2xl max-w-xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -129,7 +137,7 @@ export const RegisterWorkerModal: React.FC = () => {
           </h3>
           <button
             type="button"
-            onClick={() => setIsRegisterWorkerOpen(false)}
+            onClick={handleClose}
             className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
@@ -137,7 +145,7 @@ export const RegisterWorkerModal: React.FC = () => {
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto flex-1 space-y-4">
+        <form onSubmit={handleSubmit} onChange={() => setHasEdited(true)} className="p-6 overflow-y-auto flex-1 space-y-4">
           {/* Foto del Trabajador (Opcional) */}
           <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex items-center gap-4">
             <div className="relative">

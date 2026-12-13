@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
+import { useUnsavedClose } from '../../hooks/useUnsavedClose';
 import { X, Save, Building2, Bed, MapPin, Phone, AlertCircle, Boxes, CheckCircle2, DollarSign, UtensilsCrossed } from 'lucide-react';
 
 export const EditSedeModal: React.FC = () => {
@@ -46,12 +47,25 @@ export const EditSedeModal: React.FC = () => {
     }
   }, [activeSede, isEditSedeOpen]);
 
-  if (!isEditSedeOpen || !activeSede) return null;
+  const isDirty = Boolean(
+    activeSede && (
+      formData.nombre !== activeSede.nombre ||
+      formData.capacidadTotal !== activeSede.capacidadTotal ||
+      formData.direccion !== activeSede.direccion ||
+      formData.ciudad !== activeSede.ciudad ||
+      formData.telefono !== activeSede.telefono ||
+      formData.manejaInventario !== (activeSede.manejaInventario !== false) ||
+      formData.manejaCostosInventario !== (activeSede.manejaCostosInventario !== false) ||
+      formData.manejaAlimentacion !== (activeSede.manejaAlimentacion !== false)
+    )
+  );
 
-  const handleClose = () => {
+  const handleClose = useUnsavedClose(isDirty, () => {
     setIsEditSedeOpen(false);
     setError(null);
-  };
+  });
+
+  if (!isEditSedeOpen || !activeSede) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,14 +110,9 @@ export const EditSedeModal: React.FC = () => {
       <div className="bg-white rounded-2xl max-w-lg w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
         <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
-          <div>
-            <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
-              Editar Capacidad de Camas y Sede
-            </h3>
-            <p className="text-xs text-[var(--color-text-sec)] mt-0.5">
-              {activeSede.codigo} • {activeSede.nombre}
-            </p>
-          </div>
+          <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+            Editar Sede y Capacidad de Camas
+          </h3>
 
           <button
             type="button"
@@ -123,54 +132,45 @@ export const EditSedeModal: React.FC = () => {
             </div>
           )}
 
-          {/* Ocupación actual info */}
-          <div className="p-4 bg-[var(--color-pending-bg)] rounded-2xl border border-[var(--color-accent)] flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[var(--color-accent-strong)]/20 flex items-center justify-center text-[var(--color-pending-text)]">
-                <Bed className="w-5 h-5" />
-              </div>
+          {/* Ocupación actual y Capacidad Total de Camas en la misma fila */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-bold text-[var(--color-primary-dark)]">Ocupación Actual de la Sede</div>
+                <div className="text-xs font-bold text-[var(--color-primary-dark)]">Ocupación Actual</div>
                 <div className="text-[11px] text-[var(--color-text-sec)]">
-                  {residentesEnSede} camas ocupadas por residentes activos
+                  Camas ocupadas
                 </div>
               </div>
+              <div className="text-right shrink-0">
+                <span className="text-xl font-bold font-serif text-[var(--color-text-main)]">{residentesEnSede}</span>
+                <span className="text-xs text-[var(--color-text-sec)]"> / {formData.capacidadTotal}</span>
+              </div>
             </div>
-            <div className="text-right">
-              <span className="text-xl font-bold font-serif text-[var(--color-primary-dark)]">{residentesEnSede}</span>
-              <span className="text-xs text-[var(--color-text-sec)]"> / {formData.capacidadTotal}</span>
-            </div>
-          </div>
 
-          {/* Campo Principal: Capacidad Total de Camas */}
-          <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)]">
-            <label className="block text-xs font-bold font-sans text-[var(--color-primary-dark)] uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <Bed className="w-4 h-4 text-[var(--color-accent)]" />
-              Número Total de Camas Habilitadas *
-            </label>
-            <p className="text-[11px] text-[var(--color-text-sec)] mb-3">
-              Modifique el aforo institucional y la capacidad instalada para admisiones y cálculo de porcentajes de ocupación.
-            </p>
-            <div className="flex items-center gap-3">
-              <input
-                type="number"
-                min={residentesEnSede || 1}
-                max={500}
-                required
-                value={formData.capacidadTotal}
-                onChange={(e) => setFormData({ ...formData, capacidadTotal: Number(e.target.value) })}
-                className="w-36 px-4 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-base font-bold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
-              />
-              <span className="text-xs font-semibold text-[var(--color-text-sec)]">
-                camas censables totales
-              </span>
+            <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl space-y-1.5">
+              <label className="block text-xs font-bold font-sans text-[var(--color-primary-dark)]">
+                Número Total de Camas *
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={residentesEnSede || 1}
+                  max={500}
+                  required
+                  value={formData.capacidadTotal}
+                  onChange={(e) => setFormData({ ...formData, capacidadTotal: Number(e.target.value) })}
+                  className="w-24 px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-sm font-normal text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
+                />
+                <span className="text-xs text-[var(--color-text-sec)]">
+                  camas totales
+                </span>
+              </div>
             </div>
           </div>
 
           {/* Datos Generales de la Sede */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold font-sans text-[var(--color-primary-dark)] uppercase tracking-wider flex items-center gap-1.5">
-              <Building2 className="w-4 h-4 text-[var(--color-accent)]" />
+          <div className="pt-5 border-t border-[var(--color-border)] space-y-3">
+            <h4 className="text-xs font-bold font-sans text-[var(--color-primary-dark)]">
               Información de la Sede
             </h4>
 
@@ -183,14 +183,13 @@ export const EditSedeModal: React.FC = () => {
                 required
                 value={formData.nombre}
                 onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-normal text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-[var(--color-accent)]" />
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Dirección
                 </label>
                 <input
@@ -198,7 +197,7 @@ export const EditSedeModal: React.FC = () => {
                   required
                   value={formData.direccion}
                   onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-normal text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
                 />
               </div>
 
@@ -211,14 +210,13 @@ export const EditSedeModal: React.FC = () => {
                   required
                   value={formData.ciudad}
                   onChange={(e) => setFormData({ ...formData, ciudad: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-normal text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center gap-1">
-                <Phone className="w-3 h-3 text-[var(--color-accent)]" />
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Teléfono de Contacto
               </label>
               <input
@@ -226,28 +224,29 @@ export const EditSedeModal: React.FC = () => {
                 required
                 value={formData.telefono}
                 onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-normal text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
               />
             </div>
           </div>
 
           {/* Módulos Opcionales / Feature Flags */}
-          <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="pt-5 border-t border-[var(--color-border)]">
+            <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl space-y-3">
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                  formData.manejaInventario ? 'bg-[var(--color-primary-dark)] text-white' : 'bg-[#E5E0D8] text-[var(--color-text-sec)]'
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  formData.manejaInventario ? 'bg-[var(--color-primary-dark)] text-white' : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]'
                 }`}>
                   <Boxes className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-[var(--color-primary-dark)]">
+                  <h4 className="text-xs font-bold text-[var(--color-text-main)]">
                     Módulo de Inventario y Almacén
                   </h4>
                   <p className="text-[11px] text-[var(--color-text-sec)]">
                     {formData.manejaInventario
-                      ? 'Habilitado: El módulo de inventario y existencias de almacén estará disponible para esta sede.'
-                      : 'Deshabilitado: El menú y operaciones de inventario estarán completamente ocultos.'}
+                      ? 'El módulo de inventario y existencias de almacén estará disponible para esta sede.'
+                      : 'El menú y operaciones de inventario estarán ocultos para esta sede.'}
                   </p>
                 </div>
               </div>
@@ -272,21 +271,21 @@ export const EditSedeModal: React.FC = () => {
 
             {/* Sub-parámetro: Manejo de Costos y Precios vs Solo Cantidades */}
             {formData.manejaInventario && (
-              <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between">
+              <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                    formData.manejaCostosInventario ? 'bg-[var(--color-accent-strong)]/20 text-[var(--color-accent)]' : 'bg-[#E5E0D8] text-[var(--color-text-sec)]'
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                    formData.manejaCostosInventario ? 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]' : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]'
                   }`}>
                     <DollarSign className="w-4 h-4" />
                   </div>
                   <div>
-                    <h5 className="text-xs font-bold text-[var(--color-primary-dark)]">
+                    <h5 className="text-xs font-bold text-[var(--color-text-main)]">
                       Gestión de Precios y Costos Monetarios
                     </h5>
                     <p className="text-[11px] text-[var(--color-text-sec)]">
                       {formData.manejaCostosInventario
-                        ? 'Activo: Se solicitan y muestran costos unitarios, totales y valorización de stock.'
-                        : 'Inactivo: Solo control de cantidades físicas. Se ocultan campos y columnas de precios.'}
+                        ? 'Se solicitan y muestran costos unitarios, totales y valorización de stock.'
+                        : 'Solo control de cantidades físicas; se ocultan campos y columnas de precios.'}
                     </p>
                   </div>
                 </div>
@@ -310,21 +309,21 @@ export const EditSedeModal: React.FC = () => {
             )}
 
             {/* Módulo de Alimentación y Nutrición */}
-            <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between">
+            <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                  formData.manejaAlimentacion ? 'bg-[var(--color-primary-dark)] text-white' : 'bg-[#E5E0D8] text-[var(--color-text-sec)]'
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  formData.manejaAlimentacion ? 'bg-[var(--color-primary-dark)] text-white' : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]'
                 }`}>
                   <UtensilsCrossed className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-[var(--color-primary-dark)]">
+                  <h4 className="text-xs font-bold text-[var(--color-text-main)]">
                     Módulo de Alimentación y Nutrición
                   </h4>
                   <p className="text-[11px] text-[var(--color-text-sec)]">
                     {formData.manejaAlimentacion
-                      ? 'Habilitado: Planes nutricionales, minutas semanales y control de ingestas en comedor activos.'
-                      : 'Deshabilitado: El menú y registro de alimentación estarán completamente ocultos para esta sede.'}
+                      ? 'Planes nutricionales, minutas semanales y control de ingestas en comedor disponibles.'
+                      : 'El menú y registro de alimentación estarán ocultos para esta sede.'}
                   </p>
                 </div>
               </div>
@@ -346,14 +345,15 @@ export const EditSedeModal: React.FC = () => {
                 />
               </button>
             </div>
+            </div>
           </div>
 
           {/* Footer de Acciones */}
-          <div className="pt-4 border-t border-[var(--color-border)] flex items-center justify-end gap-3">
+          <div className="pt-5 border-t border-[var(--color-border)] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 text-xs font-bold text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)] rounded-xl cursor-pointer"
+              className="min-h-[44px] px-4 py-2 text-xs font-bold text-[var(--color-text-sec)] hover:text-[var(--color-text-main)] rounded-xl cursor-pointer"
             >
               Cancelar
             </button>
@@ -361,7 +361,7 @@ export const EditSedeModal: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] flex items-center justify-center px-5 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               <span>{loading ? 'Guardando...' : 'Guardar Configuración'}</span>
             </button>

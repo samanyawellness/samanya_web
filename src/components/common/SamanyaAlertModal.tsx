@@ -148,7 +148,7 @@ export const SamanyaAlertModal: React.FC = () => {
             type="button"
             autoFocus
             onClick={handleConfirm}
-            className={`flex-1 min-h-[44px] px-4 py-2.5 font-bold rounded-xl transition-colors flex items-center justify-center cursor-pointer text-sm ${config.confirmBtnClass}`}
+            className={`flex-1 min-h-[44px] px-4 py-2.5 font-semibold rounded-xl transition-colors flex items-center justify-center cursor-pointer text-sm ${config.confirmBtnClass}`}
           >
             {alertModal.confirmText || (alertModal.isConfirm ? 'Confirmar' : 'Aceptar')}
           </button>

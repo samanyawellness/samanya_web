@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
+import { useUnsavedClose } from '../../hooks/useUnsavedClose';
 import {
   X,
   ChevronLeft,
@@ -155,12 +156,20 @@ export const RegisterResidentModal: React.FC = () => {
     indicaciones: ''
   });
 
+  const [hasEdited, setHasEdited] = useState(false);
+
+  const handleClose = useUnsavedClose(hasEdited, () => {
+    setHasEdited(false);
+    setIsRegisterResidentOpen(false);
+  });
+
   // Form State
   const [formData, setFormData] = useState({
     tipoIdentificacion: 'CC',
     identificacion: '',
     nombres: '',
-    apellidos: '',
+    primerApellido: '',
+    segundoApellido: '',
     fechaNacimiento: '',
     genero: 'F' as 'M' | 'F' | 'OTRO',
     eps: 'Sanitas EPS',
@@ -211,13 +220,13 @@ export const RegisterResidentModal: React.FC = () => {
 
   const validarPaso = (pasoActual: number): boolean => {
     if (pasoActual === 1) {
-      if (!formData.nombres.trim() || !formData.apellidos.trim() || !formData.identificacion.trim()) {
+      if (!formData.nombres.trim() || !formData.primerApellido.trim() || !formData.identificacion.trim()) {
         showAlert(
-          'Por favor complete los campos obligatorios del residente:\n• Nombres\n• Apellidos\n• Número de Documento',
+          'Por favor complete los campos obligatorios del residente:\n• Nombres\n• Primer Apellido\n• Número de Documento',
           'Datos Personales Requeridos',
           'warning'
         );
-        setErrorMensaje('Complete los campos obligatorios del residente (Nombres, Apellidos y Documento).');
+        setErrorMensaje('Complete los campos obligatorios del residente (Nombres, Primer Apellido y Documento).');
         return false;
       }
     }
@@ -312,13 +321,13 @@ export const RegisterResidentModal: React.FC = () => {
       return;
     }
 
-    if (!formData.nombres?.trim() || !formData.apellidos?.trim() || !formData.identificacion?.trim()) {
+    if (!formData.nombres?.trim() || !formData.primerApellido?.trim() || !formData.identificacion?.trim()) {
       showAlert(
-        'Por favor complete los datos obligatorios del residente en el Paso 1 (Nombres, Apellidos y Documento).',
+        'Por favor complete los datos obligatorios del residente en el Paso 1 (Nombres, Primer Apellido y Documento).',
         'Datos Obligatorios Requeridos',
         'warning'
       );
-      setErrorMensaje('Por favor complete Nombres, Apellidos y Documento.');
+      setErrorMensaje('Por favor complete Nombres, Primer Apellido y Documento.');
       setStep(1);
       return;
     }
@@ -395,7 +404,7 @@ export const RegisterResidentModal: React.FC = () => {
             identificacion: formData.identificacion,
             claseArchivo: arch.claseArchivo,
             descripcion: arch.descripcion,
-            nombreCompleto: `${formData.nombres.trim()} ${formData.apellidos.trim()}`.trim(),
+            nombreCompleto: `${formData.nombres.trim()} ${[formData.primerApellido.trim(), formData.segundoApellido.trim()].filter(Boolean).join(' ')}`.trim(),
             idCentro: activeSede.id,
             nombreSede: activeSede?.nombre || 'Sede Central Bogotá'
           });
@@ -442,8 +451,8 @@ export const RegisterResidentModal: React.FC = () => {
         tipoIdentificacion: formData.tipoIdentificacion,
         identificacion: limpiarIdentificacion(formData.identificacion).trim(),
         nombres: formData.nombres.trim(),
-        apellidos: formData.apellidos.trim(),
-        nombreCompleto: `${formData.nombres.trim()} ${formData.apellidos.trim()}`.trim(),
+        apellidos: [formData.primerApellido.trim(), formData.segundoApellido.trim()].filter(Boolean).join(' '),
+        nombreCompleto: `${formData.nombres.trim()} ${[formData.primerApellido.trim(), formData.segundoApellido.trim()].filter(Boolean).join(' ')}`.trim(),
         fechaNacimiento: formData.fechaNacimiento || '1945-01-01',
         genero: formData.genero,
         habitacion: formData.habitacion.trim(),
@@ -502,7 +511,8 @@ export const RegisterResidentModal: React.FC = () => {
         tipoIdentificacion: 'CC',
         identificacion: '',
         nombres: '',
-        apellidos: '',
+        primerApellido: '',
+        segundoApellido: '',
         fechaNacimiento: '',
         genero: 'F',
         eps: 'Sanitas EPS',
@@ -554,14 +564,14 @@ export const RegisterResidentModal: React.FC = () => {
       <header className="sticky top-0 z-20 bg-white/95 border-b border-[var(--color-border)] px-4 sm:px-6 py-3 flex items-center gap-2">
         <button
           type="button"
-          onClick={() => setIsRegisterResidentOpen(false)}
+          onClick={handleClose}
           aria-label="Volver"
           className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-primary)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
         <h1 className="font-serif text-base font-bold text-[var(--color-text-main)]">
-          Admitir Residente
+          Registrar Residente
         </h1>
       </header>
 
@@ -671,6 +681,7 @@ export const RegisterResidentModal: React.FC = () => {
           onSubmit={(e) => {
             e.preventDefault();
           }}
+          onChange={() => setHasEdited(true)}
           onKeyDown={(e) => {
             // Prevenir que presionar Enter en inputs o selects envíe accidentalmente el formulario o salte de paso
             if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'TEXTAREA') {
@@ -693,8 +704,9 @@ export const RegisterResidentModal: React.FC = () => {
                     />
                   ) : (
                     (() => {
-                      const ini = obtenerIniciales(formData.nombres, formData.apellidos);
-                      if (formData.nombres.trim() || formData.apellidos.trim()) {
+                      const apellidosPreview = [formData.primerApellido.trim(), formData.segundoApellido.trim()].filter(Boolean).join(' ');
+                      const ini = obtenerIniciales(formData.nombres, apellidosPreview);
+                      if (formData.nombres.trim() || apellidosPreview) {
                         return (
                           <div className="w-16 h-16 rounded-2xl bg-[var(--color-primary-dark)] text-white border border-transparent font-serif font-bold text-xl flex items-center justify-center shrink-0 shadow-inner">
                             {ini}
@@ -711,12 +723,9 @@ export const RegisterResidentModal: React.FC = () => {
                 </div>
 
                 <div className="flex-1">
-                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-2">
                     Foto del Residente <span className="text-[var(--color-text-sec)] font-normal">(Opcional)</span>
                   </label>
-                  <p className="text-[11px] text-[var(--color-text-sec)] mb-2">
-                    Foto tipo documento o carné para la ficha médica e institucional.
-                  </p>
                   <div className="flex items-center gap-2">
                     <label className="px-3 py-1.5 bg-white hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
                       <Camera className="w-3.5 h-3.5 text-[var(--color-primary)]" />
@@ -741,7 +750,7 @@ export const RegisterResidentModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Nombres *
@@ -757,14 +766,26 @@ export const RegisterResidentModal: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
-                    Apellidos *
+                    Primer Apellido *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="Ej. Gómez de Restrepo"
-                    value={formData.apellidos}
-                    onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
+                    placeholder="Ej. Gómez"
+                    value={formData.primerApellido}
+                    onChange={(e) => setFormData({ ...formData, primerApellido: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                    Segundo Apellido
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ej. de Restrepo"
+                    value={formData.segundoApellido}
+                    onChange={(e) => setFormData({ ...formData, segundoApellido: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
                   />
                 </div>
@@ -979,7 +1000,7 @@ export const RegisterResidentModal: React.FC = () => {
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Ej. Alérgica a Penicilina. Riesgo de caídas nocturnas. Hipertensión..."
+                  placeholder="Ej. Alergias, caídas, hipertensión"
                   value={formData.alertasClinicas}
                   onChange={(e) => setFormData({ ...formData, alertasClinicas: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
@@ -996,7 +1017,7 @@ export const RegisterResidentModal: React.FC = () => {
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Ingrese observaciones de llegada, estado anímico, recomendaciones o pertenencias del residente. Se registrará automáticamente como la primera nota de bitácora..."
+                  placeholder="Observaciones de llegada y recomendaciones"
                   value={formData.observaciones}
                   onChange={(e) => setFormData({ ...formData, observaciones: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
@@ -1043,7 +1064,7 @@ export const RegisterResidentModal: React.FC = () => {
                     </label>
                     <input
                       type="text"
-                      placeholder="Ej. Losartán 50mg, Enoxaparina..."
+                      placeholder="Ej. Losartán 50 mg"
                       value={nuevoMed.medicamento}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, medicamento: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
@@ -1056,7 +1077,7 @@ export const RegisterResidentModal: React.FC = () => {
                     </label>
                     <input
                       type="text"
-                      placeholder="Ej. 1 tableta, 10 ml, 500 mg..."
+                      placeholder="Ej. 1 tableta, 10 ml"
                       value={nuevoMed.cantidad}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, cantidad: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
@@ -1072,7 +1093,7 @@ export const RegisterResidentModal: React.FC = () => {
                     <input
                       type="text"
                       list="frecuencias-sugeridas-reg"
-                      placeholder="Ej. Cada 8 horas, En el desayuno..."
+                      placeholder="Ej. Cada 8 horas"
                       value={nuevoMed.frecuencia}
                       onChange={(e) => setNuevoMed({ ...nuevoMed, frecuencia: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
@@ -1107,7 +1128,7 @@ export const RegisterResidentModal: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. Tomar en ayunas con abundante agua..."
+                    placeholder="Ej. Tomar en ayunas"
                     value={nuevoMed.indicaciones}
                     onChange={(e) => setNuevoMed({ ...nuevoMed, indicaciones: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs focus:outline-none focus:border-[var(--color-accent)]"
@@ -1335,7 +1356,7 @@ export const RegisterResidentModal: React.FC = () => {
                     <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">Nombre Artículo</label>
                     <input
                       type="text"
-                      placeholder="Ej. Almohada extra, Cojín antireflujo"
+                      placeholder="Ej. Almohada, cojín antireflujo"
                       value={nuevoItemDotacion.nombreElemento}
                       onChange={(e) => setNuevoItemDotacion({ ...nuevoItemDotacion, nombreElemento: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary-dark)]"
@@ -1569,7 +1590,7 @@ export const RegisterResidentModal: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. Epicrisis de egreso hospitalario, Examen de sangre reciente, Cédula escaneada..."
+                    placeholder="Ej. Epicrisis, exámenes, cédula"
                     value={nuevoArchivoDescripcion}
                     onChange={(e) => setNuevoArchivoDescripcion(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-accent)]"
@@ -1668,13 +1689,9 @@ export const RegisterResidentModal: React.FC = () => {
             )}
 
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-[var(--color-text-sec)] hidden sm:inline-block mr-1">
-                Paso {step} de 6
-              </span>
-
               <button
                 type="button"
-                onClick={() => setIsRegisterResidentOpen(false)}
+                onClick={handleClose}
                 className="px-4 py-2 rounded-xl text-sm font-semibold text-[var(--color-text-sec)] hover:bg-[var(--color-page-bg)] transition-colors cursor-pointer"
               >
                 Cancelar

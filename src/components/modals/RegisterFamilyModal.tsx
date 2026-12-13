@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
+import { useUnsavedClose } from '../../hooks/useUnsavedClose';
 import { X, HeartHandshake, MapPin, Camera, Star } from 'lucide-react';
 import { limpiarIdentificacion } from '../../utils/formatters';
 
@@ -104,6 +105,13 @@ export const RegisterFamilyModal: React.FC = () => {
     }
   };
 
+  const [hasEdited, setHasEdited] = useState(false);
+
+  const handleClose = useUnsavedClose(hasEdited, () => {
+    setHasEdited(false);
+    setIsRegisterFamilyOpen(false);
+  });
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
       <div className="bg-white rounded-2xl max-w-xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -114,7 +122,7 @@ export const RegisterFamilyModal: React.FC = () => {
           </h3>
           <button
             type="button"
-            onClick={() => setIsRegisterFamilyOpen(false)}
+            onClick={handleClose}
             className="w-11 h-11 rounded-full hover:bg-[var(--color-page-bg)] text-[var(--color-text-sec)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
@@ -124,6 +132,7 @@ export const RegisterFamilyModal: React.FC = () => {
         {/* Form Body */}
         <form
           onSubmit={handleSubmit}
+          onChange={() => setHasEdited(true)}
           autoComplete="off"
           data-lpignore="true"
           data-form-type="other"
@@ -430,7 +439,7 @@ export const RegisterFamilyModal: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-sm shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? 'Guardando...' : 'Registrar Familiar'}
             </button>

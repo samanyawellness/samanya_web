@@ -1,22 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
-import {
-  X,
-  Package,
-  ClipboardList,
-  Search,
-  CheckCircle2,
-  AlertCircle,
-  Calendar,
-  Layers,
-  User,
-  Info,
-  Clock,
-  Trash2,
-  Plus,
-  ShoppingBag,
-  Check
-} from 'lucide-react';
+import { useUnsavedClose } from '../../hooks/useUnsavedClose';
+import { X, Plus, HelpCircle } from 'lucide-react';
 import { ResidentAvatar } from '../common/ResidentAvatar';
 import { Residente, ElementoDotacionCatalogo, SolicitudDotacionPayload, ArticuloSolicitudDotacion } from '../../types';
 
@@ -42,18 +27,37 @@ export const SolicitarDotacionModal: React.FC = () => {
 
   // Campos para artículo personalizado adicional
   const [nombrePersonalizado, setNombrePersonalizado] = useState<string>('');
-  const [categoriaPersonalizada, setCategoriaPersonalizada] = useState<string>('Lencería y Ropa de Cama');
   const [cantidadPersonalizada, setCantidadPersonalizada] = useState<number>(1);
-  const [frecuenciaPersonalizada, setFrecuenciaPersonalizada] = useState<number | null>(12);
+  const [unidadPersonalizada, setUnidadPersonalizada] = useState<string>('Unidad(es)');
+  const [frecuenciaModo, setFrecuenciaModo] = useState<'unica' | '3' | '6' | '12' | '24' | 'otro'>('12');
+  const [frecuenciaOtroCantidad, setFrecuenciaOtroCantidad] = useState<number>(1);
+  const [frecuenciaOtroUnidad, setFrecuenciaOtroUnidad] = useState<'días' | 'semanas' | 'meses'>('meses');
   const [especificacionesPersonalizadas, setEspecificacionesPersonalizadas] = useState<string>('');
 
   // Parámetros generales de la solicitud
   const [prioridad, setPrioridad] = useState<'Normal' | 'Alta' | 'Urgente'>('Normal');
-  const [motivoSolicitud, setMotivoSolicitud] = useState<string>('Reposición por desgaste natural');
   const [fechaRequerida, setFechaRequerida] = useState<string>('');
   const [notasGenerales, setNotasGenerales] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorValidacion, setErrorValidacion] = useState<string | null>(null);
+  const [hasEdited, setHasEdited] = useState<boolean>(false);
+
+  const doClose = () => {
+    setIsSolicitarDotacionOpen(false);
+    setArticulosSolicitados([]);
+    setNombrePersonalizado('');
+    setCantidadPersonalizada(1);
+    setUnidadPersonalizada('Unidad(es)');
+    setFrecuenciaModo('12');
+    setFrecuenciaOtroCantidad(1);
+    setFrecuenciaOtroUnidad('meses');
+    setEspecificacionesPersonalizadas('');
+    setNotasGenerales('');
+    setErrorValidacion(null);
+    setHasEdited(false);
+  };
+
+  const handleClose = useUnsavedClose(hasEdited || articulosSolicitados.length > 0, doClose);
 
   // Inicializar residente seleccionado al abrir
   useEffect(() => {
@@ -142,13 +146,32 @@ export const SolicitarDotacionModal: React.FC = () => {
       return;
     }
 
+    let frecuenciaMeses: number | null = null;
+    let cicloPersonalizadoTexto = '';
+    if (frecuenciaModo === 'otro') {
+      const cantCiclo = Math.max(1, frecuenciaOtroCantidad || 1);
+      if (frecuenciaOtroUnidad === 'meses') {
+        frecuenciaMeses = cantCiclo;
+      } else {
+        cicloPersonalizadoTexto = `Ciclo: Cada ${cantCiclo} ${frecuenciaOtroUnidad}`;
+      }
+    } else if (frecuenciaModo !== 'unica') {
+      frecuenciaMeses = parseInt(frecuenciaModo, 10);
+    }
+
+    const specParts = [
+      unidadPersonalizada ? `Unidad: ${unidadPersonalizada}` : '',
+      cicloPersonalizadoTexto,
+      especificacionesPersonalizadas.trim()
+    ].filter(Boolean);
+
     const nuevo: ArticuloSolicitudDotacion = {
       idElementoCatalogo: null,
       nombreElemento: nombrePersonalizado.trim(),
-      categoria: categoriaPersonalizada,
+      categoria: 'Dotación General',
       cantidad: Math.max(1, cantidadPersonalizada),
-      frecuenciaCambioMeses: frecuenciaPersonalizada,
-      especificaciones: especificacionesPersonalizadas.trim() || undefined,
+      frecuenciaCambioMeses: frecuenciaMeses,
+      especificaciones: specParts.join(' • ') || undefined,
       notas: ''
     };
 
@@ -156,7 +179,12 @@ export const SolicitarDotacionModal: React.FC = () => {
     setNombrePersonalizado('');
     setEspecificacionesPersonalizadas('');
     setCantidadPersonalizada(1);
+    setUnidadPersonalizada('Unidad(es)');
+    setFrecuenciaModo('12');
+    setFrecuenciaOtroCantidad(1);
+    setFrecuenciaOtroUnidad('meses');
     setErrorValidacion(null);
+    setHasEdited(true);
   };
 
   // Enviar formulario multi-artículo
@@ -179,28 +207,19 @@ export const SolicitarDotacionModal: React.FC = () => {
       const payload: SolicitudDotacionPayload = {
         idResidente: selectedResId,
         prioridad,
-        motivoSolicitud,
+        motivoSolicitud: 'Solicitud de dotación',
         fechaRequerida: fechaRequerida || undefined,
         notas: notasGenerales.trim() || undefined,
         articulos: articulosSolicitados
       };
 
       await registrarSolicitudDotacion(payload);
-      handleClose();
+      doClose();
     } catch (err: any) {
       setErrorValidacion(err?.message || 'Error al registrar la solicitud de dotación.');
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleClose = () => {
-    setIsSolicitarDotacionOpen(false);
-    setArticulosSolicitados([]);
-    setNombrePersonalizado('');
-    setEspecificacionesPersonalizadas('');
-    setNotasGenerales('');
-    setErrorValidacion(null);
   };
 
   const totalUnidades = articulosSolicitados.reduce((acc, it) => acc + (it.cantidad || 1), 0);
@@ -210,9 +229,23 @@ export const SolicitarDotacionModal: React.FC = () => {
       <div className="bg-white rounded-2xl max-w-4xl w-full border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Modal Institucional */}
         <div className="px-5 py-4 bg-[var(--color-card-bg)] text-[var(--color-text-main)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
-          <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
-            Solicitud de Dotación para Residente
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
+              Solicitud de Dotación para Residente
+            </h3>
+            <div className="relative group">
+              <button
+                type="button"
+                aria-label="Información sobre la solicitud"
+                className="w-6 h-6 rounded-full bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] flex items-center justify-center cursor-help transition-colors"
+              >
+                <HelpCircle className="w-3.5 h-3.5" />
+              </button>
+              <div className="hidden group-hover:block group-focus-within:block absolute left-0 top-full mt-1.5 w-72 p-3 bg-[var(--color-card-bg)] border border-[var(--color-border)] rounded-xl shadow-lg text-xs font-normal text-[var(--color-text-main)] leading-relaxed z-30">
+                Puedes pedir uno o varios artículos en una sola solicitud. Cada artículo quedará registrado como solicitado con su propia cantidad, detalle y frecuencia de cambio.
+              </div>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -224,61 +257,53 @@ export const SolicitarDotacionModal: React.FC = () => {
         </div>
 
         {/* Contenido scrolleable */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 p-5 sm:p-6 space-y-6">
+        <form onSubmit={handleSubmit} onChange={() => setHasEdited(true)} className="overflow-y-auto flex-1 p-5 sm:p-6 space-y-5">
           {/* Alerta de Error de Validación */}
           {errorValidacion && (
-            <div className="p-3.5 bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)]/30 rounded-2xl flex items-center gap-2.5 text-[var(--color-alert-text)] text-xs font-semibold animate-in fade-in duration-150">
-              <AlertCircle className="w-4 h-4 shrink-0 text-[var(--color-alert-text)]" />
+            <div className="p-3.5 bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)]/30 rounded-2xl text-[var(--color-alert-text)] text-xs font-semibold animate-in fade-in duration-150">
               <span>{errorValidacion}</span>
             </div>
           )}
 
           {/* 1. SELECCIÓN DE RESIDENTE DESTINATARIO */}
-          <div className="space-y-2.5">
-            <label className="text-xs font-bold text-[var(--color-text-main)] font-sans block">
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-[var(--color-primary-dark)] font-sans block">
               1. Residente Destinatario de la Dotación *
             </label>
 
-            {residenteActual ? (
-              <div className="p-3.5 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
+            {residentes.length > 0 ? (
+              <div className="p-3.5 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex items-center gap-3">
+                {residenteActual && (
                   <ResidentAvatar
                     fotoUrl={residenteActual.fotoUrl}
                     nombres={residenteActual.nombres}
                     apellidos={residenteActual.apellidos}
                     nombreCompleto={residenteActual.nombreCompleto}
                     sizeClass="w-11 h-11"
-                    roundedClass="rounded-xl"
-                    textClass="text-base"
-                    className="border border-[var(--color-accent)]"
+                    roundedClass="rounded-full"
+                    textClass="text-sm"
                   />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-serif font-bold text-sm text-[var(--color-text-main)] truncate">
-                        {residenteActual.nombreCompleto}
-                      </span>
-                      <span className="text-[10px] font-sans px-2 py-0.5 rounded-md bg-white text-[var(--color-primary-dark)] font-bold border border-[var(--color-border)]">
-                        {residenteActual.codigoExpediente}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[var(--color-text-sec)] truncate">
-                      {residenteActual.tipoIdentificacion} {residenteActual.identificacion} • Movilidad: {residenteActual.nivelMovilidad || 'Estándar'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
+                )}
+                <div className="flex-1 min-w-0 space-y-1">
                   <select
                     value={selectedResId || ''}
-                    onChange={(e) => setSelectedResId(Number(e.target.value))}
-                    className="text-xs font-semibold px-2.5 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-[var(--color-primary-dark)] hover:border-[var(--color-primary-dark)] focus:outline-none cursor-pointer"
+                    onChange={(e) => {
+                      setSelectedResId(Number(e.target.value));
+                      setHasEdited(true);
+                    }}
+                    className="w-full min-h-[40px] px-3 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] cursor-pointer"
                   >
                     {residentes.map((r) => (
                       <option key={r.id} value={r.id}>
-                        {r.nombreCompleto} (Hab. {r.habitacion})
+                        {r.nombreCompleto}
                       </option>
                     ))}
                   </select>
+                  {residenteActual && (
+                    <div className="text-[11px] text-[var(--color-text-sec)] truncate">
+                      {residenteActual.codigoExpediente} • {residenteActual.tipoIdentificacion} {residenteActual.identificacion} • Movilidad: {residenteActual.nivelMovilidad || 'Estándar'}
+                    </div>
+                  )}
                 </div>
               </div>
             ) : (
@@ -289,9 +314,9 @@ export const SolicitarDotacionModal: React.FC = () => {
           </div>
 
           {/* 2. SELECCIÓN DE ARTÍCULOS (CATÁLOGO O LIBRE) */}
-          <div className="space-y-3 pt-2 border-t border-[var(--color-border)]/60">
+          <div className="space-y-3 pt-5 border-t border-[var(--color-border)]/60">
             <div className="flex items-center justify-between gap-2">
-              <label className="text-xs font-bold text-[var(--color-text-main)] font-sans block">
+              <label className="text-xs font-bold text-[var(--color-primary-dark)] font-sans block">
                 2. Artículos de Dotación a Solicitar (Seleccione uno o más) *
               </label>
 
@@ -322,28 +347,26 @@ export const SolicitarDotacionModal: React.FC = () => {
               </div>
             </div>
 
-            {/* Catálogo de Artículos con Selección Múltiple */}
-            {origenArticulo === 'catalogo' ? (
-              <div className="p-3.5 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-3">
+            {/* Caja unificada: Selección / Registro + Artículos en la Solicitud */}
+            <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-4">
+              {origenArticulo === 'catalogo' ? (
+                <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <div className="relative flex-1">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[var(--color-text-sec)]" />
-                    <input
-                      type="text"
-                      placeholder="Buscar en catálogo (sábanas, toallas, cobijas, pañales, menaje...)"
-                      value={busquedaCatalogo}
-                      onChange={(e) => setBusquedaCatalogo(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] placeholder-[#9C9889] focus:outline-none focus:border-[var(--color-primary-dark)]"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    placeholder="Buscar en catálogo..."
+                    value={busquedaCatalogo}
+                    onChange={(e) => setBusquedaCatalogo(e.target.value)}
+                    className="flex-1 px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] placeholder-[#9C9889] focus:outline-none focus:border-[var(--color-primary)]"
+                  />
                   <select
                     value={categoriaSeleccionada}
                     onChange={(e) => setCategoriaSeleccionada(e.target.value)}
-                    className="px-2.5 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
+                    className="px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                   >
                     {categoriasCatalogo.map((cat) => (
                       <option key={cat} value={cat}>
-                        {cat}
+                        {cat === 'TODAS' ? 'Todas' : cat}
                       </option>
                     ))}
                   </select>
@@ -380,17 +403,14 @@ export const SolicitarDotacionModal: React.FC = () => {
 
                         {isSelected ? (
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-md bg-[var(--color-primary)] text-white border border-transparent">
+                            <span className="text-[11px] font-sans font-bold px-2.5 py-0.5 rounded-lg bg-[var(--color-primary)] text-white">
                               Cant: {articuloSeleccionado.cantidad}
                             </span>
-                            <div className="w-6 h-6 rounded-full bg-[var(--color-accent)] text-[var(--color-primary-dark)] flex items-center justify-center font-bold">
-                              <Check className="w-3.5 h-3.5 stroke-[3]" />
-                            </div>
                           </div>
                         ) : (
-                          <div className="w-6 h-6 rounded-full border-2 border-[var(--color-border)] text-[var(--color-text-sec)] flex items-center justify-center shrink-0">
-                            <Plus className="w-3.5 h-3.5" />
-                          </div>
+                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[var(--color-page-bg)] text-[var(--color-text-sec)] shrink-0">
+                            Seleccionar
+                          </span>
                         )}
                       </div>
                     );
@@ -401,125 +421,173 @@ export const SolicitarDotacionModal: React.FC = () => {
                     </div>
                   )}
                 </div>
-              </div>
-            ) : (
-              /* Agregar Artículo Libre / Personalizado */
-              <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-3">
-                <span className="text-xs font-bold text-[var(--color-text-main)] font-sans block">
-                  Registrar Artículo Personalizado a la Solicitud
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                  <div className="sm:col-span-2">
+                </div>
+              ) : (
+                /* Agregar Artículo Libre / Personalizado */
+                <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
                     <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                       Nombre del Artículo *
                     </label>
                     <input
                       type="text"
-                      placeholder="Ej. Cojín antiescaras especial, Pijama abrigada, Bastón 4 apoyos"
+                      placeholder="Ej. Cojín antiescaras, bastón"
                       value={nombrePersonalizado}
                       onChange={(e) => setNombrePersonalizado(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] font-semibold focus:outline-none focus:border-[var(--color-primary-dark)]"
+                      className="w-full min-h-[40px] px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
-                      Categoría
+                      Cantidad y Unidades *
                     </label>
-                    <select
-                      value={categoriaPersonalizada}
-                      onChange={(e) => setCategoriaPersonalizada(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none"
-                    >
-                      <option value="Lencería y Ropa de Cama">Lencería y Ropa de Cama</option>
-                      <option value="Aseo y Cuidado Personal">Aseo y Cuidado Personal</option>
-                      <option value="Menaje y Alimentación">Menaje y Alimentación</option>
-                      <option value="Ayudas Técnicas y Movilidad">Ayudas Técnicas</option>
-                      <option value="Prendas de Vestir y Calzado">Prendas de Vestir</option>
-                      <option value="Insumos Clínicos y Curación">Insumos Clínicos</option>
-                      <option value="Dotación General">Dotación General</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
-                      Cantidad
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={100}
-                      value={cantidadPersonalizada}
-                      onChange={(e) => setCantidadPersonalizada(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] font-bold focus:outline-none"
-                    />
+                    <div className="flex items-center bg-white border border-[var(--color-border)] rounded-xl overflow-hidden focus-within:border-[var(--color-primary)]">
+                      <input
+                        type="number"
+                        min={1}
+                        max={100}
+                        value={cantidadPersonalizada}
+                        onChange={(e) => setCantidadPersonalizada(Math.max(1, parseInt(e.target.value) || 1))}
+                        className="w-[42%] min-h-[40px] px-3 py-2 bg-white text-xs text-[var(--color-text-main)] focus:outline-none border-r border-[var(--color-border)]"
+                      />
+                      <select
+                        value={unidadPersonalizada}
+                        onChange={(e) => setUnidadPersonalizada(e.target.value)}
+                        className="flex-1 min-h-[40px] px-3 py-2 bg-white text-xs text-[var(--color-text-main)] focus:outline-none cursor-pointer"
+                      >
+                        <option value="Unidad(es)">Unidad(es)</option>
+                        <option value="Paquete(s)">Paquete(s)</option>
+                        <option value="Caja(s)">Caja(s)</option>
+                        <option value="Par(es)">Par(es)</option>
+                        <option value="Frasco(s)">Frasco(s)</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
-                      Especificaciones / Talla / Características
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Ej. Talla L, Algodón hipoalergénico, Cama sencilla 1.00m"
-                      value={especificacionesPersonalizadas}
-                      onChange={(e) => setEspecificacionesPersonalizadas(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
+                  <div className={frecuenciaModo === 'otro' ? 'p-3 bg-white rounded-2xl space-y-2.5' : 'space-y-2'}>
+                    <label className="block text-[11px] font-bold text-[var(--color-text-sec)]">
                       Ciclo de Reposición
                     </label>
                     <select
-                      value={frecuenciaPersonalizada ?? ''}
+                      value={frecuenciaModo}
                       onChange={(e) => {
-                        const val = e.target.value === '' ? null : parseInt(e.target.value);
-                        setFrecuenciaPersonalizada(val);
+                        setFrecuenciaModo(e.target.value as 'unica' | '3' | '6' | '12' | '24' | 'otro');
+                        setHasEdited(true);
                       }}
-                      className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none"
+                      className={`w-full min-h-[40px] px-3 py-2 border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] cursor-pointer ${
+                        frecuenciaModo === 'otro' ? 'bg-[var(--color-page-bg)]' : 'bg-white'
+                      }`}
                     >
-                      <option value="">Entrega única</option>
+                      <option value="unica">Entrega única</option>
                       <option value="3">Cada 3 meses</option>
                       <option value="6">Cada 6 meses</option>
                       <option value="12">Cada 12 meses (1 año)</option>
                       <option value="24">Cada 24 meses (2 años)</option>
+                      <option value="otro">Otro</option>
                     </select>
+
+                    {frecuenciaModo === 'otro' && (
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-semibold text-[var(--color-text-sec)]">
+                          Cada cuánto *
+                        </label>
+                        <div className="flex items-center bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl overflow-hidden focus-within:border-[var(--color-primary)]">
+                          <input
+                            type="number"
+                            min={1}
+                            max={365}
+                            value={frecuenciaOtroCantidad}
+                            onChange={(e) => {
+                              setFrecuenciaOtroCantidad(Math.max(1, parseInt(e.target.value) || 1));
+                              setHasEdited(true);
+                            }}
+                            className="w-[42%] min-h-[40px] px-3 py-2 bg-[var(--color-page-bg)] text-xs text-[var(--color-text-main)] focus:outline-none border-r border-[var(--color-border)]"
+                          />
+                          <select
+                            value={frecuenciaOtroUnidad}
+                            onChange={(e) => {
+                              setFrecuenciaOtroUnidad(e.target.value as 'días' | 'semanas' | 'meses');
+                              setHasEdited(true);
+                            }}
+                            className="flex-1 min-h-[40px] px-3 py-2 bg-[var(--color-page-bg)] text-xs text-[var(--color-text-main)] focus:outline-none cursor-pointer"
+                          >
+                            <option value="días">Días</option>
+                            <option value="semanas">Semanas</option>
+                            <option value="meses">Meses</option>
+                          </select>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col justify-between gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-2">
+                        Especificaciones / Talla / Características
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Ej. Talla L, algodón, 1.00 m"
+                        value={especificacionesPersonalizadas}
+                        onChange={(e) => setEspecificacionesPersonalizadas(e.target.value)}
+                        className="w-full min-h-[40px] px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
+                      />
+                    </div>
+
+                    {frecuenciaModo === 'otro' && (
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={handleAgregarPersonalizado}
+                          className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Agregar a la Solicitud</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="button"
-                    onClick={handleAgregarPersonalizado}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-bold rounded-xl transition-all cursor-pointer shadow-xs"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-                    <span>Agregar a la Solicitud</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* BANDEJA / LISTADO DE ARTÍCULOS SELECCIONADOS */}
-            <div className="space-y-2 pt-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <ShoppingBag className="w-4 h-4 text-[var(--color-accent)]" />
-                  <span className="text-xs font-bold text-[var(--color-text-main)] font-sans">
-                    Artículos en la Solicitud ({articulosSolicitados.length} artículos • {totalUnidades} unidades)
-                  </span>
-                </div>
-                {articulosSolicitados.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setArticulosSolicitados([])}
-                    className="text-[11px] font-bold text-[var(--color-alert-text)] hover:text-[var(--color-alert-text)] hover:underline cursor-pointer"
-                  >
-                    Limpiar selección
-                  </button>
+                {frecuenciaModo !== 'otro' && (
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="button"
+                      onClick={handleAgregarPersonalizado}
+                      className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Agregar a la Solicitud</span>
+                    </button>
+                  </div>
                 )}
               </div>
+              )}
+
+              {/* BANDEJA / LISTADO DE ARTÍCULOS SELECCIONADOS */}
+              <div className="space-y-2.5 pt-4 border-t border-[var(--color-border)]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-[var(--color-text-main)] font-sans">
+                      Artículos en la Solicitud
+                    </span>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]">
+                      {articulosSolicitados.length} artículo{articulosSolicitados.length === 1 ? '' : 's'} • {totalUnidades} ud.
+                    </span>
+                  </div>
+                  {articulosSolicitados.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setArticulosSolicitados([])}
+                      className="text-[11px] font-bold text-[var(--color-alert-text)] hover:text-[var(--color-alert-text)] hover:underline cursor-pointer"
+                    >
+                      Limpiar selección
+                    </button>
+                  )}
+                </div>
 
               {articulosSolicitados.length > 0 ? (
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -547,7 +615,7 @@ export const SolicitarDotacionModal: React.FC = () => {
                         <div className="mt-1.5">
                           <input
                             type="text"
-                            placeholder="Especificaciones o talla para este artículo (opcional)"
+                            placeholder="Especificaciones o talla (opcional)"
                             value={art.especificaciones || ''}
                             onChange={(e) => handleCambiarEspecificacion(idx, e.target.value)}
                             className="w-full px-2.5 py-1 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-lg text-[11px] text-[var(--color-text-main)] focus:bg-white focus:outline-none focus:border-[var(--color-primary-dark)]"
@@ -580,10 +648,10 @@ export const SolicitarDotacionModal: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleEliminarArticulo(idx)}
-                          className="w-7 h-7 rounded-xl bg-[var(--color-alert-bg)] hover:bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] flex items-center justify-center transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-xl bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] text-[11px] font-semibold flex items-center justify-center transition-colors cursor-pointer"
                           title="Quitar artículo de la solicitud"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          Quitar
                         </button>
                       </div>
                     </div>
@@ -594,17 +662,17 @@ export const SolicitarDotacionModal: React.FC = () => {
                   No has agregado artículos a la solicitud. Haz clic en las tarjetas del catálogo arriba o usa la pestaña de artículo personalizado.
                 </div>
               )}
+              </div>
             </div>
           </div>
 
           {/* 3. PARÁMETROS GENERALES DE LA SOLICITUD */}
-          <div className="space-y-4 pt-2 border-t border-[var(--color-border)]/60">
-            <label className="text-xs font-bold text-[var(--color-text-main)] font-sans flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-              <span>3. Parámetros Generales de la Solicitud</span>
+          <div className="space-y-4 pt-5 border-t border-[var(--color-border)]/60">
+            <label className="text-xs font-bold text-[var(--color-primary-dark)] font-sans block">
+              3. Parámetros Generales de la Solicitud
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Nivel de Prioridad */}
               <div>
                 <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
@@ -647,73 +715,37 @@ export const SolicitarDotacionModal: React.FC = () => {
                 </div>
               </div>
 
-              {/* Motivo de la Solicitud */}
-              <div>
-                <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
-                  Motivo de la Solicitud *
-                </label>
-                <select
-                  value={motivoSolicitud}
-                  onChange={(e) => setMotivoSolicitud(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] font-semibold focus:outline-none focus:border-[var(--color-primary-dark)]"
-                >
-                  <option value="Nuevo ingreso al centro">Nuevo ingreso al centro</option>
-                  <option value="Reposición por desgaste natural">Reposición por desgaste natural</option>
-                  <option value="Deterioro imprevisto o rotura">Deterioro imprevisto o rotura</option>
-                  <option value="Prescripción o indicación médica">Prescripción médica / fisioterapia</option>
-                  <option value="Solicitud del acudiente / familiar">Solicitud del familiar / acudiente</option>
-                  <option value="Cambio de estación o clima">Cambio de clima / temporada</option>
-                  <option value="Otro requerimiento">Otro requerimiento operativo</option>
-                </select>
-              </div>
-
               {/* Fecha Requerida / Estimada */}
               <div>
                 <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
                   Fecha Estimada / Requerida
                 </label>
-                <div className="relative">
-                  <Calendar className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[var(--color-text-sec)]" />
-                  <input
-                    type="date"
-                    value={fechaRequerida}
-                    onChange={(e) => setFechaRequerida(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] font-semibold focus:outline-none focus:border-[var(--color-primary-dark)]"
-                  />
-                </div>
+                <input
+                  type="date"
+                  value={fechaRequerida}
+                  onChange={(e) => setFechaRequerida(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] font-semibold focus:outline-none focus:border-[var(--color-primary)]"
+                />
               </div>
             </div>
 
-            {/* Observaciones generales para almacén */}
+            {/* Observaciones */}
             <div>
               <label className="block text-[11px] font-bold text-[var(--color-text-sec)] mb-1">
-                Observaciones Generales para Almacén / Compras
+                Observaciones
               </label>
               <input
                 type="text"
-                placeholder="Observaciones generales para compras o personal de almacén/enfermería"
+                placeholder="Observaciones sobre este pedido de dotación"
                 value={notasGenerales}
                 onChange={(e) => setNotasGenerales(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary-dark)]"
+                className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
           </div>
 
-          {/* Resumen Informativo */}
-          <div className="p-3.5 bg-[var(--color-pending-bg)] rounded-2xl border border-[var(--color-accent)]/40 flex items-start gap-3">
-            <Info className="w-4 h-4 text-[var(--color-pending-text)] shrink-0 mt-0.5" />
-            <div className="text-xs text-[#694819] leading-relaxed">
-              <p className="font-bold text-[var(--color-pending-text)]">
-                Flujo Operativo de Solicitud Multi-Artículo:
-              </p>
-              <p className="mt-0.5 text-[11px]">
-                Se crearán <strong>{articulosSolicitados.length} registro(s)</strong> de dotación con estado <strong>SOLICITADO</strong> en una única transacción controlada. Cada artículo mantendrá su propia cantidad, especificación y ciclo de recambio independiente en el expediente del residente.
-              </p>
-            </div>
-          </div>
-
           {/* Botones de Acción */}
-          <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
+          <div className="pt-5 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleClose}

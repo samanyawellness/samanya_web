@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
+import { useUnsavedClose } from '../../hooks/useUnsavedClose';
 import { X, Save, UserCheck, Briefcase, Phone, Mail, Shield, Camera, KeyRound } from 'lucide-react';
 import { TrabajadorEmpleado } from '../../types';
 import { subirFotoTalentoHumano } from '../../services/driveService';
@@ -57,17 +58,23 @@ export const EditWorkerModal: React.FC = () => {
       setFotoPreview(avatarFinal);
       setFotoError(false);
       setSelectedFile(null);
+      setHasEdited(false);
       setActiveSection('identificacion');
     }
   }, [editingTrabajador, currentUser]);
 
-  if (!isEditTrabajadorOpen || !editingTrabajador) return null;
+  const [hasEdited, setHasEdited] = useState(false);
 
-  const handleClose = () => {
+  const doClose = () => {
     setIsEditTrabajadorOpen(false);
     setEditingTrabajador(null);
     setSelectedFile(null);
+    setHasEdited(false);
   };
+
+  const handleClose = useUnsavedClose(hasEdited, doClose);
+
+  if (!isEditTrabajadorOpen || !editingTrabajador) return null;
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -162,7 +169,7 @@ export const EditWorkerModal: React.FC = () => {
         </div>
 
         {/* Formulario */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+        <form onSubmit={handleSubmit} onChange={() => setHasEdited(true)} className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Foto del Trabajador (Opcional) */}
           <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl flex items-center gap-4">
             <div className="relative">

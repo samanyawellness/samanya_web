@@ -421,7 +421,7 @@ export const RegisterIncidentModal: React.FC = () => {
                     setReportadoPorManual(e.target.value);
                     setReportadoPor(e.target.value);
                   }}
-                  placeholder="Ingrese el nombre completo y cargo de quien reporta..."
+                  placeholder="Nombre y cargo de quien reporta"
                   required
                   className="w-full mt-1.5 px-3 py-2 rounded-xl border border-[var(--color-accent)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
                 />
@@ -440,7 +440,7 @@ export const RegisterIncidentModal: React.FC = () => {
               onChange={(e) => setDescripcion(e.target.value)}
               required
               rows={3}
-              placeholder="Describa con precisión qué ocurrió, lugar del incidente (habitación, pasillo, baño), signos visibles o estado del residente al momento del evento..."
+              placeholder="Qué ocurrió, lugar y estado del residente"
               className="w-full p-3 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] placeholder:text-[var(--color-text-sec)] focus:outline-none focus:border-[var(--color-accent)]"
             />
           </div>
@@ -456,7 +456,7 @@ export const RegisterIncidentModal: React.FC = () => {
               onChange={(e) => setAccionesTomadas(e.target.value)}
               required
               rows={3}
-              placeholder="Detalle los primeros auxilios brindados, toma de signos vitales, valoración médica realizada, medicamentos suministrados o traslados solicitados..."
+              placeholder="Primeros auxilios, signos vitales o traslado"
               className="w-full p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-text-main)] placeholder:text-[var(--color-text-sec)] focus:outline-none focus:border-[var(--color-accent)]"
             />
           </div>

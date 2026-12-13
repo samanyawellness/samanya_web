@@ -41,7 +41,7 @@ export const DashboardView: React.FC = () => {
       {/* 1. Título de Resumen General */}
       <div>
         <h2 className="font-serif text-[22px] font-bold text-[var(--color-text-main)]">
-          Resumen general del día
+          Resumen
         </h2>
       </div>
 

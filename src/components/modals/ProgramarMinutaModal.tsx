@@ -294,7 +294,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
               </label>
               <input
                 type="text"
-                placeholder="Ej: Menú bajo en sodio con adaptación a consistencias mecánicas y puré..."
+                placeholder="Ej. Menú bajo en sodio, textura puré"
                 value={descripcion}
                 onChange={(e) => setDescripcion(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
@@ -317,7 +317,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
               <button
                 type="button"
                 onClick={handleOpenNuevoItem}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Agregar Plato</span>
@@ -466,7 +466,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej: Licuar proteína para consistencia papilla. Espesar bebida con Nivel 2 IDDSI."
+                    placeholder="Ej. Licuar proteína, espesar bebida"
                     value={itemObservaciones}
                     onChange={(e) => setItemObservaciones(e.target.value)}
                     className="w-full px-3 py-1.5 rounded-xl border border-[var(--color-border)] bg-white text-xs text-[var(--color-primary-dark)] focus:outline-none"
@@ -484,7 +484,7 @@ export const ProgramarMinutaModal: React.FC<ProgramarMinutaModalProps> = ({
                   <button
                     type="button"
                     onClick={handleGuardarItem}
-                    className="px-4 py-1.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                    className="px-4 py-1.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white rounded-xl text-xs font-bold shadow-2xs transition-colors cursor-pointer"
                   >
                     {editingItemId ? 'Actualizar Plato' : 'Añadir al Menú'}
                   </button>

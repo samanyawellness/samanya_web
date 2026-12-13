@@ -577,7 +577,7 @@ export const ProgramarTurnosModal: React.FC = () => {
               </label>
               <input
                 type="text"
-                placeholder="Ej. Ala Norte - Piso 2 o UCI Geriátrica"
+                placeholder="Ej. Piso 2, Ala Norte"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
@@ -590,7 +590,7 @@ export const ProgramarTurnosModal: React.FC = () => {
               </label>
               <input
                 type="text"
-                placeholder="Ej. Ronda de medicación nocturna y cambio postural"
+                placeholder="Ej. Ronda nocturna y cambio postural"
                 value={observaciones}
                 onChange={(e) => setObservaciones(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"

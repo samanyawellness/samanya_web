@@ -338,7 +338,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
             </label>
             <input
               type="text"
-              placeholder="Ej: Sin lácteos enteros, alergia a mariscos, intolerancia al gluten..."
+              placeholder="Ej. Sin lácteos, alergia a mariscos"
               value={restriccionesAlergias}
               onChange={(e) => setRestriccionesAlergias(e.target.value)}
               className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
@@ -353,7 +353,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
               </label>
               <input
                 type="text"
-                placeholder="Ej: Purés dulces, sopas tibias, frutas picadas..."
+                placeholder="Ej. Purés dulces, sopas tibias"
                 value={alimentosPreferidos}
                 onChange={(e) => setAlimentosPreferidos(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
@@ -366,7 +366,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
               </label>
               <input
                 type="text"
-                placeholder="Ej: Carnes rojas duras, coliflor, café amargo..."
+                placeholder="Ej. Carnes duras, coliflor, café"
                 value={alimentosRechazados}
                 onChange={(e) => setAlimentosRechazados(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
@@ -381,7 +381,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
             </label>
             <input
               type="text"
-              placeholder="Ej: Ensure Advance 1 toma a las 16:00 / Glucerna 1 lata..."
+              placeholder="Ej. Ensure 1 toma 4:00 p.m."
               value={suplementoNutricional}
               onChange={(e) => setSuplementoNutricional(e.target.value)}
               className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
@@ -396,7 +396,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
             </label>
             <textarea
               rows={2}
-              placeholder="Ej: Mantener al residente en posición Fowler 90° durante la comida y 30 minutos después para prevenir broncoaspiración..."
+              placeholder="Ej. Posición Fowler 90° durante la comida"
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
               className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] resize-none"
@@ -416,7 +416,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               <span>{submitting ? 'Guardando...' : planAEditar ? 'Actualizar Plan' : 'Prescribir Plan Clínico'}</span>
             </button>

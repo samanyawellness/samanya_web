@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
+import { useUnsavedClose } from '../../hooks/useUnsavedClose';
 import { X, Save, HeartHandshake, Phone, Mail, MapPin, Trash2, Camera, Star, KeyRound } from 'lucide-react';
 import { FamiliarAcudiente } from '../../types';
 import { limpiarIdentificacion } from '../../utils/formatters';
@@ -43,15 +44,19 @@ export const EditFamilyModal: React.FC = () => {
       const isMain = editingFamiliar.residentesAsociados?.[0]?.esPrincipal ?? true;
       setEsPrincipal(isMain);
       setFotoPreview(editingFamiliar.fotoUrl);
+      setHasEdited(false);
     }
   }, [editingFamiliar]);
 
-  if (!isEditFamiliarOpen || !editingFamiliar) return null;
+  const [hasEdited, setHasEdited] = useState(false);
 
-  const handleClose = () => {
+  const handleClose = useUnsavedClose(hasEdited, () => {
     setIsEditFamiliarOpen(false);
     setEditingFamiliar(null);
-  };
+    setHasEdited(false);
+  });
+
+  if (!isEditFamiliarOpen || !editingFamiliar) return null;
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -151,7 +156,7 @@ export const EditFamilyModal: React.FC = () => {
         </div>
 
         {/* Formulario */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
+        <form onSubmit={handleSubmit} onChange={() => setHasEdited(true)} className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* Foto del Familiar (Opcional) */}
           <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex items-center gap-4">
             <div className="relative">
@@ -437,7 +442,7 @@ export const EditFamilyModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading || deleting}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
               >
                 <span>{loading ? 'Guardando...' : 'Guardar Cambios'}</span>
               </button>
