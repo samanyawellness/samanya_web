@@ -134,7 +134,7 @@ export const GestionDotacionModal: React.FC = () => {
             <h3 className="font-serif text-base font-bold text-[var(--color-text-main)]">
               Catálogo Dotación
             </h3>
-            <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
+            <span className="text-xs font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)]">
               {catalogoDotacion.length} artículos
             </span>
             <div
@@ -262,7 +262,7 @@ export const GestionDotacionModal: React.FC = () => {
 
                   {frecuenciaModo === 'otro' && (
                     <div className="space-y-1">
-                      <label className="block text-[11px] font-semibold text-[var(--color-text-sec)]">
+                      <label className="block text-xs font-semibold text-[var(--color-text-sec)]">
                         Cada cuánto *
                       </label>
                       <div className="flex items-center bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl overflow-hidden focus-within:border-[var(--color-primary)]">
@@ -365,7 +365,7 @@ export const GestionDotacionModal: React.FC = () => {
                     setHasEdited(false);
                     setModoEdicion(false);
                   }}
-                  className="px-4 py-2 bg-white border border-[var(--color-border)] text-xs font-bold text-[var(--color-text-sec)] rounded-xl hover:bg-[#EFECE6] cursor-pointer"
+                  className="px-4 py-2 bg-white border border-[var(--color-border)] text-xs font-bold text-[var(--color-text-sec)] rounded-xl hover:bg-[var(--color-surface-hover)] cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -426,15 +426,15 @@ export const GestionDotacionModal: React.FC = () => {
                 {catalogoFiltrado.map((item) => (
                   <div
                     key={item.id}
-                    className="p-4 bg-white rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-all shadow-sm space-y-2.5 flex flex-col justify-between"
+                    className="p-4 bg-white rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-primary)] transition-all shadow-sm space-y-2.5 flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--color-accent)]/25 text-[#694819]">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-[var(--color-surface-hover)] text-[var(--color-text-sec)]">
                             {item.categoria}
                           </span>
-                          <h4 className="font-bold text-sm text-[var(--color-primary-dark)] mt-1">
+                          <h4 className="font-bold text-sm text-[var(--color-text-main)] mt-1">
                             {item.nombreElemento}
                           </h4>
                         </div>
@@ -480,10 +480,10 @@ export const GestionDotacionModal: React.FC = () => {
                     <div className="pt-2 border-t border-[var(--color-border)]/60 flex items-center justify-between text-xs text-[var(--color-text-sec)]">
                       <div className="flex items-center gap-3">
                         <span>
-                          Cant. sugerida: <strong className="text-[var(--color-primary-dark)]">{item.cantidadDefecto}</strong>
+                          Cant. sugerida: <strong className="text-[var(--color-text-main)]">{item.cantidadDefecto}</strong>
                         </span>
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[var(--color-accent)]" />
+                          <Clock className="w-3 h-3" />
                           {item.frecuenciaCambioMeses
                             ? `Recambio cada ${item.frecuenciaCambioMeses} meses`
                             : 'Entrega única'}
@@ -491,7 +491,7 @@ export const GestionDotacionModal: React.FC = () => {
                       </div>
 
                       {item.esSugeridoIngreso && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-success-text)]/15 text-[var(--color-success-text)]">
+                        <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-success-text)]/15 text-[var(--color-success-text)]">
                           En Admisión
                         </span>
                       )}

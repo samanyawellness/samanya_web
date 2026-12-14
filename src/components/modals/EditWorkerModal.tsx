@@ -1,3 +1,4 @@
+import { Separador } from '../common/Separador';
 import React, { useState, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import { useUnsavedClose } from '../../hooks/useUnsavedClose';
@@ -6,6 +7,14 @@ import { TrabajadorEmpleado } from '../../types';
 import { subirFotoTalentoHumano } from '../../services/driveService';
 import { resolverAvatarUrl, obtenerIniciales } from '../../utils/avatarUtils';
 import { limpiarIdentificacion } from '../../utils/formatters';
+import {
+  AREAS_TRABAJO,
+  TIPOS_CONTRATO,
+  TIPOS_IDENTIFICACION,
+  TURNOS_HABITUALES,
+  normalizarTipoIdentificacion,
+  normalizarTurnoHabitual
+} from '../../data/catalogos';
 import { AdminResetPasswordPanel } from '../common/AdminResetPasswordPanel';
 
 export const EditWorkerModal: React.FC = () => {
@@ -142,7 +151,7 @@ export const EditWorkerModal: React.FC = () => {
         avatarUrl: avatarFinalUrl,
         idArchivoFotoPerfil: idArchivoFotoPerfilFinal
       });
-      handleClose();
+      doClose();
     } catch (err) {
       console.error(err);
     } finally {
@@ -219,30 +228,17 @@ export const EditWorkerModal: React.FC = () => {
           </div>
 
           {/* Navegación por Pestañas */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-[var(--color-surface-hover)] rounded-2xl border border-[var(--color-border)]">
-            {[
-              { id: 'identificacion' as const, label: '1. Identificación' },
-              { id: 'operativa' as const, label: '2. Asignación y Cargo' },
-              { id: 'contacto' as const, label: '3. Contacto y Seg. Social' },
-              { id: 'acceso' as const, label: '4. Acceso y Clave' },
-            ].map((tab) => {
-              const isActive = activeSection === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveSection(tab.id)}
-                  className={`flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'bg-[var(--color-card-bg)] text-[var(--color-text-main)] shadow-xs'
-                      : 'text-[var(--color-text-sec)] hover:text-[var(--color-text-main)]'
-                  }`}
-                >
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <Separador
+            etiqueta="Secciones del colaborador"
+            secciones={[
+              { id: 'identificacion', texto: 'Identificación' },
+              { id: 'operativa', texto: 'Cargo' },
+              { id: 'contacto', texto: 'Contacto y EPS' },
+              { id: 'acceso', texto: 'Acceso y Clave' }
+            ]}
+            activa={activeSection}
+            onCambiar={setActiveSection}
+          />
 
           {/* 1. Datos Personales */}
           {activeSection === 'identificacion' && (
@@ -282,13 +278,13 @@ export const EditWorkerModal: React.FC = () => {
                   Tipo Doc
                 </label>
                 <select
-                  value={formData.tipoIdentificacion || 'CC'}
+                  value={normalizarTipoIdentificacion(formData.tipoIdentificacion)}
                   onChange={(e) => setFormData({ ...formData, tipoIdentificacion: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
-                  <option value="CC">CC - Cédula de Ciudadanía</option>
-                  <option value="CE">CE - Cédula de Extranjería</option>
-                  <option value="PAS">PAS - Pasaporte</option>
+                  {TIPOS_IDENTIFICACION.map((t) => (
+                    <option key={t.valor} value={t.valor}>{t.nombre}</option>
+                  ))}
                 </select>
               </div>
 
@@ -330,7 +326,7 @@ export const EditWorkerModal: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
-                  Área Asistencial / Operativa *
+                  Área *
                 </label>
                 <select
                   value={formData.area || 'Enfermería'}
@@ -348,12 +344,9 @@ export const EditWorkerModal: React.FC = () => {
                   }
                   className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
-                  <option value="Enfermería">Enfermería</option>
-                  <option value="Cuidado Asistencial">Cuidado Asistencial</option>
-                  <option value="Medicina / Especialistas">Medicina / Especialistas</option>
-                  <option value="Nutrición / Cocina">Nutrición / Cocina</option>
-                  <option value="Servicios Generales">Servicios Generales</option>
-                  <option value="Administrativo">Administrativo</option>
+                  {AREAS_TRABAJO.map((o) => (
+                    <option key={o} value={o}>{o}</option>
+                  ))}
                 </select>
               </div>
 
@@ -372,7 +365,7 @@ export const EditWorkerModal: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
-                  Estado del Trabajador
+                  Estado
                 </label>
                 <select
                   value={formData.estado || 'Activo'}
@@ -402,9 +395,9 @@ export const EditWorkerModal: React.FC = () => {
                   }
                   className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
-                  <option value="Término Indefinido">Término Indefinido</option>
-                  <option value="Término Fijo">Término Fijo</option>
-                  <option value="Prestación de Servicios">Prestación de Servicios</option>
+                  {TIPOS_CONTRATO.map((o) => (
+                    <option key={o} value={o}>{o}</option>
+                  ))}
                 </select>
               </div>
 
@@ -413,15 +406,13 @@ export const EditWorkerModal: React.FC = () => {
                   Turno Habitual
                 </label>
                 <select
-                  value={formData.turnoHabitual || 'Rotativo'}
+                  value={normalizarTurnoHabitual(formData.turnoHabitual)}
                   onChange={(e) => setFormData({ ...formData, turnoHabitual: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
                 >
-                  <option value="Mañana (06:00 - 14:00)">Mañana (06:00 - 14:00)</option>
-                  <option value="Tarde (14:00 - 22:00)">Tarde (14:00 - 22:00)</option>
-                  <option value="Noche (22:00 - 06:00)">Noche (22:00 - 06:00)</option>
-                  <option value="Diurno Administrativo">Diurno Administrativo</option>
-                  <option value="Rotativo">Rotativo</option>
+                  {TURNOS_HABITUALES.map((o) => (
+                    <option key={o} value={o}>{o}</option>
+                  ))}
                 </select>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { fechaBogota } from '../../utils/fechas';
 import React, { useState, useMemo, useRef } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import {
@@ -37,8 +38,8 @@ export const RegisterLeaveModal: React.FC = () => {
 
   const [selectedTrabajadorId, setSelectedTrabajadorId] = useState<number | ''>('');
   const [tipo, setTipo] = useState<'Incapacidad Médica' | 'Vacaciones' | 'Permiso Personal' | 'Licencia'>('Incapacidad Médica');
-  const [fechaInicio, setFechaInicio] = useState(new Date().toISOString().split('T')[0]);
-  const [fechaFin, setFechaFin] = useState(new Date().toISOString().split('T')[0]);
+  const [fechaInicio, setFechaInicio] = useState(fechaBogota());
+  const [fechaFin, setFechaFin] = useState(fechaBogota());
   const [motivo, setMotivo] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [soporteManualUrl, setSoporteManualUrl] = useState('');
@@ -130,7 +131,7 @@ export const RegisterLeaveModal: React.FC = () => {
     try {
       // 1. Si seleccionó un archivo físico, subirlo a Google Drive y registrar en SMY_ARCHIVOS
       if (selectedFile) {
-        setSubmitStepText('Subiendo soporte a Google Drive...');
+        setSubmitStepText('Subiendo el soporte...');
         try {
           const uploadRes = await subirSoportePermiso({
             file: selectedFile,
@@ -151,8 +152,8 @@ export const RegisterLeaveModal: React.FC = () => {
           console.error('Error durante la subida a Drive / SMY_ARCHIVOS:', uploadError);
           const errDetail = uploadError?.message || String(uploadError);
           const confirmProceed = await showConfirm({
-            title: 'Aviso sobre Google Drive',
-            message: `${errDetail}\n\n¿Desea registrar el permiso de todos modos en modo local (sin respaldo en Google Drive) o prefiere Cancelar para renovar las credenciales?`,
+            title: 'No se pudo subir el soporte',
+            message: `${errDetail}\n\n¿Desea registrar el permiso sin el documento adjunto?`,
             type: 'warning',
             confirmText: 'Registrar en modo local',
             cancelText: 'Cancelar'
@@ -232,7 +233,7 @@ export const RegisterLeaveModal: React.FC = () => {
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {/* 1. Selección de Colaborador */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans">
+            <label className="block text-xs font-bold text-[var(--color-text-main)] font-sans">
               Colaborador de Talento Humano *
             </label>
             <div className="relative">
@@ -264,20 +265,20 @@ export const RegisterLeaveModal: React.FC = () => {
                     }}
                   />
                   <div>
-                    <h5 className="font-serif font-bold text-xs text-[var(--color-primary-dark)]">
+                    <h5 className="font-serif font-bold text-xs text-[var(--color-text-main)]">
                       {selectedTrabajador.nombreCompleto}
                     </h5>
-                    <p className="text-[11px] text-[var(--color-text-sec)]">
+                    <p className="text-xs text-[var(--color-text-sec)]">
                       {selectedTrabajador.cargo} • CC: {selectedTrabajador.identificacion}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
                     {selectedTrabajador.area}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                    className={`text-xs font-bold px-2 py-0.5 rounded-md ${
                       selectedTrabajador.estado === 'Activo'
                         ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
                         : selectedTrabajador.estado === 'En Permiso'
@@ -295,7 +296,7 @@ export const RegisterLeaveModal: React.FC = () => {
           {/* 2. Tipo de Novedad y Rango de Fechas */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5 sm:col-span-1">
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] font-sans">
                 Tipo de Novedad *
               </label>
               <select
@@ -311,9 +312,9 @@ export const RegisterLeaveModal: React.FC = () => {
             </div>
 
             <div className="space-y-1.5 sm:col-span-1">
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center justify-between">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] font-sans flex items-center justify-between">
                 <span>Fecha Inicio *</span>
-                <Calendar className="w-3 h-3 text-[var(--color-accent)]" />
+                <Calendar className="w-3 h-3" />
               </label>
               <input
                 type="date"
@@ -325,14 +326,14 @@ export const RegisterLeaveModal: React.FC = () => {
                     setFechaFin(e.target.value);
                   }
                 }}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all font-medium"
               />
             </div>
 
             <div className="space-y-1.5 sm:col-span-1">
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center justify-between">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] font-sans flex items-center justify-between">
                 <span>Fecha Fin *</span>
-                <span className="text-[10px] text-[var(--color-accent)] font-bold">
+                <span className="text-xs text-[var(--color-text-sec)] font-bold">
                   {duracionDias} {duracionDias === 1 ? 'día' : 'días'}
                 </span>
               </label>
@@ -342,14 +343,14 @@ export const RegisterLeaveModal: React.FC = () => {
                 value={fechaFin}
                 min={fechaInicio}
                 onChange={(e) => setFechaFin(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all font-medium"
               />
             </div>
           </div>
 
           {/* 3. Motivo / Justificación */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans">
+            <label className="block text-xs font-bold text-[var(--color-text-main)] font-sans">
               Motivo / Justificación de la Novedad *
             </label>
             <textarea
@@ -358,20 +359,17 @@ export const RegisterLeaveModal: React.FC = () => {
               placeholder="Ej. Incapacidad médica, permiso o vacaciones"
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all resize-none placeholder:text-[var(--color-text-sec)]"
+              className="w-full px-3 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all resize-none placeholder:text-[var(--color-text-sec)]"
             />
           </div>
 
           {/* 4. Documento o Soporte Adjunto (Google Drive & SMY_ARCHIVOS) */}
           <div className="space-y-2 p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)]">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans flex items-center gap-1.5">
-                <Paperclip className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+              <label className="block text-xs font-bold text-[var(--color-text-main)] font-sans flex items-center gap-1.5">
+                <Paperclip className="w-3.5 h-3.5" />
                 <span>Documento o Soporte Adjunto (Opcional)</span>
               </label>
-              <span className="text-[10px] text-[var(--color-text-sec)] font-sans">
-                Google Drive & SMY_ARCHIVOS
-              </span>
             </div>
 
             {/* Selector de Archivo Físico */}
@@ -392,13 +390,13 @@ export const RegisterLeaveModal: React.FC = () => {
                 <div className="w-8 h-8 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
                   <UploadCloud className="w-4 h-4" />
                 </div>
-                <p className="text-xs font-bold text-[var(--color-primary-dark)]">
+                <p className="text-xs font-bold text-[var(--color-text-main)]">
                   Haga clic para seleccionar el archivo de soporte
                 </p>
-                <p className="text-[11px] text-[var(--color-text-sec)]">
+                <p className="text-xs text-[var(--color-text-sec)]">
                   Formatos admitidos: PDF, JPG, PNG, DOCX (Máx. 25MB)
                 </p>
-                <div className="mt-2 text-[10px] text-[var(--color-primary)] font-sans bg-[var(--color-primary)]/5 py-1 px-2 rounded-md inline-block">
+                <div className="mt-2 text-xs text-[var(--color-primary)] font-sans bg-[var(--color-primary)]/5 py-1 px-2 rounded-md inline-block">
                   Ruta Drive: {driveFolderPath}
                 </div>
               </div>
@@ -409,10 +407,10 @@ export const RegisterLeaveModal: React.FC = () => {
                     <FileText className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h6 className="font-bold text-xs text-[var(--color-primary-dark)] truncate">
+                    <h6 className="font-bold text-xs text-[var(--color-text-main)] truncate">
                       {selectedFile.name}
                     </h6>
-                    <p className="text-[10px] text-[var(--color-text-sec)] flex items-center gap-2">
+                    <p className="text-xs text-[var(--color-text-sec)] flex items-center gap-2">
                       <span>{(selectedFile.size / 1024).toFixed(1)} KB</span>
                       <span>•</span>
                       <span className="text-[var(--color-primary)] font-sans font-medium truncate">
@@ -442,14 +440,14 @@ export const RegisterLeaveModal: React.FC = () => {
                 placeholder={selectedFile ? `Archivo seleccionado: ${selectedFile.name}` : "O ingrese nombre / URL del soporte manualmente (ej: incapacidad_medica.pdf)"}
                 value={soporteManualUrl}
                 onChange={(e) => setSoporteManualUrl(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-[11px] text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary)] transition-all placeholder:text-[var(--color-text-sec)]"
+                className="w-full px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-white text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] transition-all placeholder:text-[var(--color-text-sec)]"
               />
             </div>
           </div>
 
           {/* 5. Estado Inicial del Registro */}
           <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans">
+            <label className="block text-xs font-bold text-[var(--color-text-main)] font-sans">
               Resolución Administrativa Inicial *
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -470,19 +468,16 @@ export const RegisterLeaveModal: React.FC = () => {
                 />
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
-                    <span className="font-bold text-xs text-[var(--color-primary-dark)]">Aprobado Inmediato</span>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span className="font-bold text-xs text-[var(--color-text-main)]">Aprobado Inmediato</span>
                   </div>
-                  <p className="text-[11px] text-[var(--color-text-sec)] mt-0.5">
-                    Autoriza el permiso de inmediato y actualiza el colaborador a estado <strong>"En Permiso"</strong>.
-                  </p>
                 </div>
               </label>
 
               <label
                 className={`p-3 rounded-2xl border flex items-start gap-3 cursor-pointer transition-all ${
                   estadoInicial === 'Pendiente'
-                    ? 'border-[var(--color-accent)] bg-[var(--color-pending-bg)]/60 ring-1 ring-[var(--color-accent)]'
+                    ? 'border-[var(--color-border)] bg-[var(--color-pending-bg)]/60 ring-1 ring-[var(--color-primary)]'
                     : 'border-[var(--color-border)] bg-[var(--color-page-bg)] hover:bg-white'
                 }`}
               >
@@ -492,16 +487,13 @@ export const RegisterLeaveModal: React.FC = () => {
                   value="Pendiente"
                   checked={estadoInicial === 'Pendiente'}
                   onChange={() => setEstadoInicial('Pendiente')}
-                  className="mt-0.5 text-[var(--color-accent)] focus:ring-[var(--color-accent)]"
+                  className="mt-0.5 text-[var(--color-text-sec)] focus:ring-[var(--color-primary)]"
                 />
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[var(--color-pending-text)]" />
-                    <span className="font-bold text-xs text-[var(--color-primary-dark)]">Pendiente por Revisión</span>
+                    <Clock className="w-3.5 h-3.5" />
+                    <span className="font-bold text-xs text-[var(--color-text-main)]">Pendiente por Revisión</span>
                   </div>
-                  <p className="text-[11px] text-[var(--color-text-sec)] mt-0.5">
-                    Registra la solicitud en bandeja para aprobación posterior con soporte o verificación.
-                  </p>
                 </div>
               </label>
             </div>
@@ -510,7 +502,7 @@ export const RegisterLeaveModal: React.FC = () => {
           {/* 6. Nota de Administración (si es Aprobado) */}
           {estadoInicial === 'Aprobado' && (
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] uppercase font-sans">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] font-sans">
                 Nota de Aprobación Administrativa
               </label>
               <input
@@ -518,7 +510,7 @@ export const RegisterLeaveModal: React.FC = () => {
                 placeholder="Observación o detalle del reemplazo de turnos..."
                 value={comentariosAdmin}
                 onChange={(e) => setComentariosAdmin(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all"
               />
             </div>
           )}
@@ -548,7 +540,7 @@ export const RegisterLeaveModal: React.FC = () => {
                 disabled={isSubmitting}
                 className="flex items-center gap-2 px-6 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-xl text-xs shadow-sm transition-all cursor-pointer disabled:opacity-50"
               >
-                <FileCheck2 className="w-4 h-4 text-[var(--color-accent)]" />
+                <FileCheck2 className="w-4 h-4" />
                 <span>{isSubmitting ? 'Guardando...' : 'Guardar Registro'}</span>
               </button>
             </div>

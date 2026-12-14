@@ -60,10 +60,12 @@ export const EditSedeModal: React.FC = () => {
     )
   );
 
-  const handleClose = useUnsavedClose(isDirty, () => {
+  const doClose = () => {
     setIsEditSedeOpen(false);
     setError(null);
-  });
+  };
+
+  const handleClose = useUnsavedClose(isDirty, doClose);
 
   if (!isEditSedeOpen || !activeSede) return null;
 
@@ -96,7 +98,7 @@ export const EditSedeModal: React.FC = () => {
         manejaCostosInventario: formData.manejaCostosInventario,
         manejaAlimentacion: formData.manejaAlimentacion
       });
-      handleClose();
+      doClose();
     } catch (err) {
       console.error(err);
       setError('Ocurrió un error al actualizar la sede. Intente nuevamente.');

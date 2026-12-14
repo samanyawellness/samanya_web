@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { fechaBogota } from '../utils/fechas';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import {
+  CierreTurno,
   SedeCentro,
   Residente,
   FamiliarAcudiente,
@@ -35,6 +37,37 @@ import {
 } from '../types';
 import { adminApi } from '../services/api';
 import { limpiarIdentificacion } from '../utils/formatters';
+import {
+  CATEGORIA_INCIDENTE,
+  EstadoIncidente,
+  ID_CANAL_NOTIFICACION,
+  ID_DIETA,
+  ID_MOVILIDAD,
+  SeveridadIncidente,
+  TipoIncidente,
+  idParentesco as obtenerIdParentesco,
+  idTipoIdentificacion as obtenerIdTipoIdentificacion,
+  normalizarCategoriaBitacora,
+  normalizarDieta,
+  normalizarEstadoIncidente,
+  normalizarMovilidad,
+  normalizarSeveridad,
+  normalizarTipoIncidente
+} from '../data/catalogos';
+import { CONEXION } from '../data/conexion';
+
+// Evita que una respuesta tardía del servidor vuelva a guardar datos después de cerrar sesión
+const haySesionActiva = (): boolean => Boolean(localStorage.getItem('samanya_auth_user'));
+
+// Versiones anteriores rellenaban con estos valores inventados lo que el censo no trae.
+// Si una ficha guardada los tiene todos, esos datos no son reales y se descartan.
+const tieneDatosInventados = (r?: Residente): boolean =>
+  Boolean(r) &&
+  r!.eps === 'Sanitas EPS' &&
+  r!.tipoSangre === 'O+' &&
+  r!.genero === 'M' &&
+  !r!.planComplementario &&
+  r!.acudientes.length === 0;
 
 // Utilidades de Fecha y Hora oficial para Bogotá - Colombia (UTC-5 / America/Bogota)
 export const obtenerFechaBogota = (): string =>
@@ -59,6 +92,20 @@ export const obtenerIsoBogota = (): string =>
     second: '2-digit'
   }).format(new Date()).replace(' ', 'T');
 
+/** Pestañas de la ficha del residente */
+export type TabFicha =
+  | 'hoy'
+  | 'general'
+  | 'valoracion'
+  | 'bitacora'
+  | 'signos'
+  | 'medicamentos'
+  | 'familiares'
+  | 'gastos'
+  | 'dotacion'
+  | 'documentos'
+  | 'inventario';
+
 export type AdminTab =
   | 'dashboard'
   | 'residentes'
@@ -68,7 +115,10 @@ export type AdminTab =
   | 'permisos'
   | 'clinico'
   | 'inventario'
-  | 'alimentacion';
+  | 'alimentacion'
+  | 'incidentes'
+  | 'tareas'
+  | 'consentimientos';
 
 interface AdminContextType {
   // Autenticación y Perfil de Administradores
@@ -124,8 +174,8 @@ interface AdminContextType {
   setSelectedResidente: (res: Residente | null) => void;
   isResidenteDetailOpen: boolean;
   setIsResidenteDetailOpen: (open: boolean) => void;
-  tabInicialResidenteDetail: 'general' | 'bitacora' | 'medicamentos' | 'familiares' | 'dotacion' | 'documentos' | 'inventario';
-  setTabInicialResidenteDetail: (tab: 'general' | 'bitacora' | 'medicamentos' | 'familiares' | 'dotacion' | 'documentos' | 'inventario') => void;
+  tabInicialResidenteDetail: TabFicha;
+  setTabInicialResidenteDetail: (tab: TabFicha) => void;
   abrirInventarioResidente: (residente: Residente) => void;
   isGestionDotacionOpen: boolean;
   setIsGestionDotacionOpen: (open: boolean) => void;
@@ -222,13 +272,16 @@ interface AdminContextType {
     data: Partial<Residente> & { observacionCambioEstado?: string; idUsuario?: number }
   ) => Promise<void>;
   cargarBitacoraResidente: (idResidente: number) => Promise<BitacoraResidente[]>;
-  agregarEntradaBitacora: (idResidente: number, entrada: { contenido: string; idCategoriaBitacora?: number; categoria?: string }) => Promise<void>;
+  cargarFichaResidente: (idResidente: number) => Promise<void>;
+  agregarEntradaBitacora: (idResidente: number, entrada: { contenido: string; idCategoriaBitacora?: number; categoria?: string; visibleAcudiente?: boolean }) => Promise<void>;
   sincronizarResidentes: (silencioso?: boolean) => Promise<void>;
 
   registrarFamiliar: (data: Omit<FamiliarAcudiente, 'id' | 'nombreCompleto'> & {
     idResidenteVinculado?: number;
     parentesco?: string;
     esPrincipal?: boolean;
+    autorizadoSalidas?: boolean;
+    responsablePago?: boolean;
     fotoUrl?: string;
   }) => Promise<void>;
 
@@ -246,6 +299,8 @@ interface AdminContextType {
   asignarTrabajadorATurno: (idTurno: number, idTrabajador: number) => Promise<void>;
   programarTurnosRango: (payload: ProgramarTurnosRangoPayload) => Promise<{ turnosGenerados: number; asignacionesGeneradas: number }>;
   desasignarTrabajadorDeTurno: (idTurno: number, idTrabajador: number) => Promise<void>;
+  actualizarHorarioTrabajador: (idTurno: number, idTrabajador: number, horario: string) => void;
+  cerrarTurno: (idTurno: number, cierre: CierreTurno) => void;
 
   aprobarPermiso: (idPermiso: number, comentarios: string) => Promise<void>;
   rechazarPermiso: (idPermiso: number, comentarios: string) => Promise<void>;
@@ -253,17 +308,19 @@ interface AdminContextType {
 
   registrarIncidente: (datos: {
     idResidente: number;
-    tipo: 'Caída' | 'Alteración de Signos' | 'Traslado a Urgencias' | 'Comportamiento / Agitación' | 'Otro';
-    severidad: 'Baja' | 'Media' | 'Alta' | 'Crítica';
+    tipo: TipoIncidente;
+    severidad: SeveridadIncidente;
     descripcion: string;
     accionesTomadas: string;
     reportadoPor?: string;
     fechaHora?: string;
-    estado?: 'Abierto' | 'En Seguimiento' | 'Cerrado';
+    estado?: EstadoIncidente;
+    fotoUrl?: string;
+    visibleAcudiente?: boolean;
     notificadoFamiliar?: boolean;
     registrarEnBitacora?: boolean;
   }) => Promise<void>;
-  actualizarEstadoIncidente: (idIncidente: number, nuevoEstado: 'Abierto' | 'En Seguimiento' | 'Cerrado') => Promise<void>;
+  actualizarEstadoIncidente: (idIncidente: number, nuevoEstado: EstadoIncidente) => Promise<void>;
 
   // Notificaciones Toast y Alertas con Estilo Samanya
   toast: { message: string; type: 'success' | 'alert' | 'info' } | null;
@@ -306,6 +363,40 @@ interface AdminContextType {
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
+
+const CLAVE_NOTAS_LOCALES = 'samanya_operacion_notas_privadas';
+
+/** Notas que no están en el servidor. Van aparte para no perderse al sincronizar, cambiar de sede o salir. */
+const notasLocales = (): BitacoraResidente[] => {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_NOTAS_LOCALES) || '[]');
+  } catch {
+    return [];
+  }
+};
+const guardarNotaLocal = (nota: BitacoraResidente) => {
+  if (nota.soloLocal) localStorage.setItem(CLAVE_NOTAS_LOCALES, JSON.stringify([nota, ...notasLocales()]));
+};
+const conNotasLocales = (idResidente: number, notas: BitacoraResidente[] = []): BitacoraResidente[] => {
+  const faltan = notasLocales().filter((n) => n.idResidente === idResidente && !notas.some((x) => x.id === n.id));
+  return [...faltan, ...notas];
+};
+
+const CLAVE_VINCULOS = 'samanya_admin_vinculos_locales';
+type VinculoLocal = Pick<
+  FamiliarAcudiente['residentesAsociados'][number],
+  'parentesco' | 'esPrincipal' | 'autorizadoSalidas' | 'responsablePago'
+>;
+
+/** Cambios de vínculo que el servidor todavía no sabe guardar: la sincronización no debe borrarlos. */
+const vinculosLocales = (): Record<string, VinculoLocal> => {
+  if (CONEXION.vinculoAcudiente) return {};
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_VINCULOS) || '{}');
+  } catch {
+    return {};
+  }
+};
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // 1. Sedes (cargadas dinámicamente desde Oracle según organización del usuario)
@@ -353,6 +444,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return saved ? JSON.parse(saved) : [];
   });
 
+  // Copia siempre actualizada, para no perder datos ya cargados al sincronizar el censo
+  const residentesRef = useRef(residentes);
+  residentesRef.current = residentes;
+
   const [familiares, setFamiliares] = useState<FamiliarAcudiente[]>(() => {
     const saved = localStorage.getItem('samanya_admin_familiares');
     return saved ? JSON.parse(saved) : [];
@@ -381,7 +476,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [incidentes, setIncidentes] = useState<IncidenteOperativo[]>(() => {
     const saved = localStorage.getItem('samanya_admin_incidentes');
-    return saved ? JSON.parse(saved) : [];
+    const guardados: IncidenteOperativo[] = saved ? JSON.parse(saved) : [];
+    return guardados.map((i) => ({
+      ...i,
+      tipo: normalizarTipoIncidente(i.tipo),
+      severidad: normalizarSeveridad(i.severidad),
+      estado: normalizarEstadoIncidente(i.estado)
+    }));
   });
 
   // Catálogo y Dotación de Residentes (se sincroniza en vivo desde SMY_DOTACION_CATALOGO)
@@ -529,7 +630,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [permisos]);
 
   useEffect(() => {
-    localStorage.setItem('samanya_admin_incidentes', JSON.stringify(incidentes));
+    try {
+      localStorage.setItem('samanya_admin_incidentes', JSON.stringify(incidentes));
+    } catch {
+      showAlert(
+        'Este navegador ya no tiene espacio para guardar más fotos de incidentes.',
+        'No se pudo guardar el incidente',
+        'alert'
+      );
+    }
   }, [incidentes]);
 
   useEffect(() => {
@@ -583,46 +692,53 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const sincronizarResidentes = async (silencioso = false) => {
     try {
       const resp = await adminApi.residentes.consultarCenso(activeSede.id);
+      if (!haySesionActiva()) return;
       if (resp && resp.success && Array.isArray(resp.data)) {
         const rows = resp.data;
+        const anteriores = residentesRef.current;
         const mapped: Residente[] = rows.map((r: any) => {
+          // Lo que el censo no trae se toma de lo ya conocido; si no se conoce, queda vacío.
+          const guardado = anteriores.find((a: Residente) => a.id === Number(r.id));
+          const previo = tieneDatosInventados(guardado) ? undefined : guardado;
           let estadoVal: Residente['estado'] = 'Activo';
           const est = String(r.estado || '').toUpperCase();
           if (est.includes('OBSERVACION') || est.includes('OBSERVACIÓN')) estadoVal = 'En Observación';
           else if (est.includes('HOSPITAL')) estadoVal = 'Hospitalizado';
           else if (est.includes('EGRESADO')) estadoVal = 'Egresado';
 
-          let movVal: Residente['nivelMovilidad'] = 'Independiente';
-          const mov = String(r.nivel_movilidad || '').toLowerCase();
-          if (mov.includes('leve') || mov.includes('asistida')) movVal = 'Asistencia Leve';
-          else if (mov.includes('moderada') || mov.includes('silla')) movVal = 'Asistencia Moderada';
-          else if (mov.includes('dependiente') || mov.includes('encamado')) movVal = 'Dependiente Total';
-
           return {
             id: Number(r.id),
             idCentro: Number(r.id_centro) || activeSede.id,
             codigoExpediente: r.codigo_expediente || `RES-${r.id}`,
-            tipoIdentificacion: 'CC',
+            tipoIdentificacion: r.tipo_identificacion || previo?.tipoIdentificacion || 'CC',
             identificacion: limpiarIdentificacion(String(r.identificacion || '')),
             nombres: r.nombres || '',
             apellidos: r.apellidos || '',
             nombreCompleto: r.nombre_completo || `${r.nombres || ''} ${r.apellidos || ''}`.trim(),
-            fechaNacimiento: r.fecha_nacimiento ? String(r.fecha_nacimiento).slice(0, 10) : '1945-01-01',
-            edad: Number(r.edad) || 75,
-            genero: 'M',
+            fechaNacimiento: r.fecha_nacimiento ? String(r.fecha_nacimiento).slice(0, 10) : previo?.fechaNacimiento || '',
+            edad: Number(r.edad) || previo?.edad || 0,
+            genero: ['M', 'F', 'OTRO'].includes(r.genero) ? r.genero : previo?.genero || 'OTRO',
             fotoUrl: r.foto_url,
-            habitacion: String(r.habitacion || '101'),
-            cama: String(r.cama || 'A'),
-            eps: 'Sanitas EPS',
-            planComplementario: '',
-            tipoSangre: 'O+',
-            nivelMovilidad: movVal,
-            tipoDieta: (r.tipo_dieta as any) || 'Normal / General',
+            habitacion: String(r.habitacion || ''),
+            cama: String(r.cama || ''),
+            eps: r.eps || previo?.eps || '',
+            planComplementario: r.plan_complementario || previo?.planComplementario || '',
+            tipoSangre: r.tipo_sangre || previo?.tipoSangre || '',
+            nivelMovilidad: normalizarMovilidad(r.nivel_movilidad),
+            tipoDieta: normalizarDieta(r.tipo_dieta),
             alertasClinicas: r.alertas_clinicas || '',
             estado: estadoVal,
-            fechaIngreso: r.fecha_ingreso ? String(r.fecha_ingreso).slice(0, 10) : '2024-01-10',
-            medicamentos: [],
-            acudientes: []
+            fechaIngreso: r.fecha_ingreso ? String(r.fecha_ingreso).slice(0, 10) : previo?.fechaIngreso || '',
+            medicamentos: Array.isArray(r.medicamentos) ? r.medicamentos : guardado?.medicamentos || [],
+            acudientes: (Array.isArray(r.acudientes) ? r.acudientes : guardado?.acudientes || []).map(
+              (a: Residente['acudientes'][number]) => {
+                const v = vinculosLocales()[`${a.id}-${r.id}`];
+                return v ? { ...a, parentesco: v.parentesco, esPrincipal: v.esPrincipal } : a;
+              }
+            ),
+            archivosAdjuntos: guardado?.archivosAdjuntos,
+            observaciones: guardado?.observaciones,
+            bitacora: conNotasLocales(Number(r.id), guardado?.bitacora)
           };
         });
 
@@ -644,8 +760,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const sincronizarTrabajadores = async (silencioso = false) => {
     try {
       const resp = await adminApi.trabajadores.consultarTrabajadores(activeSede.id);
+      if (!haySesionActiva()) return;
       if (resp && resp.success && Array.isArray(resp.data)) {
         const mapped: TrabajadorEmpleado[] = resp.data.map((w: any) => {
+          const previo = trabajadores.find((t) => t.id === Number(w.id));
           let areaVal: TrabajadorEmpleado['area'] = 'Cuidado Asistencial';
           const a = String(w.area || '').toLowerCase();
           if (a.includes('enferm')) areaVal = 'Enfermería';
@@ -671,13 +789,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             nombreCompleto: w.nombre_completo || `${w.nombres || ''} ${w.apellidos || ''}`.trim(),
             cargo: w.cargo || 'Cuidador',
             area: areaVal,
-            unidadAsignada: w.unidad_asignada || 'Piso 1',
+            unidadAsignada: w.unidad_asignada || previo?.unidadAsignada || '',
             telefono: w.telefono || '',
             email: w.email || '',
-            fechaContratacion: w.fecha_contratacion ? String(w.fecha_contratacion).slice(0, 10) : '2023-01-15',
-            tipoContrato: 'Término Indefinido',
-            eps: 'Sanitas EPS',
-            arl: 'Sura ARL',
+            fechaContratacion: w.fecha_contratacion ? String(w.fecha_contratacion).slice(0, 10) : previo?.fechaContratacion || '',
+            tipoContrato: w.tipo_contrato || previo?.tipoContrato || 'Término Indefinido',
+            eps: w.eps || previo?.eps || '',
+            arl: w.arl || previo?.arl || '',
+            turnoHabitual: w.turno_habitual || previo?.turnoHabitual,
             estado: estVal,
             avatarUrl: w.avatar_url
           };
@@ -711,6 +830,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const sincronizarFamiliares = async (silencioso = false) => {
     try {
       const resp = await adminApi.familiares.consultarFamiliares(activeSede.id);
+      if (!haySesionActiva()) return;
       if (resp && resp.success && Array.isArray(resp.data)) {
         const mapped: FamiliarAcudiente[] = resp.data.map((f: any) => {
           let asociados: FamiliarAcudiente['residentesAsociados'] = [];
@@ -748,7 +868,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             ciudad: f.ciudad || 'Bogotá',
             canalNotificacionPref: canalVal,
             fotoUrl: f.avatar_url,
-            residentesAsociados: asociados
+            residentesAsociados: asociados.map((v) => ({ ...v, ...vinculosLocales()[`${f.id}-${v.idResidente}`] }))
           };
         });
         setFamiliares(mapped);
@@ -767,6 +887,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       const orgId = activeSede?.idOrganizacion || 1;
       const resp = await adminApi.dotacion.consultarCatalogo(orgId);
+      if (!haySesionActiva()) return;
       if (resp && resp.success && Array.isArray(resp.data)) {
         const mapped: ElementoDotacionCatalogo[] = resp.data.map((item: any) => ({
           id: Number(item.id),
@@ -791,6 +912,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const sincronizarMetricasDashboard = async () => {
     try {
       const resp = await adminApi.dashboard.obtenerMetricas(activeSede.id);
+      if (!haySesionActiva()) return;
       if (resp && resp.success && resp.data) {
         setOracleMetrics({
           totalResidentes: Number(resp.data.totalResidentes) || 0,
@@ -812,6 +934,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const sincronizarSedes = async (idOrganizacion?: number | null) => {
     try {
       const resp = await adminApi.sedes.listarCentros(idOrganizacion);
+      if (!haySesionActiva()) return;
       if (resp?.success && Array.isArray(resp.data)) {
         const mapped: SedeCentro[] = resp.data.map((c: any) => ({
           id: Number(c.id),
@@ -856,7 +979,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ]);
       setIsOracleLive(true);
       if (!silencioso) {
-        showToast('Sincronización completa completa exitosa', 'success');
+        showToast('Información actualizada', 'success');
       }
     } catch (err: any) {
       setIsOracleLive(false);
@@ -870,13 +993,24 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Limpiar caché local y forzar lectura limpia desde Oracle
   const limpiarCacheYReconectarOracle = async () => {
+    const confirmado = await showConfirm({
+      title: 'Volver a cargar todo',
+      message:
+        'Se borrará lo que este equipo tiene guardado (turnos, permisos, dotación y cambios en acudientes) y se cargará lo que haya en el servidor. Lo que no esté en el servidor se pierde.',
+      type: 'danger',
+      confirmText: 'Sí, volver a cargar',
+      cancelText: 'Cancelar'
+    });
+    if (!confirmado) return;
+
     localStorage.removeItem('samanya_admin_sedes');
     localStorage.removeItem('samanya_admin_residentes');
     localStorage.removeItem('samanya_admin_familiares');
+    localStorage.removeItem(CLAVE_VINCULOS);
     localStorage.removeItem('samanya_admin_trabajadores');
     localStorage.removeItem('samanya_admin_turnos');
     localStorage.removeItem('samanya_admin_permisos');
-    localStorage.removeItem('samanya_admin_incidentes');
+    if (CONEXION.incidentes) localStorage.removeItem('samanya_admin_incidentes');
     localStorage.removeItem('samanya_admin_dotaciones');
     localStorage.removeItem('samanya_admin_catalogo_dotacion');
 
@@ -886,14 +1020,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setTrabajadores([]);
     setTurnos([]);
     setPermisos([]);
-    setIncidentes([]);
+    if (CONEXION.incidentes) setIncidentes([]);
     setDotaciones([]);
     setCatalogoDotacion([]);
     setOracleMetrics(null);
 
     await sincronizarSedes(currentUser?.idOrganizacion);
     await sincronizarTodoConOracle(false);
-    showToast('Caché local depurada y datos restablecidos desde el servidor', 'info');
+    showToast('Información cargada de nuevo desde el servidor', 'info');
   };
 
   // Sincronizar automáticamente con Oracle al cargar o cambiar sede
@@ -917,9 +1051,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [turnoModalFechaInicial, setTurnoModalFechaInicial] = useState<string | undefined>(undefined);
   const [selectedResidente, setSelectedResidente] = useState<Residente | null>(null);
   const [isResidenteDetailOpen, setIsResidenteDetailOpen] = useState(false);
-  const [tabInicialResidenteDetail, setTabInicialResidenteDetail] = useState<
-    'general' | 'bitacora' | 'medicamentos' | 'familiares' | 'dotacion' | 'documentos' | 'inventario'
-  >('general');
+  const [tabInicialResidenteDetail, setTabInicialResidenteDetail] = useState<TabFicha>('hoy');
 
   const abrirInventarioResidente = (residente: Residente) => {
     setSelectedResidente(residente);
@@ -1054,7 +1186,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             unidadAsignada: '',
             telefono: currentUser.telefono || '',
             email: currentUser.email || '',
-            fechaContratacion: new Date().toISOString().slice(0, 10),
+            fechaContratacion: fechaBogota(),
             tipoContrato: 'Término Indefinido',
             eps: '',
             arl: '',
@@ -1149,10 +1281,24 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setCurrentUser(null);
     setSedes([]);
     setActiveSedeIdState(0);
+    // Datos que el servidor devuelve al volver a entrar: se borran de la memoria y del navegador.
+    // Turnos, permisos, incidentes, dotación, inventario y alimentación NO se borran todavía:
+    // solo existen en este navegador (C-05) y eliminarlos sería una pérdida definitiva.
+    setResidentes([]);
+    setFamiliares([]);
+    setTrabajadores([]);
+    setCatalogoDotacion([]);
+    setOracleMetrics(null);
+    setSelectedResidente(null);
+    setIsResidenteDetailOpen(false);
     localStorage.removeItem('samanya_auth_user');
     localStorage.removeItem('samanya_admin_token');
     localStorage.removeItem('samanya_admin_sedes');
     localStorage.removeItem('samanya_active_sede_id');
+    localStorage.removeItem('samanya_admin_residentes');
+    localStorage.removeItem('samanya_admin_familiares');
+    localStorage.removeItem('samanya_admin_trabajadores');
+    localStorage.removeItem('samanya_admin_catalogo_dotacion');
     showToast('Sesión finalizada correctamente', 'info');
   };
 
@@ -1338,7 +1484,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const personalActivo = turnoActual ? turnoActual.trabajadoresAsignados.length : 0;
   const permisosPendientesCount = permisos.filter((p) => p.estado === 'Pendiente').length;
   const incidentesActivosCount = incidentes.filter(
-    (i) => i.idCentro === activeSedeId && (i.estado === 'Abierto' || i.estado === 'En Seguimiento')
+    (i) => i.idCentro === activeSedeId && i.estado !== 'Resuelto'
   ).length;
 
   const metrics: AdminDashboardMetrics = oracleMetrics || {
@@ -1383,31 +1529,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const newId = Date.now();
     const codigoExpediente = `RES-2025-${String(residentes.length + 1).padStart(3, '0')}`;
-    const fechaIngreso = data.fechaIngreso || new Date().toISOString().split('T')[0];
+    const fechaIngreso = data.fechaIngreso || fechaBogota();
 
     // Mapeo a IDs de catálogo requeridos por Oracle
-    const idTipoIdentificacion = data.tipoIdentificacion === 'CC' ? 1 : data.tipoIdentificacion === 'CE' ? 2 : 3;
+    const idTipoIdentificacion = obtenerIdTipoIdentificacion(data.tipoIdentificacion);
     const idGenero = data.genero === 'M' ? 1 : data.genero === 'F' ? 2 : 3;
-    const idNivelMovilidad =
-      data.nivelMovilidad === 'Independiente' ? 1 :
-      data.nivelMovilidad === 'Asistencia Leve' ? 2 :
-      data.nivelMovilidad === 'Asistencia Moderada' ? 3 : 4;
-    const idTipoDieta =
-      data.tipoDieta === 'Normal / General' ? 1 :
-      data.tipoDieta === 'Blanda' ? 2 :
-      data.tipoDieta === 'Hiposódica' ? 3 :
-      data.tipoDieta === 'Diabética' ? 4 : 5;
+    const idNivelMovilidad = ID_MOVILIDAD[data.nivelMovilidad];
+    const idTipoDieta = ID_DIETA[data.tipoDieta];
     const idEstadoResidente =
       data.estado === 'Activo' ? 1 :
       data.estado === 'En Observación' ? 2 :
       data.estado === 'Hospitalizado' ? 3 : 4;
 
-    const idParentesco =
-      data.familiarContacto?.parentesco === 'Hijo/a' ? 1 :
-      data.familiarContacto?.parentesco === 'Cónyuge' ? 2 :
-      data.familiarContacto?.parentesco === 'Hermano/a' ? 3 :
-      data.familiarContacto?.parentesco === 'Tutor Legal' ? 4 :
-      data.familiarContacto?.parentesco === 'Sobrino/a' ? 5 : 6;
+    const idParentesco = obtenerIdParentesco(data.familiarContacto?.parentesco);
 
     // Payload para el paquete Oracle PKGLN_ADMISION_RESIDENTE
     const payload = {
@@ -1462,7 +1596,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           nombreCompleto: `${data.familiarContacto.nombres} ${data.familiarContacto.apellidos}`.trim(),
           telefonoPrincipal: data.familiarContacto.telefono,
           email: data.familiarContacto.email,
-          direccion: activeSede.direccion,
+          direccion: '',
           ciudad: activeSede.ciudad,
           canalNotificacionPref: 'WhatsApp',
           residentesAsociados: [
@@ -1514,7 +1648,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           fecha: fechaIngreso || obtenerFechaBogota(),
           hora: obtenerHoraBogota(),
           idCategoriaBitacora: 1,
-          categoria: 'Rutina',
+          categoria: 'Observación general',
           contenido: textoObservacion,
           grabadoPorVoz: false,
           visibleAcudiente: true,
@@ -1615,11 +1749,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const eliminarElementoCatalogo = async (id: number) => {
     setCatalogoDotacion((prev) => prev.filter((el) => el.id !== id));
-    showToast('️ Elemento eliminado del catálogo', 'info');
+    showToast('Elemento eliminado del catálogo', 'info');
   };
 
   const registrarDotacionResidente = async (idResidente: number, items: Array<Partial<DotacionResidente>>) => {
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = fechaBogota();
     const nuevasDotaciones: DotacionResidente[] = items.map((it, idx) => {
       const fechaEntrega = it.fechaEntrega || hoy;
       const fechaProximo = calcularFechaProximo(fechaEntrega, it.frecuenciaCambioMeses);
@@ -1666,7 +1800,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const agregarArticuloDotacionResidente = async (idResidente: number, item: Partial<DotacionResidente>) => {
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = fechaBogota();
     const fechaEntrega = item.fechaEntrega || hoy;
     const fechaProximo = calcularFechaProximo(fechaEntrega, item.frecuenciaCambioMeses);
     const { semaforo, dias } = calcularSemaforo(fechaProximo);
@@ -1713,7 +1847,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     idDotacionResidente: number,
     cambio: { motivo: string; condicionNuevo?: string; observaciones?: string }
   ) => {
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = fechaBogota();
     try {
       await adminApi.dotacion.registrarRecambio({
         idDotacionResidente,
@@ -1760,7 +1894,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const registrarSolicitudDotacion = async (payload: SolicitudDotacionPayload) => {
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = fechaBogota();
     const itemsParaRegistrar: Array<{
       idElementoCatalogo?: number | null;
       nombreElemento: string;
@@ -1837,7 +1971,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     condicion: string = 'Nuevo de paquete',
     notasEntrega: string = 'Entrega física completada'
   ) => {
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = fechaBogota();
     try {
       await adminApi.dotacion.entregarDotacionSolicitada({
         idDotacionResidente,
@@ -1875,12 +2009,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       idResidenteVinculado?: number;
       parentesco?: string;
       esPrincipal?: boolean;
+      autorizadoSalidas?: boolean;
+      responsablePago?: boolean;
       fotoUrl?: string;
     }
   ) => {
     const newId = Date.now();
     const nombreCompleto = `${data.nombres} ${data.apellidos}`.trim();
     const esPrincipal = data.esPrincipal ?? true;
+    const autorizadoSalidas = data.autorizadoSalidas === true;
+    const responsablePago = data.responsablePago === true;
 
     let residentesAsociados = [...data.residentesAsociados];
     if (data.idResidenteVinculado && data.parentesco) {
@@ -1891,8 +2029,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           nombreResidente: res.nombreCompleto,
           parentesco: data.parentesco,
           esPrincipal,
-          autorizadoSalidas: true,
-          responsablePago: true
+          autorizadoSalidas,
+          responsablePago
         });
 
         // Actualizar el residente con el acudiente
@@ -1920,20 +2058,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     // Mapeo de catálogos requeridos por Oracle PKGLN_GESTION_FAMILIARES
-    const idTipoIdentificacion = data.tipoIdentificacion === 'CC' ? 1 : data.tipoIdentificacion === 'CE' ? 2 : 3;
-    const idCanalNotifPref =
-      data.canalNotificacionPref === 'Correo' ? 2 :
-      data.canalNotificacionPref === 'Push App' ? 3 :
-      data.canalNotificacionPref === 'Llamada' ? 4 : 1;
+    const idTipoIdentificacion = obtenerIdTipoIdentificacion(data.tipoIdentificacion);
+    const idCanalNotifPref = ID_CANAL_NOTIFICACION[data.canalNotificacionPref || 'WhatsApp'];
 
-    let idParentesco = 1;
-    const par = (data.parentesco || '').toLowerCase();
-    if (par.includes('cónyuge') || par.includes('conyuge')) idParentesco = 2;
-    else if (par.includes('herman')) idParentesco = 3;
-    else if (par.includes('tutor')) idParentesco = 4;
-    else if (par.includes('sobrin')) idParentesco = 5;
-    else if (par.includes('otro')) idParentesco = 6;
-    else idParentesco = 1;
+    const idParentesco = obtenerIdParentesco(data.parentesco);
 
     // Solo enviar idResidente si es un ID válido de la base de datos (< 1000000)
     const validIdResidente =
@@ -1959,8 +2087,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       idParentesco,
       parentesco: data.parentesco,
       esPrincipal: esPrincipal ? 1 : 0,
-      autorizadoSalidas: 1,
-      responsablePago: 1
+      autorizadoSalidas: autorizadoSalidas ? 1 : 0,
+      responsablePago: responsablePago ? 1 : 0
     };
 
     try {
@@ -2023,7 +2151,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   ) => {
     const newId = Date.now();
     const nombreCompleto = `${data.nombres} ${data.apellidos}`.trim();
-    const fechaContratacion = new Date().toISOString().split('T')[0];
+    const fechaContratacion = fechaBogota();
 
     // Payload para el paquete Oracle PKGLN_TALENTO_HUMANO
     const payload = {
@@ -2089,13 +2217,18 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // 5. Asignar Trabajador a Turno
   const asignarTrabajadorATurno = async (idTurno: number, idTrabajador: number) => {
     const trabajador = trabajadores.find((t) => t.id === idTrabajador);
-    if (!trabajador) return;
+    const turno = turnos.find((t) => t.id === idTurno);
+    if (!trabajador || !turno) return;
+    if (turno.estado === 'Finalizado') {
+      showAlert('Este turno ya está cerrado y no se puede modificar.', 'Turno cerrado', 'warning');
+      return;
+    }
 
     await adminApi.turnos.asignarTurno({
       idCentro: activeSedeId,
       idTrabajador,
       idTurno,
-      fechaTurno: new Date().toISOString().split('T')[0]
+      fechaTurno: turno.fecha
     });
 
     setTurnos((prev) =>
@@ -2270,7 +2403,35 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   };
 
+  // Horas propias de un trabajador dentro del turno (vacío = las del turno)
+  const actualizarHorarioTrabajador = (idTurno: number, idTrabajador: number, horario: string) => {
+    setTurnos((prev) =>
+      prev.map((t) =>
+        t.id !== idTurno || t.estado === 'Finalizado'
+          ? t
+          : {
+              ...t,
+              trabajadoresAsignados: t.trabajadoresAsignados.map((w) =>
+                w.idTrabajador === idTrabajador ? { ...w, horario: horario || undefined } : w
+              )
+            }
+      )
+    );
+  };
+
+  // Cierra el turno y guarda el resumen. Un turno cerrado ya no se edita.
+  const cerrarTurno = (idTurno: number, cierre: CierreTurno) => {
+    setTurnos((prev) =>
+      prev.map((t) => (t.id === idTurno ? { ...t, estado: 'Finalizado', alertas: undefined, cierre } : t))
+    );
+    showToast('Turno cerrado', 'success');
+  };
+
   const desasignarTrabajadorDeTurno = async (idTurno: number, idTrabajador: number) => {
+    if (turnos.find((t) => t.id === idTurno)?.estado === 'Finalizado') {
+      showAlert('Este turno ya está cerrado y no se puede modificar.', 'Turno cerrado', 'warning');
+      return;
+    }
     setTurnos((prev) =>
       prev.map((t) => {
         if (t.id !== idTurno) return t;
@@ -2340,7 +2501,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     nuevoPermiso: Omit<PermisoAusencia, 'id' | 'fechaSolicitud'> & { fechaSolicitud?: string }
   ) => {
     const newId = Math.max(0, ...permisos.map((p) => p.id)) + 1;
-    const fechaSolicitud = nuevoPermiso.fechaSolicitud || new Date().toISOString().split('T')[0];
+    const fechaSolicitud = nuevoPermiso.fechaSolicitud || fechaBogota();
 
     const registroCompleto: PermisoAusencia = {
       ...nuevoPermiso,
@@ -2443,7 +2604,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       nombres: data.nombres,
       apellidos: data.apellidos,
       identificacion: data.identificacion ? limpiarIdentificacion(data.identificacion) : undefined,
-      idTipoIdentificacion: data.tipoIdentificacion === 'CC' ? 1 : 2,
+      idTipoIdentificacion: obtenerIdTipoIdentificacion(data.tipoIdentificacion),
       fechaNacimiento: data.fechaNacimiento,
       idGenero: data.genero === 'F' ? 2 : 1,
       eps: data.eps,
@@ -2451,26 +2612,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       tipoSangre: data.tipoSangre,
       habitacion: data.habitacion,
       cama: data.cama,
-      idNivelMovilidad: data.nivelMovilidad
-        ? data.nivelMovilidad === 'Independiente'
-          ? 1
-          : data.nivelMovilidad === 'Asistencia Leve'
-          ? 2
-          : data.nivelMovilidad === 'Asistencia Moderada'
-          ? 3
-          : 4
-        : undefined,
-      idTipoDieta: data.tipoDieta
-        ? data.tipoDieta === 'Normal / General'
-          ? 1
-          : data.tipoDieta === 'Blanda'
-          ? 2
-          : data.tipoDieta === 'Hiposódica'
-          ? 3
-          : data.tipoDieta === 'Diabética'
-          ? 4
-          : 5
-        : undefined,
+      idNivelMovilidad: data.nivelMovilidad ? ID_MOVILIDAD[data.nivelMovilidad] : undefined,
+      idTipoDieta: data.tipoDieta ? ID_DIETA[data.tipoDieta] : undefined,
+      tipoDieta: data.tipoDieta,
       alertasClinicas: data.alertasClinicas,
       fechaIngreso: data.fechaIngreso,
       idEstadoResidente: idEstadoResidenteNum,
@@ -2604,24 +2748,23 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           fecha: b.fecha ? String(b.fecha).slice(0, 10) : obtenerFechaBogota(),
           hora: b.hora || obtenerHoraBogota(),
           idCategoriaBitacora: Number(b.idCategoriaBitacora) || 1,
-          categoria: b.categoria || 'Rutina',
+          categoria: normalizarCategoriaBitacora(b.categoria),
           contenido: b.contenido || '',
           grabadoPorVoz: b.grabadoPorVoz === 'S' || b.grabadoPorVoz === true,
           visibleAcudiente: b.visibleAcudiente === 'S' || b.visibleAcudiente === true,
           fechaCreacion: b.fechaCreacion || obtenerIsoBogota()
         }));
-
         setResidentes((prev) =>
           prev.map((r) =>
             r.id === idResidente || r.id === idReal
-              ? { ...r, bitacora: bitacoraMapeada }
+              ? { ...r, bitacora: conNotasLocales(idReal, bitacoraMapeada) }
               : r
           )
         );
 
         setSelectedResidente((prev) =>
           prev && (prev.id === idResidente || prev.id === idReal)
-            ? { ...prev, bitacora: bitacoraMapeada }
+            ? { ...prev, bitacora: conNotasLocales(idReal, bitacoraMapeada) }
             : prev
         );
 
@@ -2633,6 +2776,28 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return resActual?.bitacora || [];
   };
 
+  // Completa la ficha con los datos que el censo no trae (EPS, sangre, plan, ingreso)
+  const cargarFichaResidente = async (idResidente: number): Promise<void> => {
+    if (idResidente > 999999999) return;
+    try {
+      const resp = await adminApi.residentes.consultarFichaResidente(idResidente);
+      const d = resp?.data;
+      if (!d || !d.id) return;
+      const completar = (r: Residente): Residente => ({
+        ...r,
+        eps: d.eps || r.eps,
+        planComplementario: d.planComplementario || r.planComplementario,
+        tipoSangre: d.tipoSangre || r.tipoSangre,
+        fechaIngreso: d.fechaIngreso || r.fechaIngreso,
+        fechaNacimiento: d.fechaNacimiento || r.fechaNacimiento
+      });
+      setResidentes((prev) => prev.map((r) => (r.id === idResidente ? completar(r) : r)));
+      setSelectedResidente((prev) => (prev && prev.id === idResidente ? completar(prev) : prev));
+    } catch (err) {
+      console.warn('[cargarFichaResidente] No se pudo completar la ficha:', err);
+    }
+  };
+
   // 8. Actualizar Trabajador
   const actualizarTrabajador = async (idTrabajador: number, data: Partial<TrabajadorEmpleado>) => {
     const payload = {
@@ -2640,7 +2805,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       nombres: data.nombres,
       apellidos: data.apellidos,
       identificacion: data.identificacion ? limpiarIdentificacion(data.identificacion) : undefined,
-      idTipoIdentificacion: data.tipoIdentificacion === 'CC' ? 1 : 2,
+      idTipoIdentificacion: obtenerIdTipoIdentificacion(data.tipoIdentificacion),
       idCargoEmpleado: 1,
       idAreaEmpleado: 1,
       unidadAsignada: data.unidadAsignada,
@@ -2752,23 +2917,43 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       nombres: data.nombres,
       apellidos: data.apellidos,
       identificacion: data.identificacion ? limpiarIdentificacion(data.identificacion) : undefined,
-      idTipoIdentificacion: data.tipoIdentificacion === 'CC' ? 1 : 2,
+      idTipoIdentificacion: obtenerIdTipoIdentificacion(data.tipoIdentificacion),
       telefonoPrincipal: data.telefonoPrincipal,
       telefonoSecundario: data.telefonoSecundario,
       email: data.email,
       direccion: data.direccion,
       ciudad: data.ciudad,
-      idCanalNotifPref:
-        data.canalNotificacionPref === 'WhatsApp'
-          ? 1
-          : data.canalNotificacionPref === 'Correo'
-          ? 2
-          : data.canalNotificacionPref === 'Llamada'
-          ? 3
-          : 4
+      idCanalNotifPref: data.canalNotificacionPref
+        ? ID_CANAL_NOTIFICACION[data.canalNotificacionPref]
+        : undefined
     };
 
     await adminApi.familiares.actualizarFamiliar(payload);
+
+    // Los residentes que se agregaron al editar se vinculan en el servidor
+    const famAnterior = familiares.find((f) => f.id === idFamiliar);
+    const nuevosVinculos = (data.residentesAsociados || []).filter(
+      (v) => !(famAnterior?.residentesAsociados || []).some((o) => o.idResidente === v.idResidente)
+    );
+    for (const v of nuevosVinculos) {
+      await adminApi.familiares.vincularFamiliarResidente({
+        idAcudiente: idReal,
+        idResidente: v.idResidente,
+        idParentesco: obtenerIdParentesco(v.parentesco),
+        esPrincipal: v.esPrincipal,
+        autorizadoSalidas: v.autorizadoSalidas,
+        responsablePago: v.responsablePago
+      });
+    }
+    if (!CONEXION.vinculoAcudiente && data.residentesAsociados) {
+      const locales = vinculosLocales();
+      data.residentesAsociados.forEach(({ idResidente, parentesco, esPrincipal, autorizadoSalidas, responsablePago }) => {
+        locales[`${idReal}-${idResidente}`] = { parentesco, esPrincipal, autorizadoSalidas, responsablePago };
+      });
+      localStorage.setItem(CLAVE_VINCULOS, JSON.stringify(locales));
+    }
+    const vinculoDe = (idResidente: number) =>
+      data.residentesAsociados?.find((v) => v.idResidente === idResidente);
 
     const nombreCompleto =
       data.nombres && data.apellidos
@@ -2780,8 +2965,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setFamiliares((prev) =>
       prev.map((f) => {
         if (f.id !== idFamiliar && f.id !== idReal) return f;
-        const updatedResidentesAsociados =
-          data.esPrincipal !== undefined
+        const updatedResidentesAsociados = data.residentesAsociados
+          ? data.residentesAsociados
+          : data.esPrincipal !== undefined
             ? f.residentesAsociados.map((ra) => ({ ...ra, esPrincipal: data.esPrincipal! }))
             : f.residentesAsociados;
 
@@ -2802,15 +2988,28 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setResidentes((prev) =>
       prev.map((r) => ({
         ...r,
-        acudientes: r.acudientes.map((a) => {
+        acudientes: [
+          ...r.acudientes,
+          ...nuevosVinculos
+            .filter((v) => v.idResidente === r.id)
+            .map((v) => ({
+              id: idReal,
+              nombreCompleto: nombreCompleto || famAnterior?.nombreCompleto || '',
+              parentesco: v.parentesco,
+              telefono: data.telefonoPrincipal || famAnterior?.telefonoPrincipal || '',
+              email: data.email || famAnterior?.email || '',
+              esPrincipal: v.esPrincipal
+            }))
+        ].map((a) => {
           if (a.id !== idFamiliar && a.id !== idReal) return a;
           return {
             ...a,
+            parentesco: vinculoDe(r.id)?.parentesco || a.parentesco,
             id: idReal,
             nombreCompleto: nombreCompleto || a.nombreCompleto,
             telefono: data.telefonoPrincipal || a.telefono,
             email: data.email || a.email,
-            esPrincipal: data.esPrincipal !== undefined ? data.esPrincipal : a.esPrincipal
+            esPrincipal: vinculoDe(r.id)?.esPrincipal ?? data.esPrincipal ?? a.esPrincipal
           };
         })
       }))
@@ -2828,7 +3027,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             nombreCompleto: nombreCompleto || a.nombreCompleto,
             telefono: data.telefonoPrincipal || a.telefono,
             email: data.email || a.email,
-            esPrincipal: data.esPrincipal !== undefined ? data.esPrincipal : a.esPrincipal
+            parentesco: vinculoDe(curr.id)?.parentesco || a.parentesco,
+            esPrincipal: vinculoDe(curr.id)?.esPrincipal ?? data.esPrincipal ?? a.esPrincipal
           };
         })
       };
@@ -3622,13 +3822,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // 13. Métodos de Gestión y Registro de Incidentes
   const registrarIncidente = async (datos: {
     idResidente: number;
-    tipo: 'Caída' | 'Alteración de Signos' | 'Traslado a Urgencias' | 'Comportamiento / Agitación' | 'Otro';
-    severidad: 'Baja' | 'Media' | 'Alta' | 'Crítica';
+    tipo: TipoIncidente;
+    severidad: SeveridadIncidente;
     descripcion: string;
     accionesTomadas: string;
     reportadoPor?: string;
     fechaHora?: string;
-    estado?: 'Abierto' | 'En Seguimiento' | 'Cerrado';
+    estado?: EstadoIncidente;
+    fotoUrl?: string;
+    visibleAcudiente?: boolean;
     notificadoFamiliar?: boolean;
     registrarEnBitacora?: boolean;
   }): Promise<void> => {
@@ -3636,7 +3838,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const newId = Date.now();
     const fechaHora = datos.fechaHora || `${obtenerFechaBogota()} ${obtenerHoraBogota()}`;
     const reportadoPor = datos.reportadoPor || currentUser?.nombreCompleto || 'Administrador de Sede';
-    const estado = datos.estado || 'Abierto';
+    const estado = datos.estado || 'Recibido';
 
     const nuevoIncidente: IncidenteOperativo = {
       id: newId,
@@ -3651,10 +3853,15 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       reportadoPor,
       fechaHora,
       estado,
-      notificadoFamiliar: Boolean(datos.notificadoFamiliar)
+      notificadoFamiliar: Boolean(datos.notificadoFamiliar),
+      fotoUrl: datos.fotoUrl,
+      visibleAcudiente: datos.visibleAcudiente !== false
     };
 
     setIncidentes((prev) => [nuevoIncidente, ...prev]);
+
+    const notaVisible = datos.visibleAcudiente !== false;
+    const enviarNota = notaVisible || CONEXION.notasPrivadas;
 
     if (datos.registrarEnBitacora !== false && res) {
       const textoNota = `[INCIDENTE REGISTRADO - ${datos.tipo.toUpperCase()} (Severidad: ${datos.severidad})]: ${datos.descripcion.trim()} | Acciones tomadas: ${datos.accionesTomadas.trim()}${datos.notificadoFamiliar ? ' | Acudiente notificado inmediatamente.' : ''}`;
@@ -3670,14 +3877,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         fecha: obtenerFechaBogota(),
         hora: obtenerHoraBogota(),
         idCategoriaBitacora: 3,
-        categoria: 'Incidente / Evento Adverso',
+        categoria: CATEGORIA_INCIDENTE,
         tipoIncidente: datos.tipo,
         severidadIncidente: datos.severidad,
         contenido: textoNota,
         grabadoPorVoz: false,
-        visibleAcudiente: true,
+        visibleAcudiente: notaVisible,
+        soloLocal: !enviarNota,
         fechaCreacion: obtenerIsoBogota()
       };
+      guardarNotaLocal(nuevaNotaBitacora);
 
       setResidentes((prev) =>
         prev.map((r) =>
@@ -3695,13 +3904,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         };
       });
 
-      try {
+      if (enviarNota) try {
         await adminApi.residentes.actualizarResidente({
           idResidente: res.id,
           observaciones: textoNota,
+          visibleAcudiente: notaVisible ? 'S' : 'N',
           idUsuario: currentUser?.id || 1
-        }).catch(() => null);
+        });
       } catch (e) {
+        guardarNotaLocal({ ...nuevaNotaBitacora, soloLocal: true });
+        showToast('La nota para la familia quedó solo en este equipo: no se pudo enviar al servidor.', 'alert');
         console.warn('Persistencia en backend de bitácora no completada:', e);
       }
     }
@@ -3711,7 +3923,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const actualizarEstadoIncidente = async (
     idIncidente: number,
-    nuevoEstado: 'Abierto' | 'En Seguimiento' | 'Cerrado'
+    nuevoEstado: EstadoIncidente
   ): Promise<void> => {
     setIncidentes((prev) =>
       prev.map((inc) => (inc.id === idIncidente ? { ...inc, estado: nuevoEstado } : inc))
@@ -3777,9 +3989,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         registrarResidente,
         actualizarResidente,
         cargarBitacoraResidente,
+        cargarFichaResidente,
         agregarEntradaBitacora: async (
           idResidente: number,
-          entrada: { contenido: string; idCategoriaBitacora?: number; categoria?: string }
+          entrada: { contenido: string; idCategoriaBitacora?: number; categoria?: string; visibleAcudiente?: boolean }
         ) => {
           let idReal = idResidente;
           const res = residentes.find((r) => r.id === idResidente);
@@ -3802,14 +4015,20 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             }
           }
 
+          // Una nota privada no se envía hasta que el servidor guarde la visibilidad (ver conexion.ts)
+          const visible = entrada.visibleAcudiente !== false;
+          let enServidor = visible || CONEXION.notasPrivadas;
+
           // Persistir en Oracle con la función horaria legal f_fecha_actual
-          try {
+          if (enServidor) try {
             await adminApi.residentes.actualizarResidente({
               idResidente: idReal,
               observaciones: entrada.contenido.trim(),
+              visibleAcudiente: visible ? 'S' : 'N',
               idUsuario: currentUser?.id || 1
             });
           } catch (err) {
+            enServidor = false;
             console.warn('[agregarEntradaBitacora] Fallo al persistir en Oracle, guardando localmente:', err);
           }
 
@@ -3824,12 +4043,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             fecha: obtenerFechaBogota(),
             hora: obtenerHoraBogota(),
             idCategoriaBitacora: entrada.idCategoriaBitacora || 1,
-            categoria: entrada.categoria || 'Rutina',
+            categoria: normalizarCategoriaBitacora(entrada.categoria),
             contenido: entrada.contenido.trim(),
             grabadoPorVoz: false,
-            visibleAcudiente: true,
+            visibleAcudiente: visible,
+            soloLocal: !enServidor,
             fechaCreacion: obtenerIsoBogota()
           };
+          guardarNotaLocal(nuevaNota);
           setResidentes((prev) =>
             prev.map((r) =>
               r.id === idResidente || r.id === idReal
@@ -3845,7 +4066,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               ? { ...prev, bitacora: [nuevaNota, ...(prev.bitacora || [])] }
               : prev
           );
-          showToast('Nota agregada a la bitácora del residente exitosamente', 'success');
+          showToast(
+            enServidor
+              ? 'Nota agregada a la bitácora del residente exitosamente'
+              : 'Nota guardada solo en este equipo. Todavía no está en el servidor.',
+            enServidor ? 'success' : 'info'
+          );
           cargarBitacoraResidente(idReal).catch(() => {});
         },
         sincronizarResidentes,
@@ -3860,6 +4086,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         asignarTrabajadorATurno,
         programarTurnosRango,
         desasignarTrabajadorDeTurno,
+        actualizarHorarioTrabajador,
+        cerrarTurno,
         aprobarPermiso,
         rechazarPermiso,
         registrarPermiso,

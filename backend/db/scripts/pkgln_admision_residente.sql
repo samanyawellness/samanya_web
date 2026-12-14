@@ -498,7 +498,7 @@ AS
                     vro_bitacora_extra.id_archivo_audio               := NULL;
                     vro_bitacora_extra.id_archivo_foto                := NULL;
                     vro_bitacora_extra.id_turno_asignado              := NULL;
-                    vro_bitacora_extra.visible_acudiente              := 'S';
+                    vro_bitacora_extra.visible_acudiente              := CASE WHEN UPPER(JSON_VALUE(pcl_json, '$.visibleAcudiente')) IN ('N', '0', 'FALSE') THEN 'N' ELSE 'S' END;
                     vro_bitacora_extra.fecha_creacion                 := f_fecha_actual;
                     vro_bitacora_extra.id_usuario_ultima_modificacion := vro_bitacora_extra.id_usuario;
 

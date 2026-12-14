@@ -1,3 +1,4 @@
+import { fechaBogota } from '../../utils/fechas';
 import React, { useState } from 'react';
 import {
   X,
@@ -60,7 +61,7 @@ export const ImprimirConstanciaInventarioModal: React.FC<ImprimirConstanciaInven
     day: 'numeric'
   });
 
-  const radicado = `INV-RES-${residente.codigoExpediente}-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
+  const radicado = `INV-RES-${residente.codigoExpediente}-${fechaBogota().replace(/-/g, '')}`;
   const acudientePrincipal = residente.acudientes && residente.acudientes.length > 0
     ? (residente.acudientes.find(a => a.esPrincipal) || residente.acudientes[0])
     : null;

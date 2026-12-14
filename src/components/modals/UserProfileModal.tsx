@@ -173,7 +173,7 @@ export const UserProfileModal: React.FC = () => {
             <h2 className="text-base font-serif font-bold text-[var(--color-text-main)]">
               Mi Perfil y Seguridad
             </h2>
-            <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)]">
+            <span className="text-xs font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)]">
               {currentUser.rol}
             </span>
           </div>
@@ -230,11 +230,11 @@ export const UserProfileModal: React.FC = () => {
                         src={resolverAvatarUrl(avatarUrl)}
                         alt=""
                         onError={() => setImgError(true)}
-                        className="w-18 h-18 rounded-full object-cover border-2 border-[var(--color-accent)] shadow-sm bg-white"
+                        className="w-18 h-18 rounded-full object-cover border-2 border-[var(--color-border)] shadow-sm bg-white"
                       />
                     ) : (
                       <div
-                        className="w-18 h-18 rounded-full bg-[var(--color-primary-dark)] border-2 border-[var(--color-accent)] text-white flex items-center justify-center font-serif font-bold text-2xl shadow-sm tracking-wider select-none"
+                        className="w-18 h-18 rounded-full bg-[var(--color-primary-dark)] border-2 border-[var(--color-border)] text-white flex items-center justify-center font-serif font-bold text-2xl shadow-sm select-none"
                         title={`Iniciales: ${iniciales}`}
                       >
                         {iniciales}
@@ -244,10 +244,10 @@ export const UserProfileModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[var(--color-primary-dark)] border-2 border-white text-white flex items-center justify-center hover:bg-[var(--color-primary-dark)] hover:border-[var(--color-accent)] cursor-pointer shadow-sm transition-all"
+                      className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[var(--color-primary-dark)] border-2 border-white text-white flex items-center justify-center hover:bg-[var(--color-primary-dark)] hover:border-[var(--color-primary)] cursor-pointer shadow-sm transition-all"
                       title="Seleccionar foto de perfil desde el equipo"
                     >
-                      <Camera className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                      <Camera className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
@@ -255,14 +255,14 @@ export const UserProfileModal: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="text-[11px] font-sans font-bold text-[var(--color-text-sec)] uppercase">
+                        <div className="text-xs font-sans font-bold text-[var(--color-text-sec)] ">
                           USUARIO DEL SISTEMA
                         </div>
-                        <div className="text-base font-bold text-[var(--color-primary-dark)] truncate">
+                        <div className="text-base font-bold text-[var(--color-text-main)] truncate">
                           @{currentUser.username}
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--color-accent)]/20 text-[#8B642A] border border-[var(--color-accent)]/40 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--color-surface-hover)] text-[var(--color-text-sec)] border border-[var(--color-border)] shrink-0">
                         <Sparkles className="w-3 h-3" />
                         {currentUser.nombreRol || 'Administrador del Centro'}
                       </span>
@@ -281,7 +281,7 @@ export const UserProfileModal: React.FC = () => {
                         onClick={() => fileInputRef.current?.click()}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-primary-dark)] font-bold text-xs shadow-2xs transition-colors cursor-pointer"
                       >
-                        <Upload className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                        <Upload className="w-3.5 h-3.5" />
                         <span>{avatarUrl ? 'Cambiar Foto' : 'Escoger Archivo'}</span>
                       </button>
 
@@ -301,7 +301,7 @@ export const UserProfileModal: React.FC = () => {
                 </div>
 
                 {!avatarUrl && (
-                  <p className="mt-2.5 text-[11px] text-[var(--color-text-sec)] italic border-t border-[var(--color-border)]/60 pt-2">
+                  <p className="mt-2.5 text-xs text-[var(--color-text-sec)] italic border-t border-[var(--color-border)]/60 pt-2">
                     Sin foto cargada: se mostrarán automáticamente las iniciales <strong>({iniciales})</strong> correspondientes a su nombre y apellido.
                   </p>
                 )}
@@ -322,7 +322,7 @@ export const UserProfileModal: React.FC = () => {
                     value={nombreCompleto}
                     onChange={(e) => setNombreCompleto(e.target.value)}
                     placeholder="Ej. Martha Cecilia Rodríguez"
-                    className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] font-medium text-[var(--color-primary-dark)]"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] font-medium text-[var(--color-text-main)]"
                   />
                 </div>
               </div>
@@ -343,7 +343,7 @@ export const UserProfileModal: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="admin@samanya.com.co"
-                      className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-text-main)]"
                     />
                   </div>
                 </div>
@@ -361,7 +361,7 @@ export const UserProfileModal: React.FC = () => {
                       value={telefono}
                       onChange={(e) => setTelefono(e.target.value)}
                       placeholder="+57 310 123 4567"
-                      className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-text-main)]"
                     />
                   </div>
                 </div>
@@ -418,7 +418,7 @@ export const UserProfileModal: React.FC = () => {
                     value={claveActual}
                     onChange={(e) => setClaveActual(e.target.value)}
                     placeholder="Ingrese su contraseña actual"
-                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-text-main)]"
                   />
                   <button
                     type="button"
@@ -445,7 +445,7 @@ export const UserProfileModal: React.FC = () => {
                     value={claveNueva}
                     onChange={(e) => setClaveNueva(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-text-main)]"
                   />
                   <button
                     type="button"
@@ -472,7 +472,7 @@ export const UserProfileModal: React.FC = () => {
                     value={claveConfirmacion}
                     onChange={(e) => setClaveConfirmacion(e.target.value)}
                     placeholder="Repita la nueva contraseña"
-                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-primary-dark)]"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-white border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] text-[var(--color-text-main)]"
                   />
                   <button
                     type="button"
@@ -486,7 +486,7 @@ export const UserProfileModal: React.FC = () => {
 
               {/* Requisitos y Ayuda Visual */}
               <div className="p-3.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] space-y-2">
-                <div className="text-[11px] font-bold text-[var(--color-text-main)]">
+                <div className="text-xs font-bold text-[var(--color-text-main)]">
                   Requisitos de Seguridad:
                 </div>
                 <div className="flex items-center gap-2 text-xs">

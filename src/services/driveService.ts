@@ -226,7 +226,7 @@ export async function subirSoportePermiso(
       rutaRelativa: resJson.rutaRelativa || `Samanya/Talento_humano/${idEmpleado}_${docSanitizado}`,
       idArchivo: resJson.idArchivo || Date.now(),
       fileId: resJson.fileId,
-      mensaje: resJson.mensaje || 'Soporte adjunto subido exitosamente a Google Drive y registrado en SMY_ARCHIVOS'
+      mensaje: resJson.mensaje || 'Soporte adjunto guardado'
     };
   } catch (error: any) {
     console.error('Error al subir soporte de permiso a Google Drive:', error);

@@ -112,16 +112,16 @@ export const AdminResetPasswordPanel: React.FC<AdminResetPasswordPanelProps> = (
     <div className="space-y-4">
       {idUsuario ? (
         <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-special-bg)]/60 border border-[var(--color-primary)]/20 text-xs">
-          <div className="flex items-center gap-2 text-[var(--color-primary-dark)]">
-            <KeyRound className="w-4 h-4 text-[var(--color-primary)]" />
+          <div className="flex items-center gap-2 text-[var(--color-text-main)]">
+            <KeyRound className="w-4 h-4" />
             <span>
               Usuario de acceso: <strong className="font-sans">{username || `ID #${idUsuario}`}</strong>
             </span>
           </div>
-          <span className="text-[11px] text-[var(--color-text-sec)]">Restablecimiento administrativo</span>
+          <span className="text-xs text-[var(--color-text-sec)]">Restablecimiento administrativo</span>
         </div>
       ) : (
-        <div className="p-3 rounded-xl bg-[var(--color-pending-bg)] border border-[var(--color-accent)] text-xs text-[var(--color-pending-text)]">
+        <div className="p-3 rounded-xl bg-[var(--color-page-bg)] border border-[var(--color-border)] text-xs text-[var(--color-text-main)]">
           Este perfil aún no tiene usuario asignado. Define un nombre de usuario único y su contraseña inicial.
         </div>
       )}
@@ -143,7 +143,7 @@ export const AdminResetPasswordPanel: React.FC<AdminResetPasswordPanelProps> = (
                 value={nuevoUsername}
                 onChange={(e) => setNuevoUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))}
                 placeholder="ej. nandrade"
-                className="w-full pl-8 pr-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] placeholder:text-[var(--color-text-placeholder)] focus:outline-none focus:border-[var(--color-primary)]"
+                className="w-full pl-8 pr-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] placeholder:text-[var(--color-text-placeholder)] focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
           </div>
@@ -164,7 +164,7 @@ export const AdminResetPasswordPanel: React.FC<AdminResetPasswordPanelProps> = (
               value={claveNueva}
               onChange={(e) => setClaveNueva(e.target.value)}
               placeholder="Mínimo 6 caracteres"
-              className="w-full pl-8 pr-9 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] placeholder:text-[var(--color-text-placeholder)] focus:outline-none focus:border-[var(--color-primary)]"
+              className="w-full pl-8 pr-9 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] placeholder:text-[var(--color-text-placeholder)] focus:outline-none focus:border-[var(--color-primary)]"
             />
             <button
               type="button"
@@ -191,7 +191,7 @@ export const AdminResetPasswordPanel: React.FC<AdminResetPasswordPanelProps> = (
               value={confirmarClave}
               onChange={(e) => setConfirmarClave(e.target.value)}
               placeholder="Repita la contraseña"
-              className="w-full pl-8 pr-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] placeholder:text-[var(--color-text-placeholder)] focus:outline-none focus:border-[var(--color-primary)]"
+              className="w-full pl-8 pr-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] placeholder:text-[var(--color-text-placeholder)] focus:outline-none focus:border-[var(--color-primary)]"
             />
           </div>
         </div>

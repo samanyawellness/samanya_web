@@ -128,7 +128,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
           <div className="p-4 bg-[#FAF9F5] rounded-2xl border border-[var(--color-border)] space-y-2">
             <div className="flex items-start justify-between">
               <div>
-                <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+                <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                   {registro.residenteNombre}
                 </h4>
                 <div className="text-xs text-[var(--color-text-sec)]">
@@ -136,7 +136,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                 </div>
               </div>
 
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-primary-dark)] text-white">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--color-primary-dark)] text-white">
                 {plan?.tipoDietaNombre || registro.tipoDieta || 'Normal'}
               </span>
             </div>
@@ -151,7 +151,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
             </div>
 
             {plan?.restriccionesAlergias && (
-              <div className="p-2 bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)] text-[var(--color-alert-text)] rounded-xl text-[11px] font-semibold flex items-center gap-1.5">
+              <div className="p-2 bg-[var(--color-alert-bg)] border border-[var(--color-alert-text)] text-[var(--color-alert-text)] rounded-xl text-xs font-semibold flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                 <span>Restricción: {plan.restriccionesAlergias}</span>
               </div>
@@ -161,7 +161,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
           {/* Selector de Porcentaje Ingerido */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[var(--color-primary-dark)]">
+              <label className="text-xs font-bold text-[var(--color-text-main)]">
                 Porcentaje del Plato Consumido *
               </label>
               <span className={`text-sm font-bold font-sans px-2 py-0.5 rounded-lg ${
@@ -186,9 +186,9 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                       ? val >= 75
                         ? 'bg-[var(--color-success-text)] text-white shadow-xs'
                         : val >= 50
-                        ? 'bg-[var(--color-accent-strong)] text-white shadow-xs'
+                        ? 'bg-[var(--color-primary-dark)] text-white shadow-xs'
                         : 'bg-[var(--color-alert-text)] text-white shadow-xs'
-                      : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
+                      : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[var(--color-surface-hover)]'
                   }`}
                 >
                   {val}%
@@ -199,9 +199,9 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
 
           {/* Líquidos Ingeridos (ml) */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-[var(--color-primary-dark)] flex items-center justify-between">
+            <label className="text-xs font-bold text-[var(--color-text-main)] flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <Droplets className="w-3.5 h-3.5 text-[var(--color-special-text)]" />
+                <Droplets className="w-3.5 h-3.5" />
                 <span>Líquidos Consumidos (ml)</span>
               </span>
               <span className="font-sans font-bold text-xs text-[var(--color-special-text)]">{liquidos} ml</span>
@@ -216,7 +216,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                   className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     liquidos === cant
                       ? 'bg-[var(--color-primary-dark)] text-white shadow-xs'
-                      : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] hover:bg-[#EAE7DC]'
+                      : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] hover:bg-[var(--color-surface-hover)]'
                   }`}
                 >
                   {cant}ml
@@ -228,7 +228,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
           {/* Tolerancia y Asistencia */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5">
                 Tolerancia Digestiva
               </label>
               <div className="flex items-center gap-1.5">
@@ -237,14 +237,14 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                     key={tol}
                     type="button"
                     onClick={() => setTolerancia(tol)}
-                    className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       tolerancia === tol
                         ? tol === 'BUENA'
                           ? 'bg-[var(--color-success-text)] text-white shadow-xs'
                           : tol === 'REGULAR'
-                          ? 'bg-[var(--color-accent-strong)] text-white shadow-xs'
+                          ? 'bg-[var(--color-primary-dark)] text-white shadow-xs'
                           : 'bg-[var(--color-alert-text)] text-white shadow-xs'
-                        : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
+                        : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[var(--color-surface-hover)]'
                     }`}
                   >
                     {tol}
@@ -254,17 +254,17 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5">
                 Alimentación Asistida
               </label>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setRequiereAsistencia(true)}
-                  className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     requiereAsistencia
                       ? 'bg-[var(--color-primary-dark)] text-white shadow-xs'
-                      : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
+                      : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[var(--color-surface-hover)]'
                   }`}
                 >
                   Sí (Asistida)
@@ -272,10 +272,10 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
                 <button
                   type="button"
                   onClick={() => setRequiereAsistencia(false)}
-                  className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     !requiereAsistencia
                       ? 'bg-[var(--color-primary-dark)] text-white shadow-xs'
-                      : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
+                      : 'bg-[var(--color-page-bg)] text-[var(--color-text-sec)] hover:bg-[var(--color-surface-hover)]'
                   }`}
                 >
                   Autónomo
@@ -286,7 +286,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
 
           {/* Observaciones Clínicas */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
               Observaciones / Novedades de la Ingesta
             </label>
             <textarea
@@ -294,7 +294,7 @@ export const DetalleIngestaComedorModal: React.FC<DetalleIngestaComedorModalProp
               placeholder="Ej. Rechazó proteína / Comió con agrado"
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] resize-none"
+              className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] resize-none"
             />
           </div>
 

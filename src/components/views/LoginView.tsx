@@ -2,6 +2,16 @@ import React, { useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import { Lock, User, Eye, EyeOff, ArrowRight, AlertCircle, Heart } from 'lucide-react';
 
+// Acceso rápido para pruebas: solo aparece con `npm run dev`, nunca en la versión publicada.
+// La contraseña se lee de .env.development.local, que no se sube a git.
+const USUARIOS_PRUEBA = import.meta.env.DEV
+  ? [
+      { usuario: 'admin', rol: 'Administrador', detalle: 'Puede entrar' },
+      { usuario: 'mrodriguez', rol: 'Cuidador', detalle: 'Acceso bloqueado' }
+    ]
+  : [];
+const CLAVE_PRUEBA: string = import.meta.env.DEV ? import.meta.env.VITE_CLAVE_PRUEBA || '' : '';
+
 export const LoginView: React.FC = () => {
   const { login } = useAdmin();
 
@@ -135,6 +145,36 @@ export const LoginView: React.FC = () => {
               {!isLoading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
+
+          {import.meta.env.DEV && (
+            <div role="group" aria-labelledby="usuarios-prueba" className="mt-6">
+              <h3 id="usuarios-prueba" className="text-sm font-bold text-[var(--color-text-main)] mb-2">
+                Usuarios de prueba
+              </h3>
+              <div className="grid grid-cols-2 gap-2">
+                {USUARIOS_PRUEBA.map((u) => (
+                  <button
+                    key={u.usuario}
+                    type="button"
+                    aria-pressed={usuario === u.usuario}
+                    onClick={() => {
+                      setUsuario(u.usuario);
+                      setPassword(CLAVE_PRUEBA);
+                      setErrorMessage(null);
+                    }}
+                    className={`min-h-[44px] px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                      usuario === u.usuario
+                        ? 'bg-[var(--color-special-bg)]'
+                        : 'bg-[var(--color-surface-muted)] hover:bg-[var(--color-surface-hover)]'
+                    }`}
+                  >
+                    <span className="block text-sm font-bold text-[var(--color-text-main)]">{u.rol}</span>
+                    <span className="block text-xs text-[var(--color-text-sec)]">{u.detalle}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </main>
 

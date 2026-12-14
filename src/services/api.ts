@@ -214,12 +214,14 @@ export const adminApi = {
       cama?: string;
       idNivelMovilidad?: number;
       idTipoDieta?: number;
+      tipoDieta?: string;
       alertasClinicas?: string;
       medicamentos?: MedicamentoPrescrito[];
       idEstadoResidente?: number;
       fechaIngreso?: string;
       observacionCambioEstado?: string;
       observaciones?: string;
+      visibleAcudiente?: 'S' | 'N';
       idUsuario?: number;
     }) {
       return postToPackage('/pkgln_admision_residente/pr_actualizar_residente', payload);
@@ -231,6 +233,10 @@ export const adminApi = {
 
     async consultarCenso(idCentro?: number): Promise<{ success: boolean; data?: any[]; count?: number }> {
       return postToPackage('/pkgca_residentes/p_consultar_censo', { idCentro });
+    },
+
+    async consultarFichaResidente(idResidente: number): Promise<{ success: boolean; data?: any }> {
+      return postToPackage('/pkgca_residentes/f_obtener_ficha_json', { idResidente });
     },
 
     async consultarFichaIngreso(idResidente: number): Promise<{ success: boolean; data?: any }> {

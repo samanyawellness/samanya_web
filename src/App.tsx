@@ -1,6 +1,8 @@
 import React from 'react';
 import { AdminProvider, useAdmin } from './context/AdminContext';
+import { OperacionProvider } from './context/OperacionContext';
 import { AdminSidebar } from './components/layout/AdminSidebar';
+import { SeccionesDelGrupo } from './components/layout/useGruposMenu';
 import { AdminHeader } from './components/layout/AdminHeader';
 import { ToastNotification } from './components/common/ToastNotification';
 import { SamanyaAlertModal } from './components/common/SamanyaAlertModal';
@@ -15,6 +17,9 @@ import { LeavesView } from './components/views/LeavesView';
 import { ClinicalSupervisionView } from './components/views/ClinicalSupervisionView';
 import { InventoryView } from './components/views/InventoryView';
 import { AlimentacionView } from './components/views/AlimentacionView';
+import { IncidentesView } from './components/views/IncidentesView';
+import { TareasView } from './components/views/TareasView';
+import { ConsentimientosView } from './components/views/ConsentimientosView';
 
 // Modals
 import { RegisterResidentModal } from './components/modals/RegisterResidentModal';
@@ -30,6 +35,8 @@ import { EditSedeModal } from './components/modals/EditSedeModal';
 import { GestionDotacionModal } from './components/modals/GestionDotacionModal';
 import { SolicitarDotacionModal } from './components/modals/SolicitarDotacionModal';
 import { ProgramarTurnosModal } from './components/modals/ProgramarTurnosModal';
+import { TareaModal } from './components/modals/TareaModal';
+import { ConsentimientoModal } from './components/modals/ConsentimientoModal';
 import { UserProfileModal } from './components/modals/UserProfileModal';
 import { FichaTecnicaIngresoModal } from './components/modals/FichaTecnicaIngresoModal';
 // import { SamanyaAiChat } from './components/chat/SamanyaAiChat';
@@ -48,6 +55,7 @@ const AdminLayout: React.FC = () => {
         <AdminHeader />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <SeccionesDelGrupo />
           {activeTab === 'dashboard' && <DashboardView />}
           {activeTab === 'residentes' && <ResidentsView />}
           {activeTab === 'familiares' && <FamilyMembersView />}
@@ -57,25 +65,30 @@ const AdminLayout: React.FC = () => {
           {activeTab === 'clinico' && <ClinicalSupervisionView />}
           {activeTab === 'inventario' && <InventoryView />}
           {activeTab === 'alimentacion' && <AlimentacionView />}
+          {activeTab === 'incidentes' && <IncidentesView />}
+          {activeTab === 'tareas' && <TareasView />}
+          {activeTab === 'consentimientos' && <ConsentimientosView />}
         </main>
       </div>
 
       {/* Modales de Registro y Detalle */}
       <RegisterResidentModal />
-      <RegisterFamilyModal />
       <RegisterWorkerModal />
       <RegisterLeaveModal />
       <RegisterIncidentModal />
       <ResidentDetailModal />
       <FichaTecnicaIngresoModal />
       <GestionDotacionModal />
-      <SolicitarDotacionModal />
       <ProgramarTurnosModal />
+      <TareaModal />
+      <ConsentimientoModal />
 
       {/* Modales de Edición */}
       <EditResidentModal />
       <EditWorkerModal />
+      <RegisterFamilyModal />
       <EditFamilyModal />
+      <SolicitarDotacionModal />
       <EditSedeModal />
       <UserProfileModal />
 
@@ -108,7 +121,9 @@ const AppContent: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <AdminProvider>
-      <AppContent />
+      <OperacionProvider>
+        <AppContent />
+      </OperacionProvider>
     </AdminProvider>
   );
 };

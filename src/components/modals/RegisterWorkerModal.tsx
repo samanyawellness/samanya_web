@@ -4,9 +4,10 @@ import { useUnsavedClose } from '../../hooks/useUnsavedClose';
 import { X, UserCheck, Briefcase, Camera } from 'lucide-react';
 import { subirFotoTalentoHumano } from '../../services/driveService';
 import { limpiarIdentificacion } from '../../utils/formatters';
+import { AREAS_TRABAJO, TIPOS_CONTRATO, TIPOS_IDENTIFICACION, TURNOS_HABITUALES } from '../../data/catalogos';
 
 export const RegisterWorkerModal: React.FC = () => {
-  const { isRegisterWorkerOpen, setIsRegisterWorkerOpen, registrarTrabajador, activeSede } = useAdmin();
+  const { isRegisterWorkerOpen, setIsRegisterWorkerOpen, registrarTrabajador, activeSede, showAlert } = useAdmin();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fotoPreview, setFotoPreview] = useState<string | undefined>(undefined);
@@ -24,10 +25,17 @@ export const RegisterWorkerModal: React.FC = () => {
     telefono: '',
     email: '',
     tipoContrato: 'Término Indefinido' as const,
-    eps: 'Sanitas EPS',
-    arl: 'Sura ARL',
-    estado: 'Activo' as const,
-    turnoHabitual: 'Mañana (07:00 - 15:00)'
+    eps: '',
+    arl: '',
+    estado: 'Activo' as 'Activo' | 'En Permiso' | 'Inactivo',
+    turnoHabitual: TURNOS_HABITUALES[0]
+  });
+
+  const [hasEdited, setHasEdited] = useState(false);
+
+  const handleClose = useUnsavedClose(hasEdited, () => {
+    setHasEdited(false);
+    setIsRegisterWorkerOpen(false);
   });
 
   if (!isRegisterWorkerOpen) return null;
@@ -47,13 +55,13 @@ export const RegisterWorkerModal: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.nombres || !formData.apellidos || !formData.identificacion || !formData.telefono) {
-      alert('Por favor complete los campos obligatorios del trabajador.');
+      showAlert('Por favor complete los campos obligatorios del trabajador.', 'Revise los datos', 'warning');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      let avatarFinalUrl = fotoPreview || `https://images.unsplash.com/photo-1594824813590-7815d9b68c2d?w=150&auto=format&fit=crop&q=80`;
+      let avatarFinalUrl = fotoPreview || '';
       let idArchivoFotoPerfilFinal: number | undefined = undefined;
 
       // Si se seleccionó archivo físico, ejecutar flujo Google Drive y PKGLN_ARCHIVOS
@@ -96,6 +104,7 @@ export const RegisterWorkerModal: React.FC = () => {
         idArchivoFotoPerfil: idArchivoFotoPerfilFinal
       });
 
+      setHasEdited(false);
       setIsRegisterWorkerOpen(false);
       setFotoPreview(undefined);
       setSelectedFile(null);
@@ -110,22 +119,15 @@ export const RegisterWorkerModal: React.FC = () => {
         telefono: '',
         email: '',
         tipoContrato: 'Término Indefinido',
-        eps: 'Sanitas EPS',
-        arl: 'Sura ARL',
+        eps: '',
+        arl: '',
         estado: 'Activo',
-        turnoHabitual: 'Mañana (07:00 - 15:00)'
+        turnoHabitual: TURNOS_HABITUALES[0]
       });
     } finally {
       setIsSubmitting(false);
     }
   };
-
-  const [hasEdited, setHasEdited] = useState(false);
-
-  const handleClose = useUnsavedClose(hasEdited, () => {
-    setHasEdited(false);
-    setIsRegisterWorkerOpen(false);
-  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-in fade-in duration-150">
@@ -163,15 +165,12 @@ export const RegisterWorkerModal: React.FC = () => {
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Foto del Colaborador <span className="text-[var(--color-text-sec)] font-normal">(Opcional)</span>
               </label>
-              <p className="text-[11px] text-[var(--color-text-sec)] mb-2">
-                Foto para el carné institucional y panel de turnos asistenciales.
-              </p>
               <div className="flex items-center gap-2">
                 <label className="px-3 py-1.5 bg-white hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] cursor-pointer transition-colors inline-flex items-center gap-1.5 shadow-2xs">
-                  <Camera className="w-3.5 h-3.5 text-[var(--color-primary-dark)]" />
+                  <Camera className="w-3.5 h-3.5" />
                   <span>{fotoPreview ? 'Cambiar Foto' : 'Seleccionar Archivo'}</span>
                   <input
                     type="file"
@@ -195,7 +194,7 @@ export const RegisterWorkerModal: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Nombres *
               </label>
               <input
@@ -204,11 +203,11 @@ export const RegisterWorkerModal: React.FC = () => {
                 placeholder="Ej. Sandra Milena"
                 value={formData.nombres}
                 onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] focus:bg-white"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Apellidos *
               </label>
               <input
@@ -217,28 +216,28 @@ export const RegisterWorkerModal: React.FC = () => {
                 placeholder="Ej. Torres Beltrán"
                 value={formData.apellidos}
                 onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] focus:bg-white"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Tipo Doc.
               </label>
               <select
                 value={formData.tipoIdentificacion}
                 onChange={(e) => setFormData({ ...formData, tipoIdentificacion: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               >
-                <option value="CC">CC</option>
-                <option value="CE">CE</option>
-                <option value="PA">Pasaporte</option>
+                {TIPOS_IDENTIFICACION.map((t) => (
+                  <option key={t.valor} value={t.valor}>{t.nombre}</option>
+                ))}
               </select>
             </div>
             <div className="col-span-2">
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Número de Identificación *
               </label>
               <input
@@ -247,32 +246,29 @@ export const RegisterWorkerModal: React.FC = () => {
                 placeholder="Ej. 1020789456"
                 value={formData.identificacion}
                 onChange={(e) => setFormData({ ...formData, identificacion: limpiarIdentificacion(e.target.value) })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)] focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)] focus:bg-white"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
-                Área Operativa *
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                Área *
               </label>
               <select
                 value={formData.area}
                 onChange={(e) => setFormData({ ...formData, area: e.target.value as any })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               >
-                <option value="Enfermería">Enfermería (Jefes y Auxiliares)</option>
-                <option value="Cuidado Asistencial">Cuidado Asistencial / Cuidadores</option>
-                <option value="Medicina / Especialistas">Medicina / Especialistas</option>
-                <option value="Nutrición / Cocina">Nutrición / Cocina</option>
-                <option value="Servicios Generales">Servicios Generales / Mantenimiento</option>
-                <option value="Administrativo">Coordinación Administrativa</option>
+                {AREAS_TRABAJO.map((o) => (
+                  <option key={o} value={o}>{o}</option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
-                Cargo Específico *
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                Cargo *
               </label>
               <input
                 type="text"
@@ -280,15 +276,46 @@ export const RegisterWorkerModal: React.FC = () => {
                 placeholder="Ej. Auxiliar de Enfermería"
                 value={formData.cargo}
                 onChange={(e) => setFormData({ ...formData, cargo: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
-                Teléfono de Contacto *
+              <label htmlFor="nuevo-colab-unidad" className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                Unidad / Piso Asignado
+              </label>
+              <input
+                id="nuevo-colab-unidad"
+                type="text"
+                placeholder="Ej. Piso 1, Torre A"
+                value={formData.unidadAsignada}
+                onChange={(e) => setFormData({ ...formData, unidadAsignada: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
+              />
+            </div>
+            <div>
+              <label htmlFor="nuevo-colab-estado" className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                Estado
+              </label>
+              <select
+                id="nuevo-colab-estado"
+                value={formData.estado}
+                onChange={(e) => setFormData({ ...formData, estado: e.target.value as typeof formData.estado })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
+              >
+                <option value="Activo">Activo</option>
+                <option value="En Permiso">En Permiso</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                Teléfono Móvil *
               </label>
               <input
                 type="text"
@@ -296,40 +323,40 @@ export const RegisterWorkerModal: React.FC = () => {
                 placeholder="311 234 5678"
                 value={formData.telefono}
                 onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
-                Correo Corporativo / Personal
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                Correo Electrónico
               </label>
               <input
                 type="email"
                 placeholder="colaborador@samanyacare.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
-                Tipo Contrato
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+                Tipo de Contrato
               </label>
               <select
                 value={formData.tipoContrato}
                 onChange={(e) => setFormData({ ...formData, tipoContrato: e.target.value as any })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               >
-                <option value="Término Indefinido">Indefinido</option>
-                <option value="Término Fijo">Término Fijo</option>
-                <option value="Prestación de Servicios">Prestación Serv.</option>
+                {TIPOS_CONTRATO.map((o) => (
+                  <option key={o} value={o}>{o}</option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 EPS
               </label>
               <input
@@ -337,11 +364,11 @@ export const RegisterWorkerModal: React.FC = () => {
                 placeholder="Sanitas, Sura..."
                 value={formData.eps}
                 onChange={(e) => setFormData({ ...formData, eps: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 ARL
               </label>
               <input
@@ -349,24 +376,23 @@ export const RegisterWorkerModal: React.FC = () => {
                 placeholder="Sura, Positiva..."
                 value={formData.arl}
                 onChange={(e) => setFormData({ ...formData, arl: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
-              Turno Habitual Asignado
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
+              Turno Habitual
             </label>
             <select
               value={formData.turnoHabitual}
               onChange={(e) => setFormData({ ...formData, turnoHabitual: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-sm focus:outline-none focus:border-[var(--color-primary)]"
             >
-              <option value="Mañana (07:00 - 15:00)">Mañana (07:00 - 15:00)</option>
-              <option value="Tarde (14:00 - 22:00)">Tarde (14:00 - 22:00)</option>
-              <option value="Noche (21:00 - 07:00)">Noche (21:00 - 07:00)</option>
-              <option value="Jornada Completa Diurna (08:00 - 17:00)">Jornada Completa Diurna</option>
+              {TURNOS_HABITUALES.map((o) => (
+                <option key={o} value={o}>{o}</option>
+              ))}
             </select>
           </div>
 

@@ -7,8 +7,6 @@ import {
   Download,
   Calendar,
   User,
-  ShieldCheck,
-  FolderOpen,
   Image as ImageIcon,
   AlertCircle
 } from 'lucide-react';
@@ -58,9 +56,6 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
   const currentDisplayUrl = candidateUrls[currentUrlIndex] || localUrl;
   const openExternalUrl = externalDriveUrl || localUrl;
 
-  const rutaDrive =
-    permiso.rutaDrive ||
-    `Samanya/Talento_humano/${permiso.idTrabajador}_DOC/${fileName}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60  overflow-y-auto animate-in fade-in duration-150">
@@ -89,32 +84,23 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
         <div className="p-4 bg-[var(--color-page-bg)] border-b border-[var(--color-border)] grid grid-cols-1 md:grid-cols-2 gap-3 text-xs shrink-0">
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-[var(--color-text-sec)]">
-              <User className="w-3.5 h-3.5 text-[var(--color-primary-dark)]" />
-              <span className="font-bold text-[var(--color-primary-dark)]">Colaborador:</span>
+              <User className="w-3.5 h-3.5" />
+              <span className="font-bold text-[var(--color-text-main)]">Colaborador:</span>
               <span>{permiso.nombreTrabajador} ({permiso.area})</span>
             </div>
             <div className="flex items-center gap-1.5 text-[var(--color-text-sec)]">
-              <Calendar className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-              <span className="font-bold text-[var(--color-primary-dark)]">Vigencia:</span>
+              <Calendar className="w-3.5 h-3.5" />
+              <span className="font-bold text-[var(--color-text-main)]">Vigencia:</span>
               <span>{permiso.fechaInicio} al {permiso.fechaFin}</span>
             </div>
-            <div className="text-[11px] text-[var(--color-text-sec)]">
+            <div className="text-xs text-[var(--color-text-sec)]">
               <strong>Motivo:</strong> {permiso.motivo}
             </div>
           </div>
 
-          <div className="space-y-1 p-2.5 bg-white rounded-xl border border-[var(--color-border)] text-[11px]">
-            <div className="flex items-center gap-1.5 text-[var(--color-primary)] font-sans font-semibold truncate">
-              <FolderOpen className="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
-              <span className="truncate" title={rutaDrive}>
-                {rutaDrive}
-              </span>
-            </div>
+          <div className="space-y-1 p-2.5 bg-white rounded-xl border border-[var(--color-border)] text-xs">
             <div className="flex items-center justify-between text-[var(--color-text-sec)] font-sans">
-              <span className="flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
-                Tabla: <strong>SMY_ARCHIVOS</strong>
-              </span>
+              <span>Estado del permiso</span>
               <span className="px-2 py-0.5 rounded bg-[var(--color-success-bg)] text-[var(--color-success-text)] font-bold">
                 {permiso.estado}
               </span>
@@ -146,11 +132,11 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
                   <ImageIcon className="w-8 h-8" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
+                  <h4 className="font-serif font-bold text-base text-[var(--color-text-main)]">
                     {fileName}
                   </h4>
                   <p className="text-xs text-[var(--color-text-sec)] mt-1">
-                    Archivo gráfico respaldado en Google Drive. Pulse el botón inferior para abrirlo en tamaño completo.
+                    No se pudo mostrar aquí. Use el botón de abajo para abrirlo.
                   </p>
                 </div>
               </div>
@@ -158,11 +144,11 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
           ) : isPdf ? (
             <div className="w-full h-[450px] bg-white rounded-2xl border border-[var(--color-border)] shadow-xs flex flex-col overflow-hidden">
               <div className="px-4 py-2 bg-[var(--color-page-bg)] border-b border-[var(--color-border)] flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2 font-sans text-[var(--color-primary-dark)] font-bold">
-                  <FileText className="w-4 h-4 text-[var(--color-alert-text)]" />
+                <div className="flex items-center gap-2 font-sans text-[var(--color-text-main)] font-bold">
+                  <FileText className="w-4 h-4" />
                   <span>{fileName}</span>
                 </div>
-                <span className="text-[11px] text-[var(--color-text-sec)]">Documento PDF</span>
+                <span className="text-xs text-[var(--color-text-sec)]">Documento PDF</span>
               </div>
               <iframe
                 src={`${driveFileId ? `https://drive.google.com/file/d/${driveFileId}/preview` : localUrl}#toolbar=0`}
@@ -176,15 +162,12 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
                 <FileText className="w-8 h-8" />
               </div>
               <div>
-                <h4 className="font-serif font-bold text-base text-[var(--color-primary-dark)]">
+                <h4 className="font-serif font-bold text-base text-[var(--color-text-main)]">
                   {fileName}
                 </h4>
                 <p className="text-xs text-[var(--color-text-sec)] mt-1">
-                  Archivo de soporte adjuntado y respaldado en Google Drive y tabla SMY_ARCHIVOS
+                  Este tipo de archivo no se puede mostrar aquí. Use el botón de abajo para abrirlo.
                 </p>
-              </div>
-              <div className="p-2.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] text-[11px] font-sans text-[var(--color-primary)] text-left">
-                {rutaDrive}
               </div>
             </div>
           )}
@@ -193,7 +176,7 @@ export const LeaveAttachmentModal: React.FC<LeaveAttachmentModalProps> = ({
         {/* Pie del Modal con Acciones */}
         <div className="px-6 py-4 bg-white border-t border-[var(--color-border)] flex items-center justify-between shrink-0">
           <div className="text-xs font-sans text-[var(--color-text-sec)]">
-            Archivo: <strong className="text-[var(--color-primary-dark)]">{fileName}</strong>
+            Archivo: <strong className="text-[var(--color-text-main)]">{fileName}</strong>
           </div>
 
           <div className="flex items-center gap-3">

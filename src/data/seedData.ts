@@ -1,3 +1,4 @@
+import { fechaBogota } from '../utils/fechas';
 import {
   SedeCentro,
   Residente,
@@ -21,6 +22,11 @@ import {
   MinutaItem,
   RegistroAlimentacion
 } from '../types';
+import { Consentimiento, SignoVital, Suministro, Tarea } from '../types/operacion';
+
+// Fechas relativas a hoy (Bogotá) para que los ejemplos siempre estén vigentes
+const diaDemo = (dias: number): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date(Date.now() + dias * 86400000));
 
 export const SEED_SEDES: SedeCentro[] = [
   {
@@ -257,7 +263,7 @@ export const SEED_RESIDENTES: Residente[] = [
         fecha: '2024-01-15',
         hora: '10:30',
         idCategoriaBitacora: 1,
-        categoria: 'Rutina',
+        categoria: 'Observación general',
         contenido: '[REGISTRO DEL RESIDENTE]: Ingresa en compañía de su hija Claudia Restrepo. Se ubica en habitación individual 104 con pertenencias completas y plan farmacoterapéutico revisado.',
         grabadoPorVoz: false,
         visibleAcudiente: true,
@@ -321,7 +327,7 @@ export const SEED_RESIDENTES: Residente[] = [
         fecha: '2024-05-18',
         hora: '09:00',
         idCategoriaBitacora: 1,
-        categoria: 'Rutina',
+        categoria: 'Observación general',
         contenido: '[REGISTRO DEL RESIDENTE]: Admisión e ingreso formal a la sede en compañía de su hija Sonia Daza. Se ubica en habitación 108-B. Se establece protocolo de glucometría capilar diaria y dieta para diabéticos.',
         grabadoPorVoz: false,
         visibleAcudiente: true,
@@ -375,7 +381,7 @@ export const SEED_RESIDENTES: Residente[] = [
         fecha: '2024-08-01',
         hora: '10:00',
         idCategoriaBitacora: 1,
-        categoria: 'Rutina',
+        categoria: 'Observación general',
         contenido: '[REGISTRO DEL RESIDENTE]: Ingreso oficial en habitación 201-A en compañía de su familia. Residente orientada e independiente. Se revisa prescripción de Losartán 50mg.',
         grabadoPorVoz: false,
         visibleAcudiente: true,
@@ -428,7 +434,7 @@ export const SEED_RESIDENTES: Residente[] = [
         fecha: '2023-11-15',
         hora: '08:30',
         idCategoriaBitacora: 1,
-        categoria: 'Rutina',
+        categoria: 'Observación general',
         contenido: '[REGISTRO DEL RESIDENTE]: Admisión en habitación 205-A con apoyo de su hermano. Residente dependiente total. Se instaura protocolo de movilización en silla de ruedas asistida y cuidados de integridad cutánea.',
         grabadoPorVoz: false,
         visibleAcudiente: true,
@@ -472,7 +478,7 @@ export const SEED_RESIDENTES: Residente[] = [
         fecha: '2025-01-10',
         hora: '09:15',
         idCategoriaBitacora: 1,
-        categoria: 'Rutina',
+        categoria: 'Observación general',
         contenido: '[REGISTRO DEL RESIDENTE]: Admisión inicial en observación en habitación 210-A. Se inicia dieta hiposódica blanda con supervisión en deglución.',
         grabadoPorVoz: false,
         visibleAcudiente: true,
@@ -516,7 +522,7 @@ export const SEED_RESIDENTES: Residente[] = [
         fecha: '2024-09-05',
         hora: '10:30',
         idCategoriaBitacora: 1,
-        categoria: 'Rutina',
+        categoria: 'Observación general',
         contenido: '[REGISTRO DEL RESIDENTE]: Ingreso oficial a la institución en habitación 212-B. Residente independiente en actividades básicas cotidianas sin alergias reportadas.',
         grabadoPorVoz: false,
         visibleAcudiente: true,
@@ -609,7 +615,7 @@ export const SEED_TRABAJADORES: TrabajadorEmpleado[] = [
     arl: 'Sura ARL',
     estado: 'Activo',
     avatarUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80',
-    turnoHabitual: 'Tarde (14:00 - 22:00)'
+    turnoHabitual: 'Tarde (15:00 - 23:00)'
   },
   {
     id: 204,
@@ -683,7 +689,7 @@ export const SEED_TURNOS: TurnoAsignado[] = [
     nombre: 'Turno Mañana (Asistencial & Cuidados)',
     tipo: 'Mañana',
     horario: '07:00 - 15:00',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     coberturaMinimaRequerida: 3,
     estado: 'Activo',
     trabajadoresAsignados: [
@@ -715,8 +721,8 @@ export const SEED_TURNOS: TurnoAsignado[] = [
     idCentro: 1,
     nombre: 'Turno Tarde (Acompañamiento y Medicación)',
     tipo: 'Tarde',
-    horario: '14:00 - 22:00',
-    fecha: new Date().toISOString().split('T')[0],
+    horario: '15:00 - 23:00',
+    fecha: fechaBogota(),
     coberturaMinimaRequerida: 2,
     estado: 'Programado',
     trabajadoresAsignados: [
@@ -735,8 +741,8 @@ export const SEED_TURNOS: TurnoAsignado[] = [
     idCentro: 1,
     nombre: 'Turno Noche (Vigilancia y Emergencias)',
     tipo: 'Noche',
-    horario: '21:00 - 07:00',
-    fecha: new Date().toISOString().split('T')[0],
+    horario: '23:00 - 07:00',
+    fecha: fechaBogota(),
     coberturaMinimaRequerida: 2,
     estado: 'Programado',
     trabajadoresAsignados: [
@@ -774,15 +780,36 @@ export const SEED_PERMISOS: PermisoAusencia[] = [
     nombreTrabajador: 'José Daniel Quiroga León',
     area: 'Cuidado Asistencial',
     tipo: 'Permiso Personal',
-    fechaInicio: '2025-02-25',
-    fechaFin: '2025-02-25',
+    fechaInicio: diaDemo(0),
+    fechaFin: diaDemo(0),
     motivo: 'Cita en juzgado para diligencia familiar improrrogable.',
     soporteUrl: 'citacion_juzgado_jose_quiroga.pdf',
     driveUrl: 'https://drive.google.com/file/d/demo_citacion_juzgado/view',
     rutaDrive: 'Samanya/Talento_humano/203_1018234567/citacion_juzgado_jose_quiroga.pdf',
     estado: 'Pendiente',
-    fechaSolicitud: '2025-02-18'
+    fechaSolicitud: diaDemo(-2)
   }
+];
+
+export const SEED_TAREAS: Tarea[] = [
+  { id: 9001, idCentro: 1, titulo: 'Control de medicamentos de la mañana', tipo: 'Medicación', descripcion: 'Verificar dosis y registrar novedades.', fecha: diaDemo(0), hora: '08:00', asignadoA: 'residentes', idsResidentes: [1, 2], estado: 'Completada', completadaPor: 'Mariana Cifuentes Rojas', completadaEn: `${diaDemo(0)}T08:20:00-05:00`, creadaPor: 'Usuario Demostración' },
+  { id: 9002, idCentro: 1, titulo: 'Caminata asistida', tipo: 'Fisioterapia', descripcion: '15 minutos con caminador en el jardín.', fecha: diaDemo(0), hora: '10:30', asignadoA: 'residentes', idsResidentes: [2], estado: 'Pendiente', creadaPor: 'Usuario Demostración' },
+  { id: 9003, idCentro: 1, titulo: 'Revisar botiquín', tipo: 'Otro', descripcion: 'Revisar fechas de vencimiento.', fecha: diaDemo(-1), hora: '16:00', asignadoA: 'trabajador', idsResidentes: [], idTrabajador: 202, estado: 'Pendiente', creadaPor: 'Usuario Demostración' }
+];
+
+export const SEED_CONSENTIMIENTOS: Consentimiento[] = [
+  { id: 9101, idCentro: 1, idResidente: 1, tipo: 'Vacunación o tratamiento', descripcion: 'Vacuna contra la influenza en la jornada de la sede.', fechaEnvio: diaDemo(-2), estado: 'Pendiente', destinatarios: [{ idFamiliar: 101, nombre: 'Claudia Patricia Restrepo Gómez', parentesco: 'Hijo/a', email: 'claudia@ejemplo.test' }], creadoPor: 'Usuario Demostración' },
+  { id: 9102, idCentro: 1, idResidente: 2, tipo: 'Salida del centro / Excursión', descripcion: 'Salida grupal al parque con acompañamiento de dos cuidadores.', fechaEnvio: diaDemo(-6), estado: 'Rechazado', destinatarios: [{ idFamiliar: 103, nombre: 'Sonia Esperanza Daza Morales', parentesco: 'Hijo/a', email: 'sonia@ejemplo.test' }], respondidoPor: 'Sonia Esperanza Daza Morales', fechaRespuesta: diaDemo(-5), motivoRechazo: 'Prefiere esperar a que se recupere de la caída.', creadoPor: 'Usuario Demostración' }
+];
+
+export const SEED_SIGNOS: SignoVital[] = [
+  { id: 9201, idResidente: 1, fecha: diaDemo(0), hora: '07:30', sistolica: 128, diastolica: 78, frecuenciaCardiaca: 72, saturacion: 95, temperatura: 36.5, glucosa: 104, tomadoPor: 'Laura Viviana Mora Peña' },
+  { id: 9202, idResidente: 1, fecha: diaDemo(-1), hora: '07:40', sistolica: 132, diastolica: 80, frecuenciaCardiaca: 75, saturacion: 94, temperatura: 36.6, tomadoPor: 'Laura Viviana Mora Peña' }
+];
+
+export const SEED_SUMINISTROS: Suministro[] = [
+  { id: 9301, idResidente: 1, tipo: 'Gasto adicional', descripcion: 'Corte de cabello', cantidad: '1', fecha: diaDemo(-3), hora: '15:00', costo: 25000, estadoPago: 'Pendiente', recibidoPor: 'Mariana Cifuentes Rojas' },
+  { id: 9302, idResidente: 1, tipo: 'Entrega de la familia', descripcion: 'Pañales', cantidad: '2 paquetes', fecha: diaDemo(-4), hora: '11:00', entregadoPor: 'Claudia Patricia Restrepo Gómez', recibidoPor: 'Laura Viviana Mora Peña' }
 ];
 
 export const SEED_INCIDENTES: IncidenteOperativo[] = [
@@ -793,12 +820,12 @@ export const SEED_INCIDENTES: IncidenteOperativo[] = [
     nombreResidente: 'Carlos Julio Daza Morales',
     habitacion: '108',
     tipo: 'Caída',
-    severidad: 'Media',
+    severidad: 'Moderada',
     descripcion: 'Pérdida de equilibrio al intentar levantarse sin apoyo hacia el baño. Caída controlada a nivel.',
     accionesTomadas: 'Valoración inmediata por enfermería. Sin traumatismo craneal ni signos de fractura. Se notificó a familiar y se reforzó timbre de auxilio.',
     reportadoPor: 'Mariana Cifuentes Rojas',
-    fechaHora: 'Hoy 09:30 AM',
-    estado: 'En Seguimiento',
+    fechaHora: `${diaDemo(0)} 09:30`,
+    estado: 'En revisión',
     notificadoFamiliar: true
   },
   {
@@ -808,12 +835,12 @@ export const SEED_INCIDENTES: IncidenteOperativo[] = [
     nombreResidente: 'Esperanza Montoya Cuéllar',
     habitacion: '210',
     tipo: 'Alteración de Signos',
-    severidad: 'Baja',
+    severidad: 'Leve',
     descripcion: 'Episodio de presión arterial elevada (150/95 mmHg) durante control matutino.',
     accionesTomadas: 'Reposo en cama durante 30 minutos y administración de dosis indicada según protocolo. Presión estabilizada a 130/85 mmHg.',
     reportadoPor: 'Laura Viviana Mora Peña',
-    fechaHora: 'Ayer 11:15 AM',
-    estado: 'Cerrado',
+    fechaHora: `${diaDemo(-1)} 11:15`,
+    estado: 'Resuelto',
     notificadoFamiliar: false
   }
 ];
@@ -1843,7 +1870,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Blanca Gómez de Restrepo',
     habitacion: '104',
     cama: '104-A',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 1,
     tiempoComidaNombre: 'Desayuno',
     idPlanNutricional: 1,
@@ -1866,7 +1893,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Héctor Fabio Morales Cardona',
     habitacion: '108',
     cama: '108-B',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 1,
     tiempoComidaNombre: 'Desayuno',
     idPlanNutricional: 2,
@@ -1889,7 +1916,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Ligia Inés Restrepo viuda de Gómez',
     habitacion: '105',
     cama: '105-A',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 1,
     tiempoComidaNombre: 'Desayuno',
     idPlanNutricional: 3,
@@ -1912,7 +1939,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Carlos Eduardo Mendoza',
     habitacion: '101',
     cama: '101-A',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 1,
     tiempoComidaNombre: 'Desayuno',
     idPlanNutricional: 4,
@@ -1934,7 +1961,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Rosa María Valenzuela',
     habitacion: '102',
     cama: '102-B',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 1,
     tiempoComidaNombre: 'Desayuno',
     idPlanNutricional: 5,
@@ -1958,7 +1985,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Blanca Gómez de Restrepo',
     habitacion: '104',
     cama: '104-A',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 2,
     tiempoComidaNombre: 'Almuerzo',
     idPlanNutricional: 1,
@@ -1981,7 +2008,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Héctor Fabio Morales Cardona',
     habitacion: '108',
     cama: '108-B',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 2,
     tiempoComidaNombre: 'Almuerzo',
     idPlanNutricional: 2,
@@ -2004,7 +2031,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Ligia Inés Restrepo viuda de Gómez',
     habitacion: '105',
     cama: '105-A',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 2,
     tiempoComidaNombre: 'Almuerzo',
     idPlanNutricional: 3,
@@ -2027,7 +2054,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Carlos Eduardo Mendoza',
     habitacion: '101',
     cama: '101-A',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 2,
     tiempoComidaNombre: 'Almuerzo',
     idPlanNutricional: 4,
@@ -2049,7 +2076,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Rosa María Valenzuela',
     habitacion: '102',
     cama: '102-B',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 2,
     tiempoComidaNombre: 'Almuerzo',
     idPlanNutricional: 5,
@@ -2073,7 +2100,7 @@ export const SEED_REGISTROS_ALIMENTACION: RegistroAlimentacion[] = [
     residenteNombre: 'Gabriel Jaime Botero',
     habitacion: '201',
     cama: '201-A',
-    fecha: new Date().toISOString().split('T')[0],
+    fecha: fechaBogota(),
     idTiempoComida: 2,
     tiempoComidaNombre: 'Almuerzo',
     idPlanNutricional: 6,

@@ -217,7 +217,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
           <h4 className="font-serif font-bold text-base text-[var(--color-text-main)] flex items-center gap-2">
             <span>Inventario & Insumos Personales en Custodia</span>
             {totalInsumosCustodia > 0 && (
-              <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-success-bg)] text-[var(--color-success-text)]">
+              <span className="text-xs font-sans font-bold px-2 py-0.5 rounded-lg bg-[var(--color-success-bg)] text-[var(--color-success-text)]">
                 {totalInsumosCustodia} activo(s)
               </span>
             )}
@@ -265,12 +265,12 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
         <div className="p-3.5 bg-[var(--color-success-bg)] rounded-2xl">
           <div className="flex items-center justify-between text-[var(--color-success-text)] text-xs font-bold">
             <span>Insumos Custodiados</span>
-            <Boxes className="w-4 h-4 text-[var(--color-success-text)]" />
+            <Boxes className="w-4 h-4" />
           </div>
           <div className="mt-1 text-2xl font-bold font-sans text-[var(--color-success-text)]">
             {totalInsumosCustodia}
           </div>
-          <div className="text-[11px] text-[var(--color-success-text)] mt-0.5">
+          <div className="text-xs text-[var(--color-success-text)] mt-0.5">
             Artículos con existencias activas
           </div>
         </div>
@@ -279,26 +279,26 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
         <div className="p-3.5 bg-[var(--color-special-bg)] rounded-2xl">
           <div className="flex items-center justify-between text-[var(--color-special-text)] text-xs font-bold">
             <span>Saldo Físico Total</span>
-            <Layers className="w-4 h-4 text-[var(--color-special-text)]" />
+            <Layers className="w-4 h-4" />
           </div>
           <div className="mt-1 text-2xl font-bold font-sans text-[var(--color-special-text)]">
             {totalUnidadesDisponibles} <span className="text-xs font-sans font-semibold">uds</span>
           </div>
-          <div className="text-[11px] text-[var(--color-special-text)] mt-0.5">
+          <div className="text-xs text-[var(--color-special-text)] mt-0.5">
             Disponibles para uso asistencial
           </div>
         </div>
 
         {/* Card 3: Total Recibido (Aportes) */}
-        <div className="p-3.5 bg-[var(--color-pending-bg)] rounded-2xl">
+        <div className="p-3.5 bg-[var(--color-page-bg)] rounded-2xl">
           <div className="flex items-center justify-between text-[var(--color-pending-text)] text-xs font-bold">
             <span>Aportes Familiares</span>
-            <ArrowDownLeft className="w-4 h-4 text-[var(--color-pending-text)]" />
+            <ArrowDownLeft className="w-4 h-4" />
           </div>
           <div className="mt-1 text-2xl font-bold font-sans text-[var(--color-pending-text)]">
             {totalUnidadesRecibidas} <span className="text-xs font-sans font-semibold">uds</span>
           </div>
-          <div className="text-[11px] text-[var(--color-pending-text)] mt-0.5">
+          <div className="text-xs text-[var(--color-pending-text)] mt-0.5">
             Total histórico recibido
           </div>
         </div>
@@ -307,12 +307,12 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
         <div className="p-3.5 bg-[var(--color-alert-bg)] rounded-2xl">
           <div className="flex items-center justify-between text-[var(--color-alert-text)] text-xs font-bold">
             <span>Dispensado en Turnos</span>
-            <ArrowUpRight className="w-4 h-4 text-[var(--color-alert-text)]" />
+            <ArrowUpRight className="w-4 h-4" />
           </div>
           <div className="mt-1 text-2xl font-bold font-sans text-[var(--color-alert-text)]">
             {totalUnidadesConsumidas} <span className="text-xs font-sans font-semibold">uds</span>
           </div>
-          <div className="text-[11px] text-[var(--color-alert-text)] mt-0.5">
+          <div className="text-xs text-[var(--color-alert-text)] mt-0.5">
             Consumo en atención diaria
           </div>
         </div>
@@ -331,7 +331,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
             }`}
           >
             <span>Existencias y Saldos de Insumos</span>
-            <span className="text-[11px] font-sans px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-bold">
+            <span className="text-xs font-sans px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-bold">
               {insumosResidente.length}
             </span>
           </button>
@@ -346,7 +346,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
             }`}
           >
             <span>Kardex & Movimientos Históricos</span>
-            <span className="text-[11px] font-sans px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-bold">
+            <span className="text-xs font-sans px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-bold">
               {movimientosResidente.length}
             </span>
           </button>
@@ -397,18 +397,18 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span
-                            className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)]"
+                            className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)]"
                           >
                             {ins.categoria}
                           </span>
-                          <span className="text-[11px] font-sans font-bold text-[var(--color-text-sec)]">
+                          <span className="text-xs font-sans font-bold text-[var(--color-text-sec)]">
                             {ins.codigoArticulo}
                           </span>
                         </div>
-                        <h5 className="font-bold text-sm text-[var(--color-primary-dark)] leading-snug">
+                        <h5 className="font-bold text-sm text-[var(--color-text-main)] leading-snug">
                           {ins.nombreArticulo}
                         </h5>
-                        <p className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
+                        <p className="text-xs text-[var(--color-text-sec)] flex items-center gap-1">
                           <Building2 className="w-3 h-3" />
                           <span>Custodiado en: <strong>{ins.bodegaNombre}</strong></span>
                         </p>
@@ -417,16 +417,16 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                       {/* Badge Estado */}
                       <div>
                         {esAgotado ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30">
                             Agotado
                           </span>
                         ) : esBajo ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)] flex items-center gap-1">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--color-surface-hover)] text-[var(--color-text-main)] flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3" />
                             <span>Por Agotarse</span>
                           </span>
                         ) : (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30">
                             Óptimo
                           </span>
                         )}
@@ -436,10 +436,10 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                     {/* Saldo y Empaques */}
                     <div className="p-3 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex items-center justify-between">
                       <div>
-                        <div className="text-[10px] uppercase font-bold text-[var(--color-text-sec)]">
+                        <div className="text-xs font-bold text-[var(--color-text-sec)]">
                           Saldo Disponible
                         </div>
-                        <div className="text-xl font-bold font-sans text-[var(--color-primary-dark)]">
+                        <div className="text-xl font-bold font-sans text-[var(--color-text-main)]">
                           {ins.saldoDisponible}{' '}
                           <span className="text-xs font-sans font-semibold text-[var(--color-text-sec)]">
                             {ins.unidadMedida}s
@@ -448,7 +448,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                       </div>
 
                       <div className="text-right">
-                        <div className="text-[10px] uppercase font-bold text-[var(--color-text-sec)]">
+                        <div className="text-xs font-bold text-[var(--color-text-sec)]">
                           Empaques Comerciales
                         </div>
                         <div className="text-xs font-bold text-[var(--color-success-text)] bg-[var(--color-success-bg)]/80 px-2 py-0.5 rounded-lg border border-[var(--color-success-text)]/30 inline-block font-sans">
@@ -459,7 +459,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
 
                     {/* Barra de Nivel de Existencias */}
                     <div className="space-y-1">
-                      <div className="flex justify-between text-[11px] text-[var(--color-text-sec)]">
+                      <div className="flex justify-between text-xs text-[var(--color-text-sec)]">
                         <span>Nivel de existencias</span>
                         <span className="font-semibold">{porcentajeRestante}% disponible</span>
                       </div>
@@ -475,21 +475,21 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                           style={{ width: `${Math.min(100, Math.max(0, porcentajeRestante))}%` }}
                         />
                       </div>
-                      <div className="flex justify-between text-[10px] text-[var(--color-text-sec)] font-sans">
+                      <div className="flex justify-between text-xs text-[var(--color-text-sec)] font-sans">
                         <span>Recibido: {ins.totalEntradas} uds</span>
                         <span>Consumido: {ins.totalSalidas} uds</span>
                       </div>
                     </div>
 
                     {/* Última actividad */}
-                    <div className="pt-2 border-t border-[var(--color-border)]/60 text-[11px] space-y-1 text-[var(--color-text-sec)]">
+                    <div className="pt-2 border-t border-[var(--color-border)]/60 text-xs space-y-1 text-[var(--color-text-sec)]">
                       {ins.ultimaEntrada && (
                         <div className="flex items-center justify-between">
                           <span className="flex items-center gap-1">
-                            <ArrowDownLeft className="w-3 h-3 text-[var(--color-success-text)]" />
+                            <ArrowDownLeft className="w-3 h-3" />
                             <span>Último aporte:</span>
                           </span>
-                          <span className="font-medium text-[var(--color-primary-dark)]">
+                          <span className="font-medium text-[var(--color-text-main)]">
                             {ins.ultimaEntrada.fecha.slice(0, 10)}
                             {ins.ultimaEntrada.empaques ? ` (${ins.ultimaEntrada.empaques})` : ''}
                           </span>
@@ -498,10 +498,10 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                       {ins.ultimoConsumo && (
                         <div className="flex items-center justify-between">
                           <span className="flex items-center gap-1">
-                            <ArrowUpRight className="w-3 h-3 text-[var(--color-alert-text)]" />
+                            <ArrowUpRight className="w-3 h-3" />
                             <span>Última dispensación:</span>
                           </span>
-                          <span className="font-medium text-[var(--color-primary-dark)]">
+                          <span className="font-medium text-[var(--color-text-main)]">
                             {ins.ultimoConsumo.fecha.slice(0, 10)} ({ins.ultimoConsumo.cantidad} uds)
                           </span>
                         </div>
@@ -516,7 +516,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                           onClick={() => setMostrarModalDispensar(true)}
                           className="w-full py-1.5 px-3 bg-white hover:bg-[var(--color-surface-subtle)] text-[var(--color-primary-dark)] font-bold text-xs rounded-xl border border-[var(--color-border)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          <Minus className="w-3.5 h-3.5 text-[var(--color-alert-text)]" />
+                          <Minus className="w-3.5 h-3.5" />
                           <span>Dispensar este Insumo</span>
                         </button>
                       </div>
@@ -545,7 +545,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                 className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   filtroTipo === 'TODOS'
                     ? 'bg-[var(--color-primary-dark)] text-white shadow-2xs'
-                    : 'bg-white text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
+                    : 'bg-white text-[var(--color-text-sec)] hover:bg-[var(--color-surface-hover)]'
                 }`}
               >
                 Todos ({movimientosResidente.length})
@@ -556,7 +556,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                 className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   filtroTipo === 'ENTRADAS'
                     ? 'bg-[var(--color-success-text)] text-white shadow-2xs'
-                    : 'bg-white text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
+                    : 'bg-white text-[var(--color-text-sec)] hover:bg-[var(--color-surface-hover)]'
                 }`}
               >
                 Aportes Familiares
@@ -567,7 +567,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                 className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   filtroTipo === 'SALIDAS'
                     ? 'bg-[var(--color-alert-text)] text-white shadow-2xs'
-                    : 'bg-white text-[var(--color-text-sec)] hover:bg-[#EAE7DC]'
+                    : 'bg-white text-[var(--color-text-sec)] hover:bg-[var(--color-surface-hover)]'
                 }`}
               >
                 Dispensaciones
@@ -581,7 +581,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="Buscar por documento, insumo o notas..."
-                className="w-full pl-8 pr-3 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-xs font-medium text-[var(--color-primary-dark)] outline-none"
+                className="w-full pl-8 pr-3 py-1.5 bg-white border border-[var(--color-border)] rounded-xl text-xs font-medium text-[var(--color-text-main)] outline-none"
               />
             </div>
           </div>
@@ -589,7 +589,7 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
           {/* Tabla Kardex */}
           <div className="overflow-x-auto border border-[var(--color-border)] rounded-2xl bg-white shadow-2xs">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[var(--color-primary-dark)] text-white font-serif">
+              <thead className="bg-[var(--color-page-bg)] text-[var(--color-text-sec)] font-serif">
                 <tr>
                   <th className="py-2.5 px-3">Fecha & Hora</th>
                   <th className="py-2.5 px-3">Documento</th>
@@ -615,31 +615,31 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
 
                     return (
                       <tr key={mov.id} className="hover:bg-[var(--color-page-bg)] transition-colors">
-                        <td className="py-3 px-3 text-[11px] text-[var(--color-text-sec)] whitespace-nowrap">
-                          <div className="font-semibold text-[var(--color-primary-dark)]">
+                        <td className="py-3 px-3 text-xs text-[var(--color-text-sec)] whitespace-nowrap">
+                          <div className="font-semibold text-[var(--color-text-main)]">
                             {mov.fechaMovimiento.slice(0, 10)}
                           </div>
-                          <div className="text-[10px] text-[var(--color-text-sec)]">
+                          <div className="text-xs text-[var(--color-text-sec)]">
                             {mov.fechaMovimiento.slice(11, 16)}
                           </div>
                         </td>
 
-                        <td className="py-3 px-3 font-sans font-bold text-[11px] text-[var(--color-primary-dark)] whitespace-nowrap">
+                        <td className="py-3 px-3 font-sans font-bold text-xs text-[var(--color-text-main)] whitespace-nowrap">
                           {mov.numeroDocumento}
                         </td>
 
                         <td className="py-3 px-3 whitespace-nowrap">
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                            className={`text-xs font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${
                               esEntrada
                                 ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30'
                                 : 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30'
                             }`}
                           >
                             {esEntrada ? (
-                              <ArrowDownLeft className="w-3 h-3 text-[var(--color-success-text)]" />
+                              <ArrowDownLeft className="w-3 h-3" />
                             ) : (
-                              <ArrowUpRight className="w-3 h-3 text-[var(--color-alert-text)]" />
+                              <ArrowUpRight className="w-3 h-3" />
                             )}
                             {esEntrada ? 'Aporte Familiar' : 'Dispensación Turno'}
                           </span>
@@ -648,18 +648,18 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                         <td className="py-3 px-3">
                           {mov.detalles.map((det) => (
                             <div key={det.id} className="space-y-0.5">
-                              <div className="font-bold text-[var(--color-primary-dark)]">
+                              <div className="font-bold text-[var(--color-text-main)]">
                                 {det.nombreArticulo}
                               </div>
                               {det.cantidadEmpaques && det.unidadesPorEmpaque && (
-                                <div className="text-[10px] font-sans font-semibold text-[var(--color-success-text)] bg-[var(--color-success-bg)] px-1.5 py-0.2 rounded inline-block border border-[var(--color-success-text)]/30">
+                                <div className="text-xs font-sans font-semibold text-[var(--color-success-text)] bg-[var(--color-success-bg)] px-1.5 py-0.2 rounded inline-block border border-[var(--color-success-text)]/30">
                                   {det.cantidadEmpaques} {det.tipoEmpaque || 'paq'}(s) × {det.unidadesPorEmpaque} uds
                                 </div>
                               )}
                             </div>
                           ))}
                           {mov.observaciones && (
-                            <p className="text-[10px] text-[var(--color-text-sec)] mt-1 max-w-[280px] leading-tight">
+                            <p className="text-xs text-[var(--color-text-sec)] mt-1 max-w-[280px] leading-tight">
                               {mov.observaciones}
                             </p>
                           )}
@@ -673,17 +673,17 @@ export const ResidentInventoryTabContent: React.FC<ResidentInventoryTabContentPr
                           >
                             {esEntrada ? `+${mov.totalArticulos}` : `-${mov.totalArticulos}`}
                           </span>
-                          <span className="text-[10px] block font-sans font-normal text-[var(--color-text-sec)]">
+                          <span className="text-xs block font-sans font-normal text-[var(--color-text-sec)]">
                             unidades
                           </span>
                         </td>
 
-                        <td className="py-3 px-3 text-[11px] text-[var(--color-text-sec)] whitespace-nowrap">
+                        <td className="py-3 px-3 text-xs text-[var(--color-text-sec)] whitespace-nowrap">
                           {bodegasSede.find((b) => b.id === mov.detalles[0]?.idBodega)?.nombreBodega || 'Bodega Principal'}
                         </td>
 
-                        <td className="py-3 px-3 text-[11px] text-[var(--color-text-sec)]">
-                          <div className="font-semibold text-[var(--color-primary-dark)]">
+                        <td className="py-3 px-3 text-xs text-[var(--color-text-sec)]">
+                          <div className="font-semibold text-[var(--color-text-main)]">
                             {mov.nombreUsuarioRegistra}
                           </div>
                         </td>

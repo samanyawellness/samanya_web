@@ -1,4 +1,6 @@
+import { fechaBogota } from '../../utils/fechas';
 import React, { useState } from 'react';
+import { useAdmin } from '../../context/AdminContext';
 import {
   X,
   Printer,
@@ -36,6 +38,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
   articulos,
   activeSede
 }) => {
+  const { showAlert } = useAdmin();
   const [copiadoTexto, setCopiadoTexto] = useState(false);
   const [copiadoHTML, setCopiadoHTML] = useState(false);
   const [mostrarModalCorreo, setMostrarModalCorreo] = useState(false);
@@ -56,7 +59,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
     day: 'numeric'
   });
 
-  const radicado = `REQ-DOT-${residente.codigoExpediente}-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
+  const radicado = `REQ-DOT-${residente.codigoExpediente}-${fechaBogota().replace(/-/g, '')}`;
   const totalUnidades = articulos.reduce((acc, it) => acc + (it.cantidad || 1), 0);
 
   const mostrarToast = (msg: string) => {
@@ -70,7 +73,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
     msg += `*Radicado:* ${radicado}\n`;
     msg += `*Residente:* ${residente.nombreCompleto}\n`;
     msg += `🆔 *Identificación:* ${residente.tipoIdentificacion} ${residente.identificacion}\n`;
-    msg += `️ *Expediente:* ${residente.codigoExpediente}\n`;
+    msg += `*Expediente:* ${residente.codigoExpediente}\n`;
     msg += `*Sede:* ${activeSede.nombre} - Hab. ${residente.habitacion} (Cama ${residente.cama})\n`;
     msg += `*Fecha:* ${hoy}\n\n`;
 
@@ -90,7 +93,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
     });
 
     msg += `\nAgradecemos de todo corazón su confianza, cariño y apoyo constante con el cuidado de nuestro querido residente.\n\n`;
-    msg += `️ *Atentamente,*\nAdministración y Cuidado Asistencial\n${activeSede.nombre} • Samanya OS`;
+    msg += `*Atentamente,*\nAdministración y Cuidado Asistencial\n${activeSede.nombre} • Samanya OS`;
     return msg;
   };
 
@@ -353,7 +356,7 @@ export const ImprimirSolicitudDotacionModal: React.FC<ImprimirSolicitudDotacionM
   const handleImprimirPDF = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      alert('Por favor habilite las ventanas emergentes (pop-ups) para generar el PDF.');
+      showAlert('Por favor habilite las ventanas emergentes (pop-ups) para generar el PDF.', 'Revise los datos', 'warning');
       return;
     }
 

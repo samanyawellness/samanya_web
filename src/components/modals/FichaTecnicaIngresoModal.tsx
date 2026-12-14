@@ -1,3 +1,4 @@
+import { fechaBogota } from '../../utils/fechas';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import {
@@ -82,7 +83,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
   const [idFicha, setIdFicha] = useState<number | undefined>(undefined);
   const [codigoFicha, setCodigoFicha] = useState('');
   const [fechaValoracion, setFechaValoracion] = useState(
-    new Date().toISOString().slice(0, 10)
+    fechaBogota()
   );
 
   // Evaluador
@@ -744,7 +745,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                 Valoración Técnica de Ingreso
               </h4>
               {codigoFicha && (
-                <span className="text-[11px] font-sans px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-bold">
+                <span className="text-xs font-sans px-2 py-0.5 rounded-lg bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-bold">
                   {codigoFicha}
                 </span>
               )}
@@ -785,7 +786,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                 <h3 className="font-serif font-bold text-base text-[var(--color-text-main)] leading-tight">
                   {activeResident.nombreCompleto}
                 </h3>
-                <span className="text-[11px] font-sans px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)] font-bold">
+                <span className="text-xs font-sans px-2 py-0.5 rounded-lg bg-[var(--color-special-bg)] text-[var(--color-special-text)] font-bold">
                   {codigoFicha || 'Ficha Técnica Oficial'}
                 </span>
               </div>
@@ -863,7 +864,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
           >
             <span className="truncate">3. Riesgos & Cuidados</span>
             <span
-              className={`text-[10px] font-bold px-1.5 py-0.5 rounded-lg shrink-0 ${
+              className={`text-xs font-bold px-1.5 py-0.5 rounded-lg shrink-0 ${
                 riesgoCaidas === 'ALTO' || riesgoUlcerasPresion === 'ALTO'
                   ? 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)]'
                   : 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)]'
@@ -898,7 +899,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Bloque Profesional Evaluador */}
               <div className="p-4 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-[var(--color-text-sec)] uppercase mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-sec)] mb-1">
                     Profesional Evaluador(a)
                   </label>
                   <input
@@ -909,7 +910,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[var(--color-text-sec)] uppercase mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-sec)] mb-1">
                     Cargo / Especialidad
                   </label>
                   <input
@@ -920,7 +921,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[var(--color-text-sec)] uppercase mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-sec)] mb-1">
                     Fecha de la Valoración
                   </label>
                   <input
@@ -935,8 +936,8 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Bloque Datos Biográficos del Adulto Mayor */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <User className="w-4 h-4 text-[var(--color-primary-dark)]" />
-                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+                  <User className="w-4 h-4" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                     Historia Personal, Biográfica y Civil
                   </h4>
                 </div>
@@ -1063,8 +1064,8 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Gustos, Hábitos y Factores Emocionales */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <Heart className="w-4 h-4 text-[var(--color-primary-dark)]" />
-                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+                  <Heart className="w-4 h-4" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                     Personalidad, Gustos y Bienestar Emocional
                   </h4>
                 </div>
@@ -1164,8 +1165,8 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
                   <div className="flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[var(--color-primary-dark)]" />
-                    <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+                    <Activity className="w-4 h-4" />
+                    <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                       Signos Vitales y Antropometría al Ingreso
                     </h4>
                   </div>
@@ -1181,7 +1182,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       TA Sistólica
                     </label>
                     <input
@@ -1196,11 +1197,11 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                       }
                       className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">mmHg</span>
+                    <span className="text-xs text-[var(--color-text-sec)] block text-center mt-0.5">mmHg</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       TA Diastólica
                     </label>
                     <input
@@ -1215,11 +1216,11 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                       }
                       className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">mmHg</span>
+                    <span className="text-xs text-[var(--color-text-sec)] block text-center mt-0.5">mmHg</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       FC (Pulso)
                     </label>
                     <input
@@ -1234,11 +1235,11 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                       }
                       className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">lpm</span>
+                    <span className="text-xs text-[var(--color-text-sec)] block text-center mt-0.5">lpm</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       FR
                     </label>
                     <input
@@ -1253,11 +1254,11 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                       }
                       className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">rpm</span>
+                    <span className="text-xs text-[var(--color-text-sec)] block text-center mt-0.5">rpm</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Temperatura
                     </label>
                     <input
@@ -1273,11 +1274,11 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                       }
                       className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">°C</span>
+                    <span className="text-xs text-[var(--color-text-sec)] block text-center mt-0.5">°C</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Sat. Oxígeno
                     </label>
                     <input
@@ -1292,11 +1293,11 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                       }
                       className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">% SpO2</span>
+                    <span className="text-xs text-[var(--color-text-sec)] block text-center mt-0.5">% SpO2</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Peso
                     </label>
                     <input
@@ -1312,11 +1313,11 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                       }
                       className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">Kg</span>
+                    <span className="text-xs text-[var(--color-text-sec)] block text-center mt-0.5">Kg</span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[var(--color-text-main)] mb-1">
+                    <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                       Talla (Altura)
                     </label>
                     <input
@@ -1331,7 +1332,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                       }
                       className="w-full text-xs font-sans font-bold px-2.5 py-1.5 bg-[var(--color-page-bg)] border border-[var(--color-border)] rounded-xl focus:border-[var(--color-primary-dark)] outline-hidden text-center"
                     />
-                    <span className="text-[10px] text-[var(--color-text-sec)] block text-center mt-0.5">cm</span>
+                    <span className="text-xs text-[var(--color-text-sec)] block text-center mt-0.5">cm</span>
                   </div>
                 </div>
 
@@ -1352,8 +1353,8 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Dimensiones Clínicas y Funcionales */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <Stethoscope className="w-4 h-4 text-[var(--color-primary-dark)]" />
-                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+                  <Stethoscope className="w-4 h-4" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                     Evaluación por Sistemas y Actividades de la Vida Diaria (AVD)
                   </h4>
                 </div>
@@ -1476,8 +1477,8 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Tarjetas de Selección de Riesgos Clínicos */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <ShieldAlert className="w-4 h-4 text-[var(--color-alert-text)]" />
-                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+                  <ShieldAlert className="w-4 h-4" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                     Matriz de Riesgos Clínicos Asistenciales
                   </h4>
                 </div>
@@ -1485,7 +1486,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {/* Riesgo de Caídas */}
                   <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] space-y-2">
-                    <span className="text-xs font-bold text-[var(--color-primary-dark)] block">
+                    <span className="text-xs font-bold text-[var(--color-text-main)] block">
                       Riesgo de Caídas (Downton)
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1499,7 +1500,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                               ? nivel === 'ALTO'
                                 ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]/30 shadow-xs'
                                 : nivel === 'MEDIO'
-                                ? 'bg-[var(--color-accent-strong)] text-white border-[var(--color-pending-border)] shadow-xs'
+                                ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-pending-border)] shadow-xs'
                                 : 'bg-[var(--color-success-text)] text-white border-[var(--color-success-text)]/30 shadow-xs'
                               : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]'
                           }`}
@@ -1512,7 +1513,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
 
                   {/* Riesgo Úlceras por Presión */}
                   <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] space-y-2">
-                    <span className="text-xs font-bold text-[var(--color-primary-dark)] block">
+                    <span className="text-xs font-bold text-[var(--color-text-main)] block">
                       Riesgo UPP (Braden)
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1526,7 +1527,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                               ? nivel === 'ALTO'
                                 ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]/30 shadow-xs'
                                 : nivel === 'MEDIO'
-                                ? 'bg-[var(--color-accent-strong)] text-white border-[var(--color-pending-border)] shadow-xs'
+                                ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-pending-border)] shadow-xs'
                                 : 'bg-[var(--color-success-text)] text-white border-[var(--color-success-text)]/30 shadow-xs'
                               : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]'
                           }`}
@@ -1539,7 +1540,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
 
                   {/* Riesgo de Fuga */}
                   <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] space-y-2">
-                    <span className="text-xs font-bold text-[var(--color-primary-dark)] block">
+                    <span className="text-xs font-bold text-[var(--color-text-main)] block">
                       Riesgo de Fuga / Extravío
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1553,7 +1554,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                               ? nivel === 'ALTO'
                                 ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]/30 shadow-xs'
                                 : nivel === 'MEDIO'
-                                ? 'bg-[var(--color-accent-strong)] text-white border-[var(--color-pending-border)] shadow-xs'
+                                ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-pending-border)] shadow-xs'
                                 : 'bg-[var(--color-success-text)] text-white border-[var(--color-success-text)]/30 shadow-xs'
                               : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]'
                           }`}
@@ -1566,7 +1567,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
 
                   {/* Riesgo de Broncoaspiración */}
                   <div className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] space-y-2">
-                    <span className="text-xs font-bold text-[var(--color-primary-dark)] block">
+                    <span className="text-xs font-bold text-[var(--color-text-main)] block">
                       Riesgo Broncoaspiración
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1580,7 +1581,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                               ? nivel === 'ALTO'
                                 ? 'bg-[var(--color-alert-text)] text-white border-[var(--color-alert-text)]/30 shadow-xs'
                                 : nivel === 'MEDIO'
-                                ? 'bg-[var(--color-accent-strong)] text-white border-[var(--color-pending-border)] shadow-xs'
+                                ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-pending-border)] shadow-xs'
                                 : 'bg-[var(--color-success-text)] text-white border-[var(--color-success-text)]/30 shadow-xs'
                               : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]'
                           }`}
@@ -1594,7 +1595,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
 
                 {/* Grado de Dependencia Global */}
                 <div className="pt-2">
-                  <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5">
                     Grado Global de Dependencia Funcional (Barthel / Katz)
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -1612,7 +1613,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                         className={`p-2.5 text-xs font-bold rounded-xl border text-center transition-all cursor-pointer ${
                           gradoDependenciaGlobal === g.key
                             ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-primary-dark)] shadow-xs'
-                            : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] border-[var(--color-border)] hover:bg-[#EAE7DC]'
+                            : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]'
                         }`}
                       >
                         {g.label}
@@ -1664,8 +1665,8 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Ingreso a la institución */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <Clock className="w-4 h-4 text-[var(--color-primary-dark)]" />
-                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+                  <Clock className="w-4 h-4" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                     Ingreso a la institución
                   </h4>
                 </div>
@@ -1731,8 +1732,8 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               {/* Responsable de la Entrega y Declaración */}
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-2">
-                  <User className="w-4 h-4 text-[var(--color-primary-dark)]" />
-                  <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+                  <User className="w-4 h-4" />
+                  <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                     Familiar o Responsable que Hace Entrega del Residente
                   </h4>
                 </div>
@@ -1797,7 +1798,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     id="chkAcepto"
                     checked={aceptacionTerminos === 'S'}
                     onChange={(e) => setAceptacionTerminos(e.target.checked ? 'S' : 'N')}
-                    className="mt-0.5 rounded border-[#BDE0D0] text-[var(--color-primary-dark)]"
+                    className="mt-0.5 rounded border-[#BDE0D0] text-[var(--color-text-main)]"
                   />
                   <label htmlFor="chkAcepto" className="cursor-pointer">
                     <strong>Declaración de Veracidad:</strong> Certifico que toda la información consignada en esta ficha técnica de valoración es verídica, corresponde al estado real del adulto mayor y autorizo el inicio del protocolo asistencial y residencial en Samanya OS.
@@ -1809,15 +1810,15 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               <div className="p-5 bg-white rounded-2xl border border-[var(--color-border)] shadow-2xs space-y-3">
                 <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
                   <div className="flex items-center gap-2">
-                    <Edit2 className="w-4 h-4 text-[var(--color-primary-dark)]" />
-                    <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+                    <Edit2 className="w-4 h-4" />
+                    <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                       Firma Digital del Responsable o Acudiente
                     </h4>
                   </div>
 
                   {firmaGuardada ? (
-                    <span className="text-[11px] font-bold text-[var(--color-success-text)] bg-[var(--color-success-bg)] border border-[var(--color-success-text)]/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
+                    <span className="text-xs font-bold text-[var(--color-success-text)] bg-[var(--color-success-bg)] border border-[var(--color-success-text)]/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Firma Registrada</span>
                     </span>
                   ) : modoNuevaFirma ? (
@@ -1859,7 +1860,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     </div>
                     <div className="flex items-center justify-center w-full max-w-[480px] pt-1 text-xs">
                       <span className="text-[var(--color-success-text)] font-semibold flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-[var(--color-success-text)]" />
+                        <CheckCircle2 className="w-4 h-4" />
                         <span>Firma confirmada y bloqueada en la valoración</span>
                       </span>
                     </div>
@@ -1921,7 +1922,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
             <button
               type="button"
               onClick={cerrarFichaIngreso}
-              className="px-4 py-2 rounded-xl bg-[var(--color-page-bg)] hover:bg-[#EAE7DC] text-[var(--color-text-main)] text-xs font-bold transition-colors cursor-pointer border border-[var(--color-border)]"
+              className="px-4 py-2 rounded-xl bg-[var(--color-page-bg)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-main)] text-xs font-bold transition-colors cursor-pointer border border-[var(--color-border)]"
             >
               Cerrar
             </button>
@@ -1957,7 +1958,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
         <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50 ">
           <div className="bg-white rounded-2xl p-5 max-w-md w-full shadow-2xl border border-[var(--color-border)] space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
-              <h4 className="font-serif font-bold text-sm text-[var(--color-primary-dark)]">
+              <h4 className="font-serif font-bold text-sm text-[var(--color-text-main)]">
                 Agregar Familiar al Genograma
               </h4>
               <button
@@ -2044,7 +2045,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     type="checkbox"
                     checked={nuevoNodo.fallecido}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, fallecido: e.target.checked }))}
-                    className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
+                    className="rounded border-[var(--color-border)] text-[var(--color-text-main)]"
                   />
                   <span>Fallecido(a)</span>
                 </label>
@@ -2054,7 +2055,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     type="checkbox"
                     checked={nuevoNodo.esCercaniaAfectiva}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, esCercaniaAfectiva: e.target.checked }))}
-                    className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
+                    className="rounded border-[var(--color-border)] text-[var(--color-text-main)]"
                   />
                   <span>Mayor Cercanía Afectiva</span>
                 </label>
@@ -2064,7 +2065,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
                     type="checkbox"
                     checked={nuevoNodo.asumeCuidado}
                     onChange={(e) => setNuevoNodo((prev) => ({ ...prev, asumeCuidado: e.target.checked }))}
-                    className="rounded border-[var(--color-border)] text-[var(--color-primary-dark)]"
+                    className="rounded border-[var(--color-border)] text-[var(--color-text-main)]"
                   />
                   <span>Asume Acompañamiento</span>
                 </label>
@@ -2086,7 +2087,7 @@ export const FichaTecnicaIngresoModal: React.FC<FichaTecnicaIngresoModalProps> =
               <button
                 type="button"
                 onClick={() => setMostrarModalNodo(false)}
-                className="px-3 py-1.5 rounded-xl bg-[var(--color-page-bg)] text-[var(--color-text-main)] text-xs font-bold hover:bg-[#EAE7DC]"
+                className="px-3 py-1.5 rounded-xl bg-[var(--color-page-bg)] text-[var(--color-text-main)] text-xs font-bold hover:bg-[var(--color-surface-hover)]"
               >
                 Cancelar
               </button>

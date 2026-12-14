@@ -1,3 +1,4 @@
+import { fechaBogota } from '../../utils/fechas';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import {
@@ -15,21 +16,22 @@ import {
   Building
 } from 'lucide-react';
 import { resolverAvatarUrl, DEFAULT_AVATAR } from '../../utils/avatarUtils';
+import { HORARIOS_TURNO } from '../../data/catalogos';
 
 const PLANTILLAS_PREDEFINIDAS = [
   {
     tipo: 'Mañana' as const,
     nombre: 'Turno Mañana (Asistencial & Cuidados)',
-    horario: '07:00 - 15:00',
+    horario: HORARIOS_TURNO.Mañana,
     coberturaMinima: 3,
     idTurnoPlantilla: 301,
     color: 'border-[var(--color-pending-border)] bg-[var(--color-pending-bg)]/50 text-[var(--color-pending-text)]',
-    activeColor: 'ring-2 ring-[var(--color-accent)] bg-[var(--color-pending-bg)]/60'
+    activeColor: 'ring-2 ring-[var(--color-primary)] bg-[var(--color-pending-bg)]/60'
   },
   {
     tipo: 'Tarde' as const,
     nombre: 'Turno Tarde (Acompañamiento & Medicación)',
-    horario: '14:00 - 22:00',
+    horario: HORARIOS_TURNO.Tarde,
     coberturaMinima: 2,
     idTurnoPlantilla: 302,
     color: 'border-[var(--color-primary)]/30 bg-[var(--color-special-bg)]/50 text-[var(--color-special-text)]',
@@ -38,7 +40,7 @@ const PLANTILLAS_PREDEFINIDAS = [
   {
     tipo: 'Noche' as const,
     nombre: 'Turno Noche (Vigilancia & Emergencias)',
-    horario: '21:00 - 07:00',
+    horario: HORARIOS_TURNO.Noche,
     coberturaMinima: 2,
     idTurnoPlantilla: 303,
     color: 'border-[var(--color-primary)]/30 bg-[var(--color-special-bg)]/50 text-[var(--color-primary-dark)]',
@@ -47,7 +49,7 @@ const PLANTILLAS_PREDEFINIDAS = [
   {
     tipo: '24 Horas' as const,
     nombre: 'Guardia 24 Horas / Refuerzo Clínico',
-    horario: '07:00 - 07:00 (+1)',
+    horario: HORARIOS_TURNO['24 Horas'],
     coberturaMinima: 1,
     idTurnoPlantilla: 304,
     color: 'border-[var(--color-alert-text)]/30 bg-[var(--color-alert-bg)]/50 text-[var(--color-alert-text)]',
@@ -72,19 +74,20 @@ export const ProgramarTurnosModal: React.FC = () => {
     turnoModalFechaInicial,
     trabajadores,
     programarTurnosRango,
-    activeSede
+    activeSede,
+    showAlert
   } = useAdmin();
 
   // Estados del formulario
   const [tipoSeleccionado, setTipoSeleccionado] = useState<'Mañana' | 'Tarde' | 'Noche' | '24 Horas'>('Mañana');
   const [nombreTurno, setNombreTurno] = useState('Turno Mañana (Asistencial & Cuidados)');
-  const [horario, setHorario] = useState('07:00 - 15:00');
+  const [horario, setHorario] = useState<string>(HORARIOS_TURNO.Mañana);
   const [coberturaMinima, setCoberturaMinima] = useState(3);
   const [area, setArea] = useState('Enfermería & Cuidado');
   const [observaciones, setObservaciones] = useState('');
 
   // Rango de fechas
-  const hoyStr = new Date().toISOString().split('T')[0];
+  const hoyStr = fechaBogota();
   const [fechaInicio, setFechaInicio] = useState(hoyStr);
   const [fechaFin, setFechaFin] = useState(hoyStr);
 
@@ -106,8 +109,8 @@ export const ProgramarTurnosModal: React.FC = () => {
       const hoy = new Date();
       const en7Dias = new Date();
       en7Dias.setDate(hoy.getDate() + 6);
-      setFechaInicio(hoy.toISOString().split('T')[0]);
-      setFechaFin(en7Dias.toISOString().split('T')[0]);
+      setFechaInicio(fechaBogota(hoy));
+      setFechaFin(fechaBogota(en7Dias));
     }
   }, [turnoModalFechaInicial, isProgramarTurnosOpen]);
 
@@ -164,8 +167,8 @@ export const ProgramarTurnosModal: React.FC = () => {
     const inicio = new Date();
     const fin = new Date();
     fin.setDate(inicio.getDate() + dias - 1);
-    setFechaInicio(inicio.toISOString().split('T')[0]);
-    setFechaFin(fin.toISOString().split('T')[0]);
+    setFechaInicio(fechaBogota(inicio));
+    setFechaFin(fechaBogota(fin));
   };
 
   // Cálculo en vivo de fechas impactadas
@@ -197,23 +200,23 @@ export const ProgramarTurnosModal: React.FC = () => {
     e.preventDefault();
 
     if (!fechaInicio || !fechaFin) {
-      alert('Por favor especifique la fecha de inicio y de fin.');
+      showAlert('Por favor especifique la fecha de inicio y de fin.', 'Revise los datos', 'warning');
       return;
     }
     if (new Date(fechaInicio) > new Date(fechaFin)) {
-      alert('La fecha de inicio no puede ser posterior a la fecha final.');
+      showAlert('La fecha de inicio no puede ser posterior a la fecha final.', 'Revise los datos', 'warning');
       return;
     }
     if (diasSeleccionados.length === 0) {
-      alert('Debe seleccionar al menos un día de la semana.');
+      showAlert('Debe seleccionar al menos un día de la semana.', 'Revise los datos', 'warning');
       return;
     }
     if (fechasImpactadas.length === 0) {
-      alert('No hay fechas en el rango que coincidan con los días de la semana seleccionados.');
+      showAlert('No hay fechas en el rango que coincidan con los días de la semana seleccionados.', 'Revise los datos', 'warning');
       return;
     }
     if (selectedTrabajadores.length === 0) {
-      alert('Por favor seleccione al menos un colaborador para asignar a los turnos.');
+      showAlert('Por favor seleccione al menos un colaborador para asignar a los turnos.', 'Revise los datos', 'warning');
       return;
     }
 
@@ -239,7 +242,7 @@ export const ProgramarTurnosModal: React.FC = () => {
       setSelectedTrabajadores([]);
       setObservaciones('');
     } catch (err: any) {
-      alert(`Error al programar turnos:\n${err.message || 'Error desconocido'}`);
+      showAlert(`Error al programar turnos:\n${err.message || 'Error desconocido'}`, 'Revise los datos', 'warning');
     } finally {
       setIsSubmitting(false);
     }
@@ -270,11 +273,11 @@ export const ProgramarTurnosModal: React.FC = () => {
           {/* SECCIÓN 1: TIPO DE TURNO & HORARIO */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-sans uppercase font-bold text-[var(--color-primary-dark)] flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-[var(--color-accent)]" />
+              <label className="text-xs font-sans font-bold text-[var(--color-text-main)] flex items-center gap-1.5">
+                <Clock className="w-4 h-4" />
                 1. Seleccionar Franja Horaria de Turno
               </label>
-              <span className="text-[11px] text-[var(--color-text-sec)]">Plantillas estándar del centro</span>
+              <span className="text-xs text-[var(--color-text-sec)]">Plantillas estándar del centro</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -288,17 +291,17 @@ export const ProgramarTurnosModal: React.FC = () => {
                     className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
                       isSelected
                         ? `${plantilla.activeColor} border-[var(--color-primary)] shadow-sm`
-                        : `${plantilla.color} border-[var(--color-border)] hover:border-[var(--color-accent)]`
+                        : `${plantilla.color} border-[var(--color-border)] hover:border-[var(--color-primary)]`
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-bold font-serif">{plantilla.tipo}</span>
                       {isSelected && (
-                        <CheckCircle2 className="w-4 h-4 text-[var(--color-primary)]" />
+                        <CheckCircle2 className="w-4 h-4" />
                       )}
                     </div>
-                    <div className="text-xs font-bold text-[var(--color-primary-dark)]">{plantilla.horario}</div>
-                    <div className="text-[10px] text-[var(--color-text-sec)] mt-1">
+                    <div className="text-xs font-bold text-[var(--color-text-main)]">{plantilla.horario}</div>
+                    <div className="text-xs text-[var(--color-text-sec)] mt-1">
                       Mínimo {plantilla.coberturaMinima} cuidadores
                     </div>
                   </button>
@@ -308,20 +311,20 @@ export const ProgramarTurnosModal: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Nombre descriptivo del Turno
                 </label>
                 <input
                   type="text"
                   value={nombreTurno}
                   onChange={(e) => setNombreTurno(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Cobertura Mínima (Personal)
                 </label>
                 <input
@@ -330,7 +333,7 @@ export const ProgramarTurnosModal: React.FC = () => {
                   max={20}
                   value={coberturaMinima}
                   onChange={(e) => setCoberturaMinima(Number(e.target.value))}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                   required
                 />
               </div>
@@ -340,32 +343,32 @@ export const ProgramarTurnosModal: React.FC = () => {
           {/* SECCIÓN 2: RANGO DE FECHAS & DÍAS DE LA SEMANA */}
           <div className="p-4 sm:p-5 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label className="text-xs font-sans uppercase font-bold text-[var(--color-primary-dark)] flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-[var(--color-accent)]" />
+              <label className="text-xs font-sans font-bold text-[var(--color-text-main)] flex items-center gap-1.5">
+                <Calendar className="w-4 h-4" />
                 2. Rango de Fechas & Días a Programar
               </label>
 
               {/* Atajos de rango */}
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] text-[var(--color-text-sec)] mr-1">Rápido:</span>
+                <span className="text-xs text-[var(--color-text-sec)] mr-1">Rápido:</span>
                 <button
                   type="button"
                   onClick={() => handleAtajoRango(7)}
-                  className="px-2 py-0.5 text-[11px] rounded-lg bg-white border border-[var(--color-border)] text-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] hover:text-white transition-colors cursor-pointer font-medium"
+                  className="px-2 py-0.5 text-xs rounded-lg bg-white border border-[var(--color-border)] text-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] hover:text-white transition-colors cursor-pointer font-medium"
                 >
                   7 días
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAtajoRango(15)}
-                  className="px-2 py-0.5 text-[11px] rounded-lg bg-white border border-[var(--color-border)] text-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] hover:text-white transition-colors cursor-pointer font-medium"
+                  className="px-2 py-0.5 text-xs rounded-lg bg-white border border-[var(--color-border)] text-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] hover:text-white transition-colors cursor-pointer font-medium"
                 >
                   15 días
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAtajoRango(30)}
-                  className="px-2 py-0.5 text-[11px] rounded-lg bg-white border border-[var(--color-border)] text-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] hover:text-white transition-colors cursor-pointer font-medium"
+                  className="px-2 py-0.5 text-xs rounded-lg bg-white border border-[var(--color-border)] text-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] hover:text-white transition-colors cursor-pointer font-medium"
                 >
                   30 días (Mes)
                 </button>
@@ -374,20 +377,20 @@ export const ProgramarTurnosModal: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Fecha Inicio (Desde) *
                 </label>
                 <input
                   type="date"
                   value={fechaInicio}
                   onChange={(e) => setFechaInicio(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Fecha Fin (Hasta) *
                 </label>
                 <input
@@ -395,7 +398,7 @@ export const ProgramarTurnosModal: React.FC = () => {
                   value={fechaFin}
                   min={fechaInicio}
                   onChange={(e) => setFechaFin(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                   required
                 />
               </div>
@@ -404,14 +407,14 @@ export const ProgramarTurnosModal: React.FC = () => {
             {/* Selector de días de la semana */}
             <div className="space-y-2 pt-1 border-t border-[var(--color-border)]">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--color-primary-dark)]">
+                <span className="text-xs font-bold text-[var(--color-text-main)]">
                   Días de la semana incluidos:
                 </span>
-                <div className="flex items-center gap-1.5 text-[10px]">
+                <div className="flex items-center gap-1.5 text-xs">
                   <button
                     type="button"
                     onClick={() => handleAtajoDias('todos')}
-                    className="text-[var(--color-accent)] hover:underline font-bold cursor-pointer"
+                    className="text-[var(--color-primary)] hover:underline font-bold cursor-pointer"
                   >
                     Todos
                   </button>
@@ -419,7 +422,7 @@ export const ProgramarTurnosModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleAtajoDias('laborales')}
-                    className="text-[var(--color-accent)] hover:underline font-bold cursor-pointer"
+                    className="text-[var(--color-primary)] hover:underline font-bold cursor-pointer"
                   >
                     Lun - Vie
                   </button>
@@ -427,7 +430,7 @@ export const ProgramarTurnosModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleAtajoDias('finDeSemana')}
-                    className="text-[var(--color-accent)] hover:underline font-bold cursor-pointer"
+                    className="text-[var(--color-primary)] hover:underline font-bold cursor-pointer"
                   >
                     Fines de Semana
                   </button>
@@ -445,11 +448,11 @@ export const ProgramarTurnosModal: React.FC = () => {
                       className={`py-2 px-1 rounded-xl text-xs font-bold transition-all text-center cursor-pointer border ${
                         isActivo
                           ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-primary)] shadow-xs'
-                          : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:border-[var(--color-accent)]'
+                          : 'bg-white text-[var(--color-text-sec)] border-[var(--color-border)] hover:border-[var(--color-primary)]'
                       }`}
                     >
                       <div>{dia.label}</div>
-                      <div className="text-[9px] opacity-75 hidden sm:block">{dia.nombre}</div>
+                      <div className="text-xs opacity-75 hidden sm:block">{dia.nombre}</div>
                     </button>
                   );
                 })}
@@ -460,8 +463,8 @@ export const ProgramarTurnosModal: React.FC = () => {
           {/* SECCIÓN 3: SELECCIÓN DE COLABORADORES */}
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label className="text-xs font-sans uppercase font-bold text-[var(--color-primary-dark)] flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-[var(--color-accent)]" />
+              <label className="text-xs font-sans font-bold text-[var(--color-text-main)] flex items-center gap-1.5">
+                <Users className="w-4 h-4" />
                 3. Asignar Colaboradores al Turno ({selectedTrabajadores.length} seleccionados)
               </label>
 
@@ -493,14 +496,14 @@ export const ProgramarTurnosModal: React.FC = () => {
                   placeholder="Buscar colaborador por nombre, cargo o especialidad..."
                   value={searchWorker}
                   onChange={(e) => setSearchWorker(e.target.value)}
-                  className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                  className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
                 />
               </div>
 
               <select
                 value={filtroArea}
                 onChange={(e) => setFiltroArea(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none"
+                className="px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none"
               >
                 <option value="TODOS">Todas las Áreas</option>
                 {areasDisponibles.map((a) => (
@@ -540,20 +543,20 @@ export const ProgramarTurnosModal: React.FC = () => {
                         className="w-8 h-8 rounded-full object-cover border border-[var(--color-border)]"
                       />
                       <div>
-                        <div className="text-xs font-bold text-[var(--color-primary-dark)] flex items-center gap-2">
+                        <div className="text-xs font-bold text-[var(--color-text-main)] flex items-center gap-2">
                           <span>{colab.nombreCompleto}</span>
                           {colab.turnoHabitual && (
-                            <span className="text-[10px] text-[var(--color-text-sec)] font-normal hidden sm:inline">
+                            <span className="text-xs text-[var(--color-text-sec)] font-normal hidden sm:inline">
                               • Habitual: {colab.turnoHabitual}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[var(--color-text-sec)]">{colab.cargo}</div>
+                        <div className="text-xs text-[var(--color-text-sec)]">{colab.cargo}</div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[var(--color-page-bg)] text-[var(--color-primary)]">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--color-page-bg)] text-[var(--color-primary)]">
                         {colab.area}
                       </span>
                     </div>
@@ -572,7 +575,7 @@ export const ProgramarTurnosModal: React.FC = () => {
           {/* SECCIÓN 4: DETALLES & RESUMEN DE IMPACTO */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Área de Cobertura / Sector del Centro
               </label>
               <input
@@ -580,12 +583,12 @@ export const ProgramarTurnosModal: React.FC = () => {
                 placeholder="Ej. Piso 2, Ala Norte"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Observaciones / Indicaciones Especiales
               </label>
               <input
@@ -593,19 +596,19 @@ export const ProgramarTurnosModal: React.FC = () => {
                 placeholder="Ej. Ronda nocturna y cambio postural"
                 value={observaciones}
                 onChange={(e) => setObservaciones(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
           </div>
 
           {/* Banner de Resumen de Impacto */}
-          <div className="p-4 bg-[var(--color-pending-bg)] rounded-2xl border border-[var(--color-accent)] flex items-start gap-3.5">
-            <div className="w-8 h-8 rounded-xl bg-[var(--color-accent)]/30 text-[var(--color-pending-text)] flex items-center justify-center shrink-0 mt-0.5">
+          <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex items-start gap-3.5">
+            <div className="w-8 h-8 rounded-xl bg-[var(--color-special-bg)] text-[var(--color-special-text)] flex items-center justify-center shrink-0 mt-0.5">
               <Sparkles className="w-4 h-4" />
             </div>
-            <div className="flex-1 text-xs text-[var(--color-primary-dark)] space-y-1">
+            <div className="flex-1 text-xs text-[var(--color-text-main)] space-y-1">
               <div className="font-bold font-serif text-sm text-[var(--color-pending-text)]">
-                Resumen de Programación en Cuadrante
+                Resumen de la programación
               </div>
               <p className="leading-relaxed text-[var(--color-text-sec)]">
                 Se programarán <strong>{fechasImpactadas.length} día(s) de turnos</strong> ({tipoSeleccionado}, {horario})
@@ -613,7 +616,7 @@ export const ProgramarTurnosModal: React.FC = () => {
                 generando un total de <strong>{totalAsignacionesCalculadas} asignaciones de turno</strong> en {activeSede.nombre}.
               </p>
               {selectedTrabajadores.length > 0 && selectedTrabajadores.length < coberturaMinima && (
-                <div className="text-[11px] text-[var(--color-pending-text)] font-semibold flex items-center gap-1.5 pt-0.5">
+                <div className="text-xs text-[var(--color-pending-text)] font-semibold flex items-center gap-1.5 pt-0.5">
                   <AlertCircle className="w-3.5 h-3.5" />
                   <span>
                     Aviso: La cobertura mínima configurada es de {coberturaMinima} personas. Los turnos quedarán en estado 'Alerta Cobertura'.
@@ -638,7 +641,7 @@ export const ProgramarTurnosModal: React.FC = () => {
               disabled={isSubmitting || fechasImpactadas.length === 0 || selectedTrabajadores.length === 0}
               className="px-6 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-xl text-sm shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
             >
-              <CalendarPlus className="w-4 h-4 text-[var(--color-accent)]" />
+              <CalendarPlus className="w-4 h-4" />
               <span>
                 {isSubmitting
                   ? 'Guardando...'

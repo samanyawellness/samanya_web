@@ -192,14 +192,14 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
 
           {/* Selección de Residente */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-              <span>Residente Comensal *</span>
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5 flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5" />
+              <span>Residente *</span>
             </label>
             {planAEditar ? (
-              <div className="p-3 rounded-xl bg-[var(--color-page-bg)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-primary-dark)] flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-[var(--color-page-bg)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-text-main)] flex items-center justify-between">
                 <span>{residenteSeleccionado ? `${residenteSeleccionado.nombres} ${residenteSeleccionado.apellidos}` : 'Residente'}</span>
-                <span className="text-[11px] text-[var(--color-text-sec)] font-sans">
+                <span className="text-xs text-[var(--color-text-sec)] font-sans">
                   Hab: {residenteSeleccionado?.habitacion} • Cama: {residenteSeleccionado?.cama}
                 </span>
               </div>
@@ -208,7 +208,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
                 required
                 value={idResidente}
                 onChange={(e) => setIdResidente(Number(e.target.value))}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               >
                 {residentesSede.map(r => (
                   <option key={r.id} value={r.id}>
@@ -222,8 +222,8 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
           {/* Grid: Tipo de Dieta y Consistencia */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5 flex items-center gap-1.5">
-                <HeartPulse className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5 flex items-center gap-1.5">
+                <HeartPulse className="w-3.5 h-3.5" />
                 <span>Tipo de Dieta Prescrita *</span>
               </label>
               <select
@@ -235,7 +235,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
                   const matched = tiposDietaCatalogo.find(t => t.id === val);
                   if (matched) setTipoDietaNombre(matched.nombre);
                 }}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               >
                 {tiposDietaCatalogo.map(td => (
                   <option key={td.id} value={td.id}>
@@ -243,21 +243,21 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
                   </option>
                 ))}
               </select>
-              <p className="text-[10px] text-[var(--color-text-sec)] mt-1">
+              <p className="text-xs text-[var(--color-text-sec)] mt-1">
                 {tiposDietaCatalogo.find(t => t.id === idTipoDieta)?.desc}
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-[var(--color-special-text)]" />
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5 flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5" />
                 <span>Consistencia / Textura *</span>
               </label>
               <select
                 required
                 value={consistenciaNombre}
                 onChange={(e) => setConsistenciaNombre(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               >
                 {consistenciasCatalogo.map(c => (
                   <option key={c.id} value={c.nombre}>
@@ -271,13 +271,13 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
           {/* Grid: Espesante IDDSI y Calorías */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5 flex items-center gap-1.5">
                 <span>Nivel de Espesante IDDSI (Disfagia)</span>
               </label>
               <select
                 value={idNivelEspesante ?? ''}
                 onChange={(e) => setIdNivelEspesante(e.target.value ? Number(e.target.value) : undefined)}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               >
                 <option value="">Ninguno / Líquidos estándar</option>
                 {nivelesEspesante.map(ne => (
@@ -289,8 +289,8 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5 flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-[var(--color-pending-text)]" />
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5 flex items-center gap-1.5">
+                <Flame className="w-3.5 h-3.5" />
                 <span>Meta Calórica Diaria (kcal)</span>
               </label>
               <input
@@ -300,7 +300,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
                 step="50"
                 value={requerimientoCaloricoKcal}
                 onChange={(e) => setRequerimientoCaloricoKcal(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
           </div>
@@ -308,8 +308,8 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
           {/* Switch: Requiere Asistencia en Alimentación */}
           <div className="p-4 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] flex items-center justify-between">
             <div>
-              <div className="text-xs font-bold text-[var(--color-primary-dark)]">Requiere Asistencia de Enfermería/Cuidador</div>
-              <div className="text-[11px] text-[var(--color-text-sec)]">
+              <div className="text-xs font-bold text-[var(--color-text-main)]">Requiere Asistencia de Enfermería/Cuidador</div>
+              <div className="text-xs text-[var(--color-text-sec)]">
                 Indica si el residente necesita apoyo directo para llevar el plato o líquidos a la boca.
               </div>
             </div>
@@ -332,8 +332,8 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
 
           {/* Restricciones y Alergias */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1.5 flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-[var(--color-alert-text)]" />
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1.5 flex items-center gap-1.5">
+              <ShieldAlert className="w-3.5 h-3.5" />
               <span>Alergias e Intolerancias Alimentarias</span>
             </label>
             <input
@@ -341,14 +341,14 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
               placeholder="Ej. Sin lácteos, alergia a mariscos"
               value={restriccionesAlergias}
               onChange={(e) => setRestriccionesAlergias(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
             />
           </div>
 
           {/* Alimentos Preferidos y Rechazados */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Alimentos Preferidos / Aceptados
               </label>
               <input
@@ -356,12 +356,12 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
                 placeholder="Ej. Purés dulces, sopas tibias"
                 value={alimentosPreferidos}
                 onChange={(e) => setAlimentosPreferidos(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+              <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                 Alimentos Rechazados / Aversiones
               </label>
               <input
@@ -369,14 +369,14 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
                 placeholder="Ej. Carnes duras, coliflor, café"
                 value={alimentosRechazados}
                 onChange={(e) => setAlimentosRechazados(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
               />
             </div>
           </div>
 
           {/* Suplemento Nutricional */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
               Suplementación Nutricional (Fórmula Enteral / Módulo Proteico)
             </label>
             <input
@@ -384,14 +384,14 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
               placeholder="Ej. Ensure 1 toma 4:00 p.m."
               value={suplementoNutricional}
               onChange={(e) => setSuplementoNutricional(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)]"
             />
           </div>
 
           {/* Observaciones Clínicas */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1 flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5" />
               <span>Observaciones e Indicaciones para Cuidadores</span>
             </label>
             <textarea
@@ -399,7 +399,7 @@ export const PrescribirPlanNutricionalModal: React.FC<PrescribirPlanNutricionalM
               placeholder="Ej. Posición Fowler 90° durante la comida"
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-primary-dark)] focus:outline-none focus:border-[var(--color-accent)] resize-none"
+              className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-page-bg)] text-xs font-medium text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-primary)] resize-none"
             />
           </div>
 

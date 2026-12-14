@@ -1,9 +1,13 @@
 import { defineConfig, loadEnv, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+
+// En Windows `python` puede ser solo el acceso directo a Microsoft Store; en ese caso se usa `py`.
+const PYTHON =
+  ['python', 'py', 'python3'].find((cmd) => spawnSync(cmd, ['--version']).status === 0) || 'python';
 
 function samanyaApiPlugin(): Plugin {
   return {
@@ -23,7 +27,7 @@ function samanyaApiPlugin(): Plugin {
           });
           req.on('end', () => {
             try {
-              const py = spawn('python', ['backend/drive_upload.py']);
+              const py = spawn(PYTHON, ['backend/drive_upload.py']);
               let stdout = '';
               let stderr = '';
 
@@ -63,7 +67,7 @@ function samanyaApiPlugin(): Plugin {
             res.end('Missing fileId');
             return;
           }
-          const py = spawn('python', ['backend/drive_upload.py', '--get-photo', fileId]);
+          const py = spawn(PYTHON, ['backend/drive_upload.py', '--get-photo', fileId]);
           res.setHeader('Content-Type', 'image/jpeg');
           res.setHeader('Access-Control-Allow-Origin', '*');
           res.setHeader('Cache-Control', 'public, max-age=86400');
@@ -123,7 +127,7 @@ function samanyaApiPlugin(): Plugin {
                 payload
               });
 
-              const py = spawn('python', ['backend/oracle_bridge.py'], {
+              const py = spawn(PYTHON, ['backend/oracle_bridge.py'], {
                 env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
               });
               let stdout = '';

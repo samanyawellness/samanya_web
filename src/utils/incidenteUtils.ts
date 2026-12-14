@@ -17,7 +17,7 @@ export function extraerDatosIncidente(item: BitacoraResidente): DatosIncidenteBi
   if (item.tipoIncidente && item.tipoIncidente.trim().length > 0) {
     return {
       tipo: item.tipoIncidente.trim(),
-      severidad: item.severidadIncidente?.trim() || 'Media'
+      severidad: item.severidadIncidente?.trim() || 'Moderada'
     };
   }
 
@@ -32,13 +32,13 @@ export function extraerDatosIncidente(item: BitacoraResidente): DatosIncidenteBi
     if (match && match[1]) {
       return {
         tipo: match[1].trim(),
-        severidad: match[2]?.trim() || item.severidadIncidente || 'Media'
+        severidad: match[2]?.trim() || item.severidadIncidente || 'Moderada'
       };
     }
 
     return {
       tipo: 'Incidente / Evento Adverso',
-      severidad: item.severidadIncidente || 'Media'
+      severidad: item.severidadIncidente || 'Moderada'
     };
   }
 
@@ -53,7 +53,7 @@ export function obtenerClasesSeveridad(severidad: string): string {
   if (s.includes('crítica') || s.includes('critica') || s.includes('alta')) {
     return 'bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border-[var(--color-alert-text)]/30';
   }
-  if (s.includes('media')) {
+  if (s.includes('media') || s.includes('moderada')) {
     return 'bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border-[var(--color-pending-border)]';
   }
   return 'bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-text)]/30';

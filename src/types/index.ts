@@ -1,3 +1,11 @@
+import type {
+  EstadoIncidente,
+  NivelMovilidad,
+  SeveridadIncidente,
+  TipoDieta,
+  TipoIncidente
+} from '../data/catalogos';
+
 export type SedeCentro = {
   id: number;
   nombre: string;
@@ -28,9 +36,11 @@ export type ClaseArchivoResidente =
   | 'Historia Clínica / Epicrisis'
   | 'Exámenes / Laboratorios'
   | 'Fórmulas y Órdenes Médicas'
+  | 'Nota clínica'
   | 'Documento de Identidad'
   | 'Consentimiento Informado'
   | 'Afiliación EPS / Seguro'
+  | 'Administrativo / Contrato'
   | 'Otro / Soporte General';
 
 export type ArchivoAdjuntoResidente = {
@@ -72,8 +82,8 @@ export type Residente = {
   eps: string;
   planComplementario?: string;
   tipoSangre: string;
-  nivelMovilidad: 'Independiente' | 'Asistencia Leve' | 'Asistencia Moderada' | 'Dependiente Total';
-  tipoDieta: 'Normal / General' | 'Blanda' | 'Hiposódica' | 'Diabética' | 'Licuada / Papilla';
+  nivelMovilidad: NivelMovilidad;
+  tipoDieta: TipoDieta;
   alertasClinicas?: string;
   estado: 'Activo' | 'En Observación' | 'Hospitalizado' | 'Egresado';
   fechaIngreso: string;
@@ -123,6 +133,8 @@ export type BitacoraResidente = {
   contenido: string;
   grabadoPorVoz?: boolean;
   visibleAcudiente?: boolean;
+  /** La nota aún no está en el servidor; se conserva al recargar la bitácora. */
+  soloLocal?: boolean;
   fechaCreacion?: string;
 };
 
@@ -178,6 +190,16 @@ export type TrabajadorEmpleado = {
   turnoHabitual?: string;
 };
 
+/** Foto fija de lo que pasó en el turno, tomada al cerrarlo. */
+export type CierreTurno = {
+  tareasCompletadas: number;
+  tareasPendientes: string[];
+  incidentes: string[];
+  observaciones: string;
+  cerradoPor: string;
+  fechaHora: string;
+};
+
 export type TurnoAsignado = {
   id: number;
   idCentro: number;
@@ -192,7 +214,10 @@ export type TurnoAsignado = {
     cargo: string;
     area: string;
     avatarUrl?: string;
+    /** Horas propias dentro del turno. Vacío = las del turno. */
+    horario?: string;
   }>;
+  cierre?: CierreTurno;
   estado: 'Programado' | 'Activo' | 'Finalizado' | 'Alerta Cobertura';
   alertas?: string;
   area?: string;
@@ -239,14 +264,16 @@ export type IncidenteOperativo = {
   idResidente: number;
   nombreResidente: string;
   habitacion: string;
-  tipo: 'Caída' | 'Alteración de Signos' | 'Traslado a Urgencias' | 'Comportamiento / Agitación' | 'Otro';
-  severidad: 'Baja' | 'Media' | 'Alta' | 'Crítica';
+  tipo: TipoIncidente;
+  severidad: SeveridadIncidente;
   descripcion: string;
   accionesTomadas: string;
   reportadoPor: string;
   fechaHora: string;
-  estado: 'Abierto' | 'En Seguimiento' | 'Cerrado';
+  estado: EstadoIncidente;
   notificadoFamiliar: boolean;
+  fotoUrl?: string;
+  visibleAcudiente?: boolean;
   idArchivoIncidente?: number;
 };
 

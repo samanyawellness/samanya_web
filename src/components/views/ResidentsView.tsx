@@ -1,6 +1,7 @@
 import { usePersistedViewState } from '../../hooks/usePersistedViewState';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
+import { NIVELES_MOVILIDAD } from '../../data/catalogos';
 import { Residente } from '../../types';
 import {
   Users,
@@ -130,7 +131,7 @@ export const ResidentsView: React.FC = () => {
           <button
             type="button"
             onClick={() => abrirSolicitarDotacion()}
-            className="min-h-[44px] flex items-center justify-center px-4 py-2 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[44px] flex items-center justify-center px-4 py-2 bg-[var(--color-special-bg)] hover:bg-[var(--color-special-bg-hover)] text-[var(--color-special-text)] font-bold rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <span>Solicitar Dotación</span>
           </button>
@@ -173,10 +174,7 @@ export const ResidentsView: React.FC = () => {
               { value: 'estado:En Observación', label: 'En Observación', group: 'Estado' },
               { value: 'estado:Hospitalizado', label: 'Hospitalizados', group: 'Estado' },
               { value: 'estado:Egresado', label: 'Egresados', group: 'Estado' },
-              { value: 'movilidad:Independiente', label: 'Independiente', group: 'Movilidad' },
-              { value: 'movilidad:Asistencia Leve', label: 'Asistencia Leve', group: 'Movilidad' },
-              { value: 'movilidad:Asistencia Moderada', label: 'Asistencia Moderada', group: 'Movilidad' },
-              { value: 'movilidad:Dependiente Total', label: 'Dependiente Total', group: 'Movilidad' }
+              ...NIVELES_MOVILIDAD.map((n) => ({ value: `movilidad:${n}`, label: n, group: 'Movilidad' }))
             ]}
           />
         </div>
@@ -201,7 +199,7 @@ export const ResidentsView: React.FC = () => {
             return (
               <div
                 key={res.id}
-                className="admin-card p-5 space-y-4 hover:border-[var(--color-accent)] transition-all flex flex-col justify-between"
+                className="admin-card p-5 space-y-4 hover:border-[var(--color-primary)] transition-all flex flex-col justify-between"
               >
                 <div>
                   {/* Cabecera Tarjeta */}
@@ -217,7 +215,7 @@ export const ResidentsView: React.FC = () => {
                         textClass="text-base"
                       />
                       <div>
-                        <h4 className="font-serif font-bold text-base text-[var(--color-primary-dark)] leading-snug">
+                        <h4 className="font-serif font-bold text-base text-[var(--color-text-main)] leading-snug">
                           {res.nombreCompleto}
                         </h4>
                         <div className="flex items-center gap-2 mt-0.5">
@@ -232,7 +230,7 @@ export const ResidentsView: React.FC = () => {
                     </div>
 
                     <span
-                      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                      className={`text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 ${
                         res.estado === 'Activo'
                           ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
                           : res.estado === 'En Observación'
@@ -244,52 +242,35 @@ export const ResidentsView: React.FC = () => {
                     </span>
                   </div>
 
+                  {/* Alertas Clínicas */}
+                  {res.alertasClinicas && (
+                    <div className="mt-3 p-2 bg-[var(--color-alert-bg)] rounded-lg text-sm font-semibold text-[var(--color-alert-text)] flex items-start gap-1.5">
+                      <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{res.alertasClinicas}</span>
+                    </div>
+                  )}
+
                   {/* Info Cuidado */}
                   <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-[var(--color-border)]/60 text-xs text-[var(--color-text-main)]">
                     <div className="flex items-center gap-1.5">
-                      <Bed className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                      <Bed className="w-3.5 h-3.5" />
                       <span>Hab. <strong>{res.habitacion}</strong> ({res.cama})</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <Activity className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+                      <Activity className="w-3.5 h-3.5" />
                       <span className="truncate">{res.nivelMovilidad}</span>
                     </div>
                     <div className="flex items-center gap-1.5 col-span-2">
-                      <Utensils className="w-3.5 h-3.5 text-[var(--color-primary-dark)]" />
+                      <Utensils className="w-3.5 h-3.5" />
                       <span>Dieta: <strong>{res.tipoDieta}</strong></span>
                     </div>
                   </div>
-
-                  {/* Alertas Clínicas */}
-                  {res.alertasClinicas && (
-                    <div className="mt-3 p-2 bg-[var(--color-pending-bg)] rounded-lg border border-[var(--color-accent)] text-[11px] text-[var(--color-pending-text)] flex items-center gap-1.5">
-                      <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{res.alertasClinicas}</span>
-                    </div>
-                  )}
-
-                  {/* Medicamentos Prescritos */}
-                  {res.medicamentos && res.medicamentos.length > 0 && (
-                    <div className="mt-2.5 p-2 bg-[#F2F8F5] rounded-lg border border-[#BDE0D0] text-[11px] text-[var(--color-success-text)] flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <Pill className="w-3.5 h-3.5 shrink-0 text-[var(--color-success-text)]" />
-                        <span className="font-medium truncate">
-                          {res.medicamentos.length === 1
-                            ? `${res.medicamentos[0].medicamento} (${res.medicamentos[0].cantidad})`
-                            : `${res.medicamentos.length} medicamentos prescritos`}
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-bold font-sans uppercase bg-[var(--color-success-bg)] px-1.5 py-0.5 rounded text-[var(--color-success-text)] shrink-0 ml-1">
-                        {res.medicamentos.length} Rx
-                      </span>
-                    </div>
-                  )}
 
                   {/* Familiar Responsable */}
                   {mainAcudiente && (
                     <div className="mt-3 p-2.5 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] text-xs space-y-0.5">
                       <div className="flex items-center justify-between">
-                        <div className="text-[10px] font-sans uppercase text-[var(--color-text-sec)] font-bold">
+                        <div className="text-xs font-sans text-[var(--color-text-sec)] font-bold">
                           Familiar Contacto ({mainAcudiente.parentesco})
                         </div>
                         <button
@@ -302,20 +283,42 @@ export const ResidentsView: React.FC = () => {
                               setIsEditFamiliarOpen(true);
                             }
                           }}
-                          className="text-[11px] font-bold text-[var(--color-pending-text)] hover:text-[#7d480a] flex items-center gap-1 hover:underline cursor-pointer"
+                          className="text-xs font-bold text-[var(--color-primary-dark)] hover:text-[var(--color-primary)] flex items-center gap-1 hover:underline cursor-pointer"
                           title="Editar información del familiar"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>Editar</span>
                         </button>
                       </div>
-                      <div className="font-bold text-[var(--color-primary-dark)]">
+                      <div className="font-bold text-[var(--color-text-main)]">
                         {mainAcudiente.nombreCompleto}
                       </div>
-                      <div className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
-                        <Phone className="w-3 h-3 text-[var(--color-primary)]" />
+                      <div className="text-xs text-[var(--color-text-sec)] flex items-center gap-1">
+                        <Phone className="w-3 h-3" />
                         {mainAcudiente.telefono}
                       </div>
+                    </div>
+                  )}
+
+                  <details className="mt-3 group/mas">
+                    <summary className="min-h-[44px] flex items-center justify-between text-sm font-bold text-[var(--color-primary)] cursor-pointer list-none">
+                      Medicamentos, dotación e insumos
+                      <ChevronRight className="w-4 h-4 transition-transform group-open/mas:rotate-90" />
+                    </summary>
+                  {/* Medicamentos Prescritos */}
+                  {res.medicamentos && res.medicamentos.length > 0 && (
+                    <div className="mt-2.5 p-2 bg-[var(--color-page-bg)] rounded-lg border border-[var(--color-border)] text-xs text-[var(--color-success-text)] flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 truncate">
+                        <Pill className="w-3.5 h-3.5 shrink-0" />
+                        <span className="font-medium truncate">
+                          {res.medicamentos.length === 1
+                            ? `${res.medicamentos[0].medicamento} (${res.medicamentos[0].cantidad})`
+                            : `${res.medicamentos.length} medicamentos prescritos`}
+                        </span>
+                      </div>
+                      <span className="text-xs font-bold font-sans bg-[var(--color-success-bg)] px-1.5 py-0.5 rounded text-[var(--color-success-text)] shrink-0 ml-1">
+                        {res.medicamentos.length} Rx
+                      </span>
                     </div>
                   )}
 
@@ -330,7 +333,7 @@ export const ResidentsView: React.FC = () => {
                       return (
                         <div className="mt-2.5 p-2 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex items-center justify-between text-xs">
                           <div className="flex items-center gap-1.5 text-[var(--color-text-sec)]">
-                            <Package className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                            <Package className="w-3.5 h-3.5" />
                             <span>Sin dotación asignada</span>
                           </div>
                           <button
@@ -339,7 +342,7 @@ export const ResidentsView: React.FC = () => {
                               e.stopPropagation();
                               abrirSolicitarDotacion(res);
                             }}
-                            className="text-[11px] font-bold text-[var(--color-pending-text)] hover:underline cursor-pointer flex items-center gap-1"
+                            className="text-xs font-bold text-[var(--color-primary-dark)] hover:underline cursor-pointer flex items-center gap-1"
                           >
                             <ClipboardList className="w-3 h-3" />
                             <span>Solicitar</span>
@@ -350,26 +353,26 @@ export const ResidentsView: React.FC = () => {
 
                     return (
                       <div className="mt-2.5 p-2 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5 text-[var(--color-primary-dark)] font-semibold">
-                          <Package className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                        <div className="flex items-center gap-1.5 text-[var(--color-text-main)] font-semibold">
+                          <Package className="w-3.5 h-3.5" />
                           <span>{resDot.length} artículo(s)</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           {solicitados > 0 && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-special-bg)] text-[var(--color-special-text)] border border-[var(--color-primary)]/30">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-special-bg)] text-[var(--color-special-text)] border border-[var(--color-primary)]/30">
                               {solicitados} solic.
                             </span>
                           )}
                           {vencidos > 0 ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-alert-bg)] text-[var(--color-alert-text)] border border-[var(--color-alert-text)]/30">
                               {vencidos} vencido(s)
                             </span>
                           ) : proximos > 0 ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-pending-bg)] text-[var(--color-pending-text)] border border-[var(--color-pending-border)]">
                               {proximos} por renovar
                             </span>
                           ) : solicitados === 0 ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-success-bg)] text-[var(--color-success-text)] border border-[var(--color-success-text)]/30">
                               Vigente
                             </span>
                           ) : null}
@@ -384,9 +387,9 @@ export const ResidentsView: React.FC = () => {
                     const totalArticulos = new Set(movs.flatMap((m) => m.detalles.map((d) => d.idArticulo))).size;
                     if (totalArticulos === 0) return null;
                     return (
-                      <div className="mt-2 p-2 bg-[#F0FDF4] rounded-xl border border-[#BBF7D0] flex items-center justify-between text-xs">
+                      <div className="mt-2 p-2 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)] flex items-center justify-between text-xs">
                         <div className="flex items-center gap-1.5 text-[var(--color-success-text)] font-semibold">
-                          <Boxes className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
+                          <Boxes className="w-3.5 h-3.5" />
                           <span>{totalArticulos} insumo(s) en custodia</span>
                         </div>
                         <button
@@ -395,7 +398,7 @@ export const ResidentsView: React.FC = () => {
                             e.stopPropagation();
                             abrirInventarioResidente(res);
                           }}
-                          className="text-[11px] font-bold text-[var(--color-success-text)] hover:underline cursor-pointer flex items-center gap-0.5"
+                          className="text-xs font-bold text-[var(--color-success-text)] hover:underline cursor-pointer flex items-center gap-0.5"
                           title="Ver existencias, donaciones e historial de insumos"
                         >
                           <span>Ver Insumos</span>
@@ -404,6 +407,7 @@ export const ResidentsView: React.FC = () => {
                       </div>
                     );
                   })()}
+                  </details>
                 </div>
 
                 {/* Botones de Acción del Residente */}
@@ -460,7 +464,7 @@ export const ResidentsView: React.FC = () => {
                   />
                   <div className="min-w-0">
                     <div className="font-bold text-[var(--color-text-main)] truncate">{res.nombreCompleto}</div>
-                    <div className="text-[11px] text-[var(--color-text-sec)] font-sans">
+                    <div className="text-xs text-[var(--color-text-sec)] font-sans">
                       Exp: {res.codigoExpediente} • {res.edad} años
                     </div>
                   </div>
@@ -474,10 +478,10 @@ export const ResidentsView: React.FC = () => {
                 {/* Habitación & Cama */}
                 <div className="md:col-span-1">
                   <div className="font-semibold text-[var(--color-text-main)] flex items-center gap-1.5">
-                    <Bed className="w-3.5 h-3.5 text-[var(--color-text-sec)]" />
+                    <Bed className="w-3.5 h-3.5" />
                     <span>Hab. {res.habitacion}</span>
                   </div>
-                  <div className="text-[11px] text-[var(--color-text-sec)] font-sans">
+                  <div className="text-xs text-[var(--color-text-sec)] font-sans">
                     Cama: {res.cama}
                   </div>
                 </div>
@@ -485,7 +489,7 @@ export const ResidentsView: React.FC = () => {
                 {/* Movilidad & Dieta */}
                 <div className="md:col-span-2">
                   <div className="font-medium text-[var(--color-text-main)]">{res.nivelMovilidad}</div>
-                  <div className="text-[11px] text-[var(--color-text-sec)]">Dieta: {res.tipoDieta}</div>
+                  <div className="text-xs text-[var(--color-text-sec)]">Dieta: {res.tipoDieta}</div>
                 </div>
 
                 {/* Acudiente */}
@@ -493,8 +497,8 @@ export const ResidentsView: React.FC = () => {
                   {mainAcudiente ? (
                     <div>
                       <div className="font-bold text-[var(--color-text-main)] truncate">{mainAcudiente.nombreCompleto}</div>
-                      <div className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
-                        <Phone className="w-3 h-3 text-[var(--color-text-sec)]" />
+                      <div className="text-xs text-[var(--color-text-sec)] flex items-center gap-1">
+                        <Phone className="w-3 h-3" />
                         <span className="truncate">{mainAcudiente.telefono} ({mainAcudiente.parentesco})</span>
                       </div>
                     </div>
@@ -506,7 +510,7 @@ export const ResidentsView: React.FC = () => {
                 {/* Estado */}
                 <div className="md:col-span-1 flex md:justify-center">
                   <span
-                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap inline-flex items-center justify-center ${
+                    className={`text-xs font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap inline-flex items-center justify-center ${
                       res.estado === 'Activo'
                         ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
                         : res.estado === 'En Observación'
@@ -551,7 +555,7 @@ export const ResidentsView: React.FC = () => {
         <div className="bg-white rounded-2xl border border-[var(--color-border)] shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[var(--color-page-bg)] border-b border-[var(--color-border)] text-[var(--color-text-sec)] font-sans uppercase tracking-wider font-semibold">
+              <thead className="bg-[var(--color-page-bg)] border-b border-[var(--color-border)] text-[var(--color-text-sec)] font-sans font-semibold">
                 <tr>
                   <th className="py-3.5 px-4">Residente</th>
                   <th className="py-3.5 px-4">Documento</th>
@@ -567,7 +571,7 @@ export const ResidentsView: React.FC = () => {
                   const mainAcudiente = res.acudientes.find((a) => a.esPrincipal) || res.acudientes[0];
 
                   return (
-                    <tr key={res.id} className="hover:bg-[#FDFBF7] transition-colors">
+                    <tr key={res.id} className="hover:bg-[var(--color-page-bg)] transition-colors">
                       {/* Residente Avatar + Nombre */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
@@ -581,8 +585,8 @@ export const ResidentsView: React.FC = () => {
                             textClass="text-xs"
                           />
                           <div>
-                            <div className="font-bold text-[var(--color-primary-dark)]">{res.nombreCompleto}</div>
-                            <div className="text-[11px] text-[var(--color-text-sec)] font-sans">
+                            <div className="font-bold text-[var(--color-text-main)]">{res.nombreCompleto}</div>
+                            <div className="text-xs text-[var(--color-text-sec)] font-sans">
                               Exp: {res.codigoExpediente} • {res.edad} años
                             </div>
                           </div>
@@ -597,10 +601,10 @@ export const ResidentsView: React.FC = () => {
                       {/* Habitación & Cama */}
                       <td className="py-3 px-4">
                         <div className="font-semibold text-[var(--color-text-main)] flex items-center gap-1.5">
-                          <Bed className="w-3.5 h-3.5 text-[var(--color-text-sec)]" />
+                          <Bed className="w-3.5 h-3.5" />
                           <span>Hab. {res.habitacion}</span>
                         </div>
-                        <div className="text-[11px] text-[var(--color-text-sec)] font-sans">
+                        <div className="text-xs text-[var(--color-text-sec)] font-sans">
                           Cama: {res.cama}
                         </div>
                       </td>
@@ -608,7 +612,7 @@ export const ResidentsView: React.FC = () => {
                       {/* Movilidad & Dieta */}
                       <td className="py-3 px-4">
                         <div className="font-medium text-[var(--color-text-main)]">{res.nivelMovilidad}</div>
-                        <div className="text-[11px] text-[var(--color-text-sec)]">Dieta: {res.tipoDieta}</div>
+                        <div className="text-xs text-[var(--color-text-sec)]">Dieta: {res.tipoDieta}</div>
                       </td>
 
                       {/* Acudiente */}
@@ -616,8 +620,8 @@ export const ResidentsView: React.FC = () => {
                         {mainAcudiente ? (
                           <div>
                             <div className="font-bold text-[var(--color-text-main)]">{mainAcudiente.nombreCompleto}</div>
-                            <div className="text-[11px] text-[var(--color-text-sec)] flex items-center gap-1">
-                              <Phone className="w-3 h-3 text-[var(--color-text-sec)]" />
+                            <div className="text-xs text-[var(--color-text-sec)] flex items-center gap-1">
+                              <Phone className="w-3 h-3" />
                               <span>{mainAcudiente.telefono} ({mainAcudiente.parentesco})</span>
                             </div>
                           </div>
@@ -629,7 +633,7 @@ export const ResidentsView: React.FC = () => {
                       {/* Estado con Badge Amplio */}
                       <td className="py-3 px-4 text-center min-w-[130px]">
                         <span
-                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap inline-flex items-center justify-center ${
+                          className={`text-xs font-bold px-2.5 py-0.5 rounded-lg whitespace-nowrap inline-flex items-center justify-center ${
                             res.estado === 'Activo'
                               ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]'
                               : res.estado === 'En Observación'
@@ -690,7 +694,7 @@ export const ResidentsView: React.FC = () => {
             <Users className="w-7 h-7" />
           </div>
           <div className="space-y-1">
-            <h4 className="font-serif font-bold text-lg text-[var(--color-primary-dark)]">
+            <h4 className="font-serif font-bold text-lg text-[var(--color-text-main)]">
               {residentes.length === 0
                 ? 'Sin Residentes Registrados'
                 : 'No se encontraron residentes con los filtros aplicados'}
@@ -705,7 +709,7 @@ export const ResidentsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsRegisterResidentOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent-strong)] hover:bg-[var(--color-accent-strong)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] text-white font-bold rounded-xl text-xs shadow-xs transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Admitir Primer Residente</span>

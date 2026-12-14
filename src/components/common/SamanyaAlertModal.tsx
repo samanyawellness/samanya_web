@@ -29,9 +29,6 @@ export const SamanyaAlertModal: React.FC = () => {
         } else {
           handleConfirm();
         }
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        handleConfirm();
       }
     };
 
@@ -138,6 +135,7 @@ export const SamanyaAlertModal: React.FC = () => {
           {alertModal.isConfirm && (
             <button
               type="button"
+              autoFocus={isDestructive}
               onClick={handleCancel}
               className="min-h-[44px] px-4 py-2.5 bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-sec)] font-semibold rounded-xl transition-colors cursor-pointer text-sm shrink-0"
             >
@@ -146,7 +144,7 @@ export const SamanyaAlertModal: React.FC = () => {
           )}
           <button
             type="button"
-            autoFocus
+            autoFocus={!(alertModal.isConfirm && isDestructive)}
             onClick={handleConfirm}
             className={`flex-1 min-h-[44px] px-4 py-2.5 font-semibold rounded-xl transition-colors flex items-center justify-center cursor-pointer text-sm ${config.confirmBtnClass}`}
           >

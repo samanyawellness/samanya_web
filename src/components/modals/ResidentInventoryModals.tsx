@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useAdmin } from '../../context/AdminContext';
 import {
   X,
   Plus,
@@ -38,6 +39,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
   bodegasSede,
   onSave
 }) => {
+  const { showAlert } = useAdmin();
   const [idArticulo, setIdArticulo] = useState<number>(articulosCatalogo[0]?.id || 1);
   const [idBodega, setIdBodega] = useState<number>(bodegasSede[0]?.id || 1);
   const [familiarDonante, setFamiliarDonante] = useState<string>(
@@ -85,7 +87,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (unidadesTotalesCalculadas <= 0) {
-      alert('La cantidad a ingresar debe ser mayor a cero.');
+      showAlert('La cantidad a ingresar debe ser mayor a cero.', 'Revise los datos', 'warning');
       return;
     }
 
@@ -152,8 +154,8 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
           {/* Familiar Donante */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1 flex items-center gap-1.5">
-              <HeartHandshake className="w-4 h-4 text-[var(--color-accent)]" />
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center gap-1.5">
+              <HeartHandshake className="w-4 h-4" />
               <span>Familiar o Acudiente que Entrega</span>
             </label>
             <div className="space-y-1.5">
@@ -167,10 +169,10 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
                         key={acu.id}
                         type="button"
                         onClick={() => setFamiliarDonante(tag)}
-                        className={`text-[11px] px-2.5 py-1 rounded-lg border font-semibold transition-all cursor-pointer ${
+                        className={`text-xs px-2.5 py-1 rounded-lg border font-semibold transition-all cursor-pointer ${
                           selected
                             ? 'bg-[var(--color-primary-dark)] text-white border-[var(--color-primary-dark)]'
-                            : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] border-[var(--color-border)] hover:bg-[#EAE7DC]'
+                            : 'bg-[var(--color-page-bg)] text-[var(--color-text-main)] border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]'
                         }`}
                       >
                         {acu.nombreCompleto} ({acu.parentesco})
@@ -184,7 +186,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
                 value={familiarDonante}
                 onChange={(e) => setFamiliarDonante(e.target.value)}
                 placeholder="Nombre del familiar o persona que entrega"
-                className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] outline-none"
+                className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-text-main)] focus:border-[var(--color-primary-dark)] focus:ring-1 focus:ring-[var(--color-primary-dark)] outline-none"
                 required
               />
             </div>
@@ -192,13 +194,13 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
 
           {/* Selección de Artículo del Catálogo */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
               Artículo / Insumo Recibido
             </label>
             <select
               value={idArticulo}
               onChange={(e) => setIdArticulo(Number(e.target.value))}
-              className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] focus:border-[var(--color-primary-dark)] outline-none"
+              className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-text-main)] focus:border-[var(--color-primary-dark)] outline-none"
             >
               {articulosCatalogo.map((art) => (
                 <option key={art.id} value={art.id}>
@@ -210,14 +212,14 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
 
           {/* Bodega Receptora */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1 flex items-center gap-1.5">
+              <Building2 className="w-3.5 h-3.5" />
               <span>Bodega de Custodia</span>
             </label>
             <select
               value={idBodega}
               onChange={(e) => setIdBodega(Number(e.target.value))}
-              className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] focus:border-[var(--color-primary-dark)] outline-none"
+              className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-text-main)] focus:border-[var(--color-primary-dark)] outline-none"
             >
               {bodegasSede.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -228,17 +230,17 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
           </div>
 
           {/* Conmutador Modo Conteo: Por Empaque / Por Unidades */}
-          <div className="p-3.5 bg-[#F0FDF4] rounded-2xl border border-[#BBF7D0] space-y-3">
+          <div className="p-3.5 bg-[var(--color-page-bg)] rounded-2xl border border-[var(--color-border)] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--color-success-text)] flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-[var(--color-success-text)]" />
+                <Layers className="w-4 h-4" />
                 <span>Modalidad de Recepción</span>
               </span>
-              <div className="inline-flex rounded-lg border border-[#BBF7D0] bg-white p-0.5">
+              <div className="inline-flex rounded-lg border border-[var(--color-border)] bg-white p-0.5">
                 <button
                   type="button"
                   onClick={() => setModoConteo('EMPAQUES')}
-                  className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
                     modoConteo === 'EMPAQUES'
                       ? 'bg-[var(--color-primary-dark)] text-white shadow-2xs'
                       : 'text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)]'
@@ -249,7 +251,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
                 <button
                   type="button"
                   onClick={() => setModoConteo('UNIDADES')}
-                  className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
                     modoConteo === 'UNIDADES'
                       ? 'bg-[var(--color-primary-dark)] text-white shadow-2xs'
                       : 'text-[var(--color-text-sec)] hover:text-[var(--color-primary-dark)]'
@@ -264,7 +266,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
               <div className="space-y-2">
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[var(--color-primary-dark)] mb-0.5">
+                    <label className="block text-xs font-semibold text-[var(--color-text-main)] mb-0.5">
                       Tipo Empaque
                     </label>
                     <input
@@ -272,12 +274,12 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
                       value={tipoEmpaque}
                       onChange={(e) => setTipoEmpaque(e.target.value)}
                       placeholder="Paquete, Caja, Bolsa"
-                      className="w-full px-2.5 py-1.5 bg-white border border-[#BBF7D0] rounded-lg text-xs font-semibold text-[var(--color-primary-dark)] outline-none"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[var(--color-border)] rounded-lg text-xs font-semibold text-[var(--color-text-main)] outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[var(--color-primary-dark)] mb-0.5">
+                    <label className="block text-xs font-semibold text-[var(--color-text-main)] mb-0.5">
                       Cant. Empaques
                     </label>
                     <input
@@ -285,12 +287,12 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
                       min={1}
                       value={cantidadEmpaques}
                       onChange={(e) => setCantidadEmpaques(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="w-full px-2.5 py-1.5 bg-white border border-[#BBF7D0] rounded-lg text-xs font-sans font-bold text-[var(--color-primary-dark)] outline-none"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[var(--color-border)] rounded-lg text-xs font-sans font-bold text-[var(--color-text-main)] outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[var(--color-primary-dark)] mb-0.5">
+                    <label className="block text-xs font-semibold text-[var(--color-text-main)] mb-0.5">
                       Uds x Empaque
                     </label>
                     <input
@@ -298,14 +300,14 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
                       min={1}
                       value={unidadesPorEmpaque}
                       onChange={(e) => setUnidadesPorEmpaque(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="w-full px-2.5 py-1.5 bg-white border border-[#BBF7D0] rounded-lg text-xs font-sans font-bold text-[var(--color-primary-dark)] outline-none"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[var(--color-border)] rounded-lg text-xs font-sans font-bold text-[var(--color-text-main)] outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="p-2.5 bg-white rounded-xl border border-[#BBF7D0] flex items-center justify-between">
+                <div className="p-2.5 bg-white rounded-xl border border-[var(--color-border)] flex items-center justify-between">
                   <span className="text-xs text-[var(--color-text-sec)]">
-                    Cálculo: <strong className="text-[var(--color-primary-dark)]">{cantidadEmpaques} {tipoEmpaque}(s)</strong> × <strong className="text-[var(--color-primary-dark)]">{unidadesPorEmpaque} uds</strong>
+                    Cálculo: <strong className="text-[var(--color-text-main)]">{cantidadEmpaques} {tipoEmpaque}(s)</strong> × <strong className="text-[var(--color-text-main)]">{unidadesPorEmpaque} uds</strong>
                   </span>
                   <span className="text-sm font-bold font-sans text-[var(--color-success-text)] bg-[var(--color-success-bg)] px-2.5 py-0.5 rounded-lg border border-[var(--color-success-text)]/30">
                     = {unidadesTotalesCalculadas} {articuloSeleccionado?.unidadMedida || 'UNIDAD'}(s)
@@ -314,7 +316,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
               </div>
             ) : (
               <div>
-                <label className="block text-[11px] font-semibold text-[var(--color-primary-dark)] mb-0.5">
+                <label className="block text-xs font-semibold text-[var(--color-text-main)] mb-0.5">
                   Cantidad Total de Unidades Físicas
                 </label>
                 <input
@@ -322,7 +324,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
                   min={1}
                   value={cantidadUnidadesDirectas}
                   onChange={(e) => setCantidadUnidadesDirectas(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-full px-3 py-2 bg-white border border-[#BBF7D0] rounded-xl text-sm font-sans font-bold text-[var(--color-primary-dark)] outline-none"
+                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-sm font-sans font-bold text-[var(--color-text-main)] outline-none"
                 />
               </div>
             )}
@@ -330,29 +332,29 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
 
           {/* Lote y Vencimiento si aplica */}
           {articuloSeleccionado?.requiereLoteVencimiento && (
-            <div className="grid grid-cols-2 gap-3 p-3 bg-[var(--color-pending-bg)] rounded-xl border border-[var(--color-accent)]/60">
+            <div className="grid grid-cols-2 gap-3 p-3 bg-[var(--color-page-bg)] rounded-xl border border-[var(--color-border)]">
               <div>
-                <label className="block text-[11px] font-bold text-[var(--color-pending-text)] mb-0.5">
+                <label className="block text-xs font-bold text-[var(--color-pending-text)] mb-0.5">
                   Número de Lote
                 </label>
                 <input
                   type="text"
                   value={numeroLote}
                   onChange={(e) => setNumeroLote(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-[var(--color-accent)] rounded-lg text-xs font-sans font-semibold text-[var(--color-primary-dark)] outline-none"
+                  className="w-full px-2.5 py-1.5 bg-white border border-[var(--color-border)] rounded-lg text-xs font-sans font-semibold text-[var(--color-text-main)] outline-none"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[var(--color-pending-text)] mb-0.5">
+                <label className="block text-xs font-bold text-[var(--color-pending-text)] mb-0.5">
                   Fecha de Vencimiento
                 </label>
                 <input
                   type="date"
                   value={fechaVencimiento}
                   onChange={(e) => setFechaVencimiento(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-[var(--color-accent)] rounded-lg text-xs font-sans font-semibold text-[var(--color-primary-dark)] outline-none"
+                  className="w-full px-2.5 py-1.5 bg-white border border-[var(--color-border)] rounded-lg text-xs font-sans font-semibold text-[var(--color-text-main)] outline-none"
                   required
                 />
               </div>
@@ -361,7 +363,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
 
           {/* Observaciones */}
           <div>
-            <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+            <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
               Observaciones / Novedad del Paquete
             </label>
             <textarea
@@ -369,7 +371,7 @@ export const ModalRecibirInsumoFamiliar: React.FC<ModalRecibirInsumoFamiliarProp
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
               placeholder="Ej. Empaques sellados, entrega en recepción"
-              className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-primary-dark)] focus:border-[var(--color-primary-dark)] outline-none"
+              className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:border-[var(--color-primary-dark)] outline-none"
             />
           </div>
 
@@ -524,7 +526,7 @@ export const ModalDispensarInsumoResidente: React.FC<ModalDispensarInsumoResiden
             <>
               {/* Selector de Insumo */}
               <div>
-                <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Insumo en Custodia a Dispensar
                 </label>
                 <select
@@ -534,7 +536,7 @@ export const ModalDispensarInsumoResidente: React.FC<ModalDispensarInsumoResiden
                     setIdArticulo(nid);
                     setCantidad(1);
                   }}
-                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] focus:border-[var(--color-primary-dark)] outline-none"
+                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-text-main)] focus:border-[var(--color-primary-dark)] outline-none"
                 >
                   {insumosDisponibles.map((ins) => (
                     <option key={ins.idArticulo} value={ins.idArticulo}>
@@ -554,14 +556,14 @@ export const ModalDispensarInsumoResidente: React.FC<ModalDispensarInsumoResiden
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+                  <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                     Cantidad a Dispensar (Unidades Físicas)
                   </label>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setCantidad((prev) => Math.max(1, prev - 1))}
-                      className="w-9 h-9 rounded-xl bg-white border border-[var(--color-border)] font-bold text-[var(--color-primary-dark)] hover:bg-[#EAE7DC] flex items-center justify-center cursor-pointer"
+                      className="w-9 h-9 rounded-xl bg-white border border-[var(--color-border)] font-bold text-[var(--color-primary-dark)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center cursor-pointer"
                     >
                       -
                     </button>
@@ -574,32 +576,32 @@ export const ModalDispensarInsumoResidente: React.FC<ModalDispensarInsumoResiden
                         const val = parseInt(e.target.value) || 1;
                         setCantidad(Math.min(saldoMax, Math.max(1, val)));
                       }}
-                      className="flex-1 px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-center text-sm font-sans font-bold text-[var(--color-primary-dark)] outline-none"
+                      className="flex-1 px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-center text-sm font-sans font-bold text-[var(--color-text-main)] outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setCantidad((prev) => Math.min(saldoMax, prev + 1))}
-                      className="w-9 h-9 rounded-xl bg-white border border-[var(--color-border)] font-bold text-[var(--color-primary-dark)] hover:bg-[#EAE7DC] flex items-center justify-center cursor-pointer"
+                      className="w-9 h-9 rounded-xl bg-white border border-[var(--color-border)] font-bold text-[var(--color-primary-dark)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center cursor-pointer"
                     >
                       +
                     </button>
                   </div>
                 </div>
 
-                <div className="text-[11px] text-[var(--color-text-sec)] text-right">
-                  Nuevo saldo tras entrega: <strong className="font-sans text-[var(--color-primary-dark)]">{saldoMax - cantidad}</strong> {insumoSeleccionado?.unidadMedida}s
+                <div className="text-xs text-[var(--color-text-sec)] text-right">
+                  Nuevo saldo tras entrega: <strong className="font-sans text-[var(--color-text-main)]">{saldoMax - cantidad}</strong> {insumoSeleccionado?.unidadMedida}s
                 </div>
               </div>
 
               {/* Bodega */}
               <div>
-                <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Bodega de Despacho
                 </label>
                 <select
                   value={idBodega}
                   onChange={(e) => setIdBodega(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-primary-dark)] focus:border-[var(--color-primary-dark)] outline-none"
+                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs font-semibold text-[var(--color-text-main)] focus:border-[var(--color-primary-dark)] outline-none"
                 >
                   {bodegasSede.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -611,7 +613,7 @@ export const ModalDispensarInsumoResidente: React.FC<ModalDispensarInsumoResiden
 
               {/* Motivo de Turno */}
               <div>
-                <label className="block text-xs font-bold text-[var(--color-primary-dark)] mb-1">
+                <label className="block text-xs font-bold text-[var(--color-text-main)] mb-1">
                   Justificación Clínica / Turno de Atención
                 </label>
                 <textarea
@@ -619,7 +621,7 @@ export const ModalDispensarInsumoResidente: React.FC<ModalDispensarInsumoResiden
                   value={motivoTurno}
                   onChange={(e) => setMotivoTurno(e.target.value)}
                   placeholder="Ej. Cambio de pañal, turno noche"
-                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-primary-dark)] focus:border-[var(--color-primary-dark)] outline-none"
+                  className="w-full px-3 py-2 bg-white border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-main)] focus:border-[var(--color-primary-dark)] outline-none"
                   required
                 />
               </div>

@@ -127,7 +127,7 @@ export const SamanyaAiChat: React.FC = () => {
       const errorMessage: ChatMessage = {
         id: `err-${Date.now()}`,
         role: 'assistant',
-        content: `️ **Ocurrió un inconveniente al consultar la IA:**\n${err?.message || 'Error de conexión'}. Por favor verifica tu conexión o intenta nuevamente.`,
+        content: `**Ocurrió un inconveniente al consultar la IA:**\n${err?.message || 'Error de conexión'}. Por favor verifica tu conexión o intenta nuevamente.`,
         timestamp: new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -160,7 +160,7 @@ export const SamanyaAiChat: React.FC = () => {
           {parts.map((part, pIdx) => {
             if (part.startsWith('**') && part.endsWith('**')) {
               return (
-                <strong key={pIdx} className="font-semibold text-[var(--color-primary-dark)]">
+                <strong key={pIdx} className="font-semibold text-[var(--color-text-main)]">
                   {part.slice(2, -2)}
                 </strong>
               );
@@ -182,11 +182,11 @@ export const SamanyaAiChat: React.FC = () => {
           title="Abrir Asistente IA de Samanya"
         >
           <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-white/15 text-[var(--color-success-bg)] group-hover:rotate-12 transition-transform">
-            <Sparkles className="w-5 h-5 text-[var(--color-success-text)]" />
+            <Sparkles className="w-5 h-5" />
             <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[var(--color-success-text)] rounded-full animate-pulse ring-2 ring-[var(--color-primary-dark)]" />
           </div>
           <div className="text-left pr-1">
-            <p className="text-xs font-semibold leading-tight tracking-wide uppercase text-[var(--color-success-bg)]">
+            <p className="text-xs font-semibold leading-tight text-[var(--color-success-bg)]">
               Asistente IA
             </p>
             <p className="text-sm font-medium leading-tight text-white">
@@ -216,12 +216,12 @@ export const SamanyaAiChat: React.FC = () => {
                   <h3 className="text-sm font-semibold tracking-tight text-white truncate">
                     Asistente Samanya OS
                   </h3>
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-[var(--color-success-text)]/20 text-[var(--color-success-bg)] border border-[var(--color-success-text)]/30/30">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium bg-[var(--color-success-text)]/20 text-[var(--color-success-bg)] border border-[var(--color-success-text)]/30/30">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success-text)] animate-pulse" />
                     OpenRouter
                   </span>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] text-[var(--color-success-bg)]/80 truncate">
+                <div className="flex items-center gap-1 text-xs text-[var(--color-success-bg)]/80 truncate">
                   <Building2 className="w-3 h-3 shrink-0" />
                   <span className="truncate">{activeSede?.nombre || 'Sede Principal'}</span>
                 </div>
@@ -280,7 +280,7 @@ export const SamanyaAiChat: React.FC = () => {
                       {renderFormattedText(msg.content)}
                     </div>
                     <div
-                      className={`text-[10px] mt-1.5 flex items-center justify-end gap-1 ${
+                      className={`text-xs mt-1.5 flex items-center justify-end gap-1 ${
                         isUser ? 'text-[var(--color-success-bg)]/70' : 'text-[#8C887B]'
                       }`}
                     >
@@ -305,7 +305,7 @@ export const SamanyaAiChat: React.FC = () => {
                   <Bot className="w-4 h-4" />
                 </div>
                 <div className="bg-white border border-[#E7E5DC] rounded-2xl rounded-tl-xs px-4 py-3 shadow-2xs flex items-center gap-2">
-                  <RefreshCw className="w-3.5 h-3.5 text-[var(--color-success-text)] animate-spin" />
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                   <span className="text-xs text-[#6B665A] font-medium">
                     Consultando turnos y datos operativos...
                   </span>
@@ -318,8 +318,8 @@ export const SamanyaAiChat: React.FC = () => {
 
           {/* Sugerencias Rápidas */}
           <div className="px-3 py-2 bg-white border-t border-[#EAE7DC] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <span className="text-[11px] font-medium text-[#7C776B] shrink-0 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-[var(--color-success-text)]" />
+            <span className="text-xs font-medium text-[#7C776B] shrink-0 flex items-center gap-1">
+              <Sparkles className="w-3 h-3" />
               Sugerencias:
             </span>
             {SUGERENCIAS_PREGUNTAS.map((pregunta, idx) => (

@@ -8,9 +8,9 @@ export const ToastNotification: React.FC = () => {
   if (!toast) return null;
 
   const icons = {
-    success: <CheckCircle2 className="w-5 h-5 text-[var(--color-success-text)] shrink-0" />,
-    alert: <AlertCircle className="w-5 h-5 text-[var(--color-alert-text)] shrink-0" />,
-    info: <Info className="w-5 h-5 text-[var(--color-special-text)] shrink-0" />
+    success: <CheckCircle2 className="w-5 h-5 shrink-0" />,
+    alert: <AlertCircle className="w-5 h-5 shrink-0" />,
+    info: <Info className="w-5 h-5 shrink-0" />
   };
 
   const bgStyles = {
